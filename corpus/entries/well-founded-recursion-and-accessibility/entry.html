@@ -1,0 +1,122 @@
+<section id="accessible-elements" data-formal="ttwf-accessible ttwf-accessibility-constructor" data-kind="definition">
+  <h2>Accessibility asks for accessible predecessors</h2>
+  <p>Let \(X:\mathcal U_u\) be a type and \(R:X\to X\to\mathrm{Prop}\) a relation. The expression \(R(y,x)\) means that \(y\) is an allowed smaller input than \(x\). An element \(x:X\) is <strong>accessible for \(R\)</strong> when it has a proof of the inductively generated proposition \(\operatorname{Acc}_R(x)\), whose sole constructor is</p>
+  <div class="math-display">\[\mathsf{acc}_x:\left(\prod_{y:X}(R(y,x)\to\operatorname{Acc}_R(y))\right)\to\operatorname{Acc}_R(x).\]</div>
+  <p>The constructor requires an accessibility proof for <em>every</em> predecessor, not just for one selected predecessor. It imposes no comparison between two different predecessors. In particular, an element with no predecessors is accessible: the required function eliminates the impossible premise \(R(y,x)\). This is a native inductive proposition, interpreted by \(\mathrm{Acc}\), with the relation direction displayed explicitly.</p>
+</section>
+
+<section id="accessibility-induction" data-formal="ttwf-accessibility-induction ttwf-predecessor-accessibility" data-kind="theorem">
+  <h2>Induction may assume the result at every predecessor</h2>
+  <p>Suppose \(P:X\to\mathrm{Prop}\) and</p>
+  <div class="math-display">\[s:\prod_{x:X}\left(\left(\prod_{y:X}(R(y,x)\to P(y))\right)\to P(x)\right).\]</div>
+  <p>Then every accessible \(x\) satisfies \(P(x)\). Moreover, if \(x\) is accessible and \(R(y,x)\), then \(y\) is accessible.</p>
+  <div class="proof"><p>Induct on the supplied accessibility proof. Its constructor presents proofs of accessibility for each predecessor \(y\). The induction hypotheses give \(P(y)\) for each such \(y\); feeding those hypotheses to \(s(x)\) gives \(P(x)\). For the second assertion, eliminate the accessibility proof of \(x\) once and apply its predecessor function to the given \(y\) and relation proof. Thus a justified recursive call retains accessibility.</p></div>
+</section>
+
+<section id="no-infinite-descent" data-formal="ttwf-no-infinite-descent" data-kind="lemma">
+  <h2>An accessible start excludes an infinite descending sequence</h2>
+  <p>If \(x\) is accessible, there is no function \(c:\mathbb N\to X\) with \(c(0)=x\) and \(R(c(n+1),c(n))\) for every \(n\). In particular, an accessible element has no self-loop \(R(x,x)\).</p>
+  <div class="proof"><p>Use <a href="#accessibility-induction"></a> with \(P(x)\) asserting the displayed absence of sequences starting at \(x\). If a sequence started at \(x\), its first step would select the predecessor \(c(1)\). The induction hypothesis at that predecessor excludes the tail \(n\mapsto c(n+1)\), which has precisely the same descending-step property. This proves \(P(x)\). A self-loop would give the forbidden constant sequence \(c(n)=x\), proving the final assertion.</p></div>
+  <p>Only this implication is needed here. We have not used a principle choosing predecessors to turn every failure of accessibility into an infinite sequence.</p>
+</section>
+
+<section id="well-founded-relations" data-formal="well-founded-definition ttwf-accessibility-from-well-founded well-founded-induction ttw-child-well-founded" data-kind="definition">
+  <h2>A well-founded relation makes every input accessible</h2>
+  <p>A <strong>well-founded relation</strong> on \(X\) is a relation \(R\) supplied with a proof \(w:\operatorname{WF}(R)\) that every \(x:X\) is accessible. Its <strong>well-founded induction principle</strong> says that a step \(s\) as in <a href="#accessibility-induction"></a> determines a proof of \(P(x)\) for every \(x\): apply accessibility induction to the proof supplied by \(w\) at \(x\).</p>
+  <p>Thus \(\operatorname{WF}(R)\) supplies the hypotheses needed to justify recursive descent from any input. It does not require \(R\) to be total, transitive or a well-order. The <a href="mostowski-collapse#well-founded-and-extensional">set-theoretic treatment of well-founded relations</a> instead formulates well-foundedness through minimal points of subsets. Here we use the native accessibility formulation and its recursive elimination rules. The <a href="well-founded-tree-types#children-well-founded">immediate-child relation of a W-type</a> supplies a well-founded relation even for arbitrary types of branch positions.</p>
+</section>
+
+<section id="natural-number-order" data-formal="ttwf-natural-strict-well-founded well-founded-induction" data-kind="theorem">
+  <h2>Natural-number comparison is well founded</h2>
+  <p>The strict relation \(m&lt;n\) on \(\mathbb N\) is well founded. Consequently, to prove \(P(n)\) it suffices to prove it assuming \(P(m)\) for every \(m&lt;n\).</p>
+  <div class="proof"><p>Use <a href="natural-number-types-and-primitive-recursion#dependent-induction">natural-number induction</a> to prove that all \(m\le n\) are accessible. For \(n=0\), the only such \(m\) is zero, which has no smaller natural number. At the successor stage, the old hypothesis covers every \(m\le n\). To construct accessibility of \(n+1\), each of its predecessors is at most \(n\), so the same old hypothesis supplies exactly what its accessibility constructor requires. These cases cover every \(m\le n+1\). Taking \(m=n\) at each stage proves well-foundedness. The stated induction principle is now <a href="#well-founded-relations"></a> for this relation.</p></div>
+</section>
+
+<section id="inverse-image-measures" data-formal="ttwf-inverse-image-relation ttwf-inverse-image-well-founded well-founded-subrelation natural-measure-well-founded" data-kind="theorem">
+  <h2>A decreasing measure transports accessibility</h2>
+  <p>Let \(S\) be a well-founded relation on \(Y\), and let \(\mu:X\to Y\). Define the <strong>inverse-image relation</strong> by</p>
+  <div class="math-display">\[R_\mu(y,x)\quad\Longleftrightarrow\quad S(\mu(y),\mu(x)).\]</div>
+  <p>Then \(R_\mu\) is well founded. More generally, any relation \(R\) satisfying \(R(y,x)\Rightarrow S(\mu(y),\mu(x))\) is well founded. Such a map \(\mu\) is a <strong>decreasing measure</strong> for the supplied recursive calls.</p>
+  <div class="proof"><p>Induct on accessibility of an element \(a:Y\), with the assertion that every \(x\) satisfying \(\mu(x)=a\) is accessible for \(R\). To build accessibility at such an \(x\), consider a predecessor \(y\) with \(R(y,x)\). The decrease assumption places \(\mu(y)\) below \(a\). The induction hypothesis at \(\mu(y)\), applied to the reflexive equality \(\mu(y)=\mu(y)\), gives accessibility of \(y\). These proofs supply the accessibility constructor at \(x\). Every \(\mu(x)\) is accessible for \(S\), so the result holds at every \(x\). The special inverse-image case takes the decrease premise to be the defining relation itself.</p></div>
+  <p>In particular, a natural-valued measure suffices whenever every recursive call strictly decreases it. The proof also permits other well-founded target relations.</p>
+</section>
+
+<section id="lexicographic-order" data-formal="ttwf-lexicographic-relation lexicographic-strict-comparison lexicographic-well-founded" data-kind="definition">
+  <h2>A lexicographic call may reset its second coordinate</h2>
+  <p>The <strong>lexicographic relation</strong> on \(\mathbb N\times\mathbb N\) is</p>
+  <div class="math-display">\[(a',b')\prec(a,b)\quad\Longleftrightarrow\quad a'&lt;a\ \text{or}\ (a'=a\ \text{and}\ b'&lt;b).\]</div>
+  <p>In the first case, the second coordinate is unrestricted; it may increase. This relation is well founded.</p>
+  <div class="proof"><p>For a predicate \(P(a,b)\), suppose that its lexicographic predecessors imply \(P(a,b)\). Induct on \(a\) using <a href="#natural-number-order"></a>, allowing arbitrary \(b\). The outer hypothesis supplies \(P(a',b')\) for every \(a'&lt;a\) and every \(b'\). For this fixed \(a\), induct on \(b\). Its inner hypothesis supplies \(P(a,b')\) for \(b'&lt;b\). The two hypotheses cover exactly the two predecessor cases, and hence prove \(P(a,b)\). Apply this argument to the predicate \(P(a,b)=\operatorname{Acc}_\prec(a,b)\), whose predecessor step is its own constructor. Every pair is therefore accessible.</p></div>
+</section>
+
+<section id="no-natural-lex-measure" data-formal="ttwf-no-natural-lexicographic-measure" data-kind="question">
+  <h2>Must every well-founded relation have a natural-valued measure?</h2>
+  <p>Is there a map \(\mu:\mathbb N\times\mathbb N\to\mathbb N\) that strictly decreases along <em>every</em> predecessor step of the lexicographic relation?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>No. The steps \((0,n)\prec(0,n+1)\) would make \(n\mapsto\mu(0,n)\) strictly increasing. Induction then gives \(n\le\mu(0,n)\): it is true at zero, and a strict increase of natural numbers raises the lower bound by at least one.</p><p>Put \(m=\mu(1,0)\). We also have \((0,m)\prec(1,0)\), so the assumed decrease gives \(\mu(0,m)&lt;m\). But the preceding lower bound gives \(m\le\mu(0,m)\), a contradiction. Thus <a href="#inverse-image-measures"></a> is a useful sufficient method, not a characterization by natural-valued measures.</p></div></details>
+</section>
+
+<section id="well-founded-recursion" data-formal="ttwf-dependent-recursion" data-kind="definition">
+  <h2>A recursive step receives every smaller result in its own type</h2>
+  <p>Let \(R\) be well founded on \(X\), and let \(C:X\to\mathcal U_v\) be a family of result types. A <strong>well-founded recursion step</strong> is a supplied function</p>
+  <div class="math-display">\[F:\prod_{x:X}\left(\left(\prod_{y:X}(R(y,x)\to C(y))\right)\to C(x)\right).\]</div>
+  <p>The input to \(F(x)\) is a function giving the recursive result at every smaller \(y\), together with a proof that this call is allowed. Its result lies in \(C(x)\). The <strong>well-founded recursor</strong> is the specified dependent function</p>
+  <div class="math-display">\[\operatorname{fix}_{R,w}(F):\prod_{x:X}C(x).\]</div>
+  <p>It recurses on the supplied accessibility proof: for a constructor at \(x\), first recursively obtain the result at each predecessor and then apply \(F(x)\). This is the native dependent recursion operation \(\mathrm{WellFounded.fix}\). As in the <a href="natural-number-types-and-primitive-recursion#dependent-induction">natural-number eliminator</a>, the family of result types is part of the input; the outputs need not all belong to one fixed type.</p>
+</section>
+
+<section id="recursor-equation" data-formal="well-founded-recursion-equation" data-kind="theorem">
+  <h2>The recursor obeys the supplied equation</h2>
+  <div class="statement-box"><p>For \(R,w,C,F\) as in <a href="#well-founded-recursion"></a>, write \(f=\operatorname{fix}_{R,w}(F)\). Then for every \(x:X\),</p>
+    <div class="math-display">\[f(x)=F(x)\bigl(\lambda y.\lambda p:R(y,x).f(y)\bigr).\]</div>
+  </div>
+  <div class="proof"><p>Eliminate the accessibility proof at \(x\) into its constructor. The recursive definition applies \(F(x)\) to the results computed from the constructor's predecessor proofs. Those proofs and the proofs supplied by \(w\) at the same predecessors prove the same propositions. In the native interpretation, proofs of a proposition are equal, so their recursive results agree. The constructor equation therefore gives the displayed equation for \(f\). This is an equality theorem for the well-founded recursor; it is not an additional judgmental reduction rule for every presentation of recursion.</p></div>
+</section>
+
+<section id="recursion-uniqueness" data-formal="ttwf-dependent-recursion-unique native-function-extensionality dft-function-equality-application" data-kind="theorem">
+  <h2>The same recursion step determines the whole function</h2>
+  <p>Suppose \(f,g:\prod_{x:X}C(x)\) both satisfy the equation of <a href="#recursor-equation"></a> for the same \(R,C,F\). Then \(f(x)=g(x)\) for every \(x\), and hence \(f=g\).</p>
+  <div class="proof"><p>Use well-founded induction on \(x\), with assertion \(P(x)\) equal to \(f(x)=g(x)\). At a predecessor \(y\), the induction hypothesis gives equality of the recursive results. Function extensionality, first in \(y\) and then in the proof argument \(p:R(y,x)\), identifies the two supplied predecessor-result functions. Applying the same \(F(x)\) to equal functions gives equal outputs. The two assumed recursion equations identify these outputs with \(f(x)\) and \(g(x)\). This proves pointwise equality at every input; native function extensionality gives equality of the dependent functions.</p></div>
+  <p>For a constant family, this is uniqueness of an ordinary recursive function. For a varying family it compares two sections in the same fibers, respecting the distinction between <a href="dependent-function-types#pointwise-equality-question">pointwise equality and function equality</a>. The argument uses the native function-extensionality and proposition-proof conventions; it asserts no metatheorem about a separately encoded intensional calculus.</p>
+</section>
+
+<section id="subtracting-two-program" data-formal="ttwf-two-step-division-step ttwf-two-step-division" data-kind="definition">
+  <h2>Repeated subtraction by two returns two pieces of data</h2>
+  <p>Define a <strong>two-step division program</strong> \(Q:\mathbb N\to\mathbb N\times\mathbb N\) by well-founded recursion for \(&lt;\), with constant result type \(\mathbb N\times\mathbb N\). Its supplied step is</p>
+  <div class="math-display">\[F_2(n,h):=\begin{cases}(0,n),&amp;n&lt;2,\\(q+1,r),&amp;n\ge2,\quad(q,r):=h(n-2)(\delta_n).\end{cases}\]</div>
+  <p>Here \(\delta_n\) denotes the arithmetic proof of \(n-2&lt;n\), available in the second branch because \(n\ge2\). Subtraction is natural-number subtraction, used only under that guard. The value \(h(n-2)(\delta_n)\) is one pair, whose first coordinate is increased and whose second coordinate is retained. The specified program is \(Q:=\operatorname{fix}_{&lt;}(F_2)\), using the well-foundedness of <a href="#natural-number-order"></a>.</p>
+  <p>This is not a call to the immediate-predecessor result of primitive recursion. It asks directly for the result two positions earlier, with an explicit decrease proof. Well-founded recursion supplies that result without first adding a second preceding value to the recursion's state.</p>
+</section>
+
+<section id="division-computations" data-formal="ttwf-two-step-division-zero ttwf-two-step-division-one ttwf-two-step-division-add-two ttwf-two-step-division-seven ttwf-two-step-division-eight" data-kind="lemma">
+  <h2>The boundary values and two-step equation are explicit</h2>
+  <p>The specified program satisfies</p>
+  <div class="math-display">\[Q(0)=(0,0),\qquad Q(1)=(0,1).\]</div>
+  <div class="math-display">\[Q(n+2)=\bigl(\pi_1(Q(n))+1,\pi_2(Q(n))\bigr)\quad(n:\mathbb N).\]</div>
+  <p>In particular, \(Q(7)=(3,1)\) and \(Q(8)=(4,0)\).</p>
+  <div class="proof"><p>Unfold the <a href="#recursor-equation">recursor equation</a> at each input. At zero and one, the guard selects the first branch. At \(n+2\), it selects the second branch, and \((n+2)-2=n\). The predecessor proof merely justifies that call, so its pair is exactly \(Q(n)\). Iterating the equation gives \(Q(7)=(3,1)\) from \(Q(1)=(0,1)\), and \(Q(8)=(4,0)\) from \(Q(0)=(0,0)\). These are equations of the same defined program.</p></div>
+</section>
+
+<section id="division-invariant" data-formal="ttwf-two-step-division-invariant" data-kind="theorem">
+  <h2>The returned pair reconstructs the original input</h2>
+  <div class="statement-box"><p>For every \(n:\mathbb N\), if \(Q(n)=(q,r)\), then</p>
+    <div class="math-display">\[n=2q+r,\qquad r&lt;2.\]</div>
+  </div>
+  <div class="proof"><p>Use well-founded induction on \(n\), keeping both coordinates of \(Q(n)\) in the assertion. If \(n&lt;2\), its value is \((0,n)\), and both conclusions follow. Otherwise \(n\ge2\). Write \(Q(n-2)=(q',r')\). The smaller-input hypothesis gives \(n-2=2q'+r'\) and \(r'&lt;2\). The defining step returns \((q'+1,r')\), and natural subtraction under \(n\ge2\) gives</p>
+    <div class="math-display">\[n=(n-2)+2=(2q'+r')+2=2(q'+1)+r'.\]</div>
+    <p>The remainder bound is unchanged. Thus both conclusions are preserved by the actual recursive step, proving them for every input.</p></div>
+</section>
+
+<section id="division-uniqueness" data-formal="ttwf-two-step-division-unique ttwf-two-step-division-invariant" data-kind="theorem">
+  <h2>The remainder bound makes the returned pair unique</h2>
+  <p>For a fixed \(n\), there is exactly one pair \((q,r):\mathbb N\times\mathbb N\) satisfying \(n=2q+r\) and \(r&lt;2\). It is \(Q(n)\).</p>
+  <div class="proof"><p>Existence is <a href="#division-invariant"></a>. Suppose \(2q+r=2q'+r'\), with both remainders below two. If \(q&lt;q'\), then \(q+1\le q'\), so</p>
+    <div class="math-display">\[2q+r&lt;2(q+1)\le2q'\le2q'+r',\]</div>
+    <p>contradicting equality. The case \(q'&lt;q\) gives the same contradiction with the pairs exchanged. Thus \(q=q'\). Cancelling the equal summands \(2q\) gives \(r=r'\), and coordinate equality gives equality of pairs. Applying this to the pair returned by \(Q\) identifies the unique witness.</p></div>
+  <p>One may therefore define the quotient by two and its remainder as the first and second projections of this specified program. The <a href="primitive-recursion#division-and-remainders">numerical construction of general quotients and remainders</a> studies a different recursion schema; our invariant concerns this particular typed pair-valued program.</p>
+</section>
+
+<section id="wrong-relation-question" data-formal="ttwf-ascending-predecessors-not-well-founded ttwf-ascending-recursion-nonunique" data-kind="question">
+  <h2>What changes if a recursive call goes to a larger number?</h2>
+  <p>On \(\mathbb N\), put \(R^+(y,x)\) exactly when \(x&lt;y\). Is this relation well founded? Do the equations \(f(n)=f(n+1)\) determine a unique function \(f:\mathbb N\to\mathbf 2\)? Here \(\mathbf 2\) is the two-element type.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The relation is not well founded. The sequence \(c(n)=n\) satisfies \(R^+(c(n+1),c(n))\) for every \(n\), contradicting <a href="#no-infinite-descent"></a> if zero were accessible. The increasing numerical sequence is descending in the relation's designated predecessor direction.</p><p>There are at least two solutions of the equations: the constant-false and constant-true functions. They differ at zero. Thus these equations do not determine a unique function. This does not say that no solution exists; it shows why an unrestricted recursive equation cannot replace the well-founded hypothesis in <a href="#recursion-uniqueness"></a>.</p></div></details>
+</section>

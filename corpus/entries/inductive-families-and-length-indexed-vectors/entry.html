@@ -1,0 +1,152 @@
+<section id="vector-family" data-formal="ttdata-judgmental-conventions ttvec-family ttvec-nil ttvec-cons" data-kind="definition">
+  <h2>The length can be part of the input type</h2>
+  <p>A program returning the first entry of a list must handle the empty case or receive evidence that it cannot occur. Fix a type \(A:\mathcal U_u\). The <strong>length-indexed vector family</strong> is \(\operatorname{Vec}(A):\mathbb N\to\mathcal U_u\), generated together by the constructors</p>
+  <div class="math-display">\[\mathsf{nil}:\operatorname{Vec}(A,0),\qquad
+  \mathsf{cons}:\prod_{n:\mathbb N}A\to\operatorname{Vec}(A,n)\to\operatorname{Vec}(A,n+1).\]</div>
+  <p>Write \(a::v\) for \(\mathsf{cons}(a,v)\) and \([a,b]\) for \(a::b::\mathsf{nil}\). Here \(A\) is a <strong>parameter</strong>: the recursive tail has the same element type. The natural number is an <strong>index</strong>: cons takes a tail at \(n\) and produces a vector at \(n+1\). An individual fiber such as \(\operatorname{Vec}(A,2)\) is therefore not closed under the constructors by itself.</p>
+  <p>The family is an actual indexed inductive construction. We retain the <a href="list-types-and-structural-recursion#list-constructors">native constructor convention</a>; these vectors are not new constructors in the earlier raw simply typed calculus.</p>
+</section>
+
+<section id="vector-induction" data-formal="ttvec-induction" data-kind="definition">
+  <h2>Induction follows the whole indexed family</h2>
+  <p>A <strong>vector motive</strong> is a family \(C:\prod_n\operatorname{Vec}(A,n)\to\mathcal U_v\). Supply a <strong>nil datum</strong> \(z:C(0,\mathsf{nil})\) and a <strong>cons datum</strong></p>
+  <div class="math-display">\[s:\prod_n\prod_{a:A}\prod_{v:\operatorname{Vec}(A,n)}
+  \bigl(C(n,v)\to C(n+1,a::v)\bigr).\]</div>
+  <p>The <strong>dependent vector eliminator</strong> constructs a term in \(C(n,v)\) for every \(n,v\), with computations</p>
+  <div class="math-display">\[\operatorname{ind}(C,z,s,0,\mathsf{nil})\equiv z,\]</div>
+  <div class="math-display">\[\operatorname{ind}(C,z,s,n+1,a::v)\equiv s(n)(a)(v)(\operatorname{ind}(C,z,s,n,v)).\]</div>
+  <p>The step receives the smaller tail, its length, and the recursively constructed value in its fiber. For a proposition-valued motive this gives <strong>vector induction</strong>. To prove an assertion about every vector, keep its index quantified in the induction assertion; fixing the conclusion to length two would leave no assertion to apply to its length-one tail. This is the indexed counterpart of <a href="list-types-and-structural-recursion#list-induction">list induction</a>.</p>
+</section>
+
+<section id="nonempty-vectors" data-formal="ttvec-head ttvec-tail ttvec-zero-unique ttvec-head-tail-reconstruction nat-successor-ne-zero nat-successor-injective" data-kind="definition">
+  <h2>A positive index exposes a head and a tail</h2>
+  <p>The <strong>head</strong> and <strong>tail</strong> programs have types</p>
+  <div class="math-display">\[\operatorname{head}:\operatorname{Vec}(A,n+1)\to A,\qquad
+  \operatorname{tail}:\operatorname{Vec}(A,n+1)\to\operatorname{Vec}(A,n),\]</div>
+  <p>and are defined by \(\operatorname{head}(a::v)\equiv a\) and \(\operatorname{tail}(a::v)\equiv v\).</p>
+  <p>These cases exhaust the inputs. Nil has index zero, which is different from every successor. A cons has successor index, and injectivity of successor identifies its tail index with \(n\). Thus every vector at \(n+1\) has the form \(a::v\), and every vector at zero is nil. The supplied constructors give exactly these cases, with no empty branch needing a default element of \(A\).</p>
+  <p>Consequently \(v=\operatorname{head}(v)::\operatorname{tail}(v)\) for every positive-length vector. Case analysis on \(v=a::w\) reduces this equality to \(a::w=a::w\). The types of the two programs express the boundary condition before either runs.</p>
+</section>
+
+<section id="finite-index-lookup" data-formal="ttvec-lookup finite-initial-segment finite-index-zero-successor-cases finite-index-bound dft-finite-index-equality dft-empty-index-elimination ttnat-finite-index-successor ttnat-finite-index-successor-value" data-kind="definition">
+  <h2>A finite index selects a permitted position</h2>
+  <p>Use the <a href="dependent-function-types#finite-index-family">finite index type</a> \(\mathrm{Fin}(n)\). At successor bound, let \(\mathsf{fz}:\mathrm{Fin}(n+1)\) have value zero, and let \(\mathsf{fs}:\mathrm{Fin}(n)\to\mathrm{Fin}(n+1)\) increase the value by one. Every index at this bound is uniquely zero or a successor: inspect its underlying natural number, and in the successor case remove one from the strict bound.</p>
+  <p>The <strong>lookup program</strong> is \(\operatorname{get}:\operatorname{Vec}(A,n)\to\mathrm{Fin}(n)\to A\), defined by</p>
+  <div class="math-display">\[\operatorname{get}(a::v,\mathsf{fz})\equiv a,\qquad
+  \operatorname{get}(a::v,\mathsf{fs}(i))\equiv\operatorname{get}(v,i).\]</div>
+  <p>For nil, the index input would have type \(\mathrm{Fin}(0)\), so its impossible bound eliminates that case. For cons, the two finite-index cases give the displayed clauses; the recursive call uses the strict tail. This defines every permitted input without an out-of-range return value.</p>
+</section>
+
+<section id="two-element-access" data-formal="ttvec-two-element-access finite-index-bound" data-kind="lemma">
+  <h2>The two positions of a constructed pair of entries</h2>
+  <p>For \(a,b:A\), the vector \([a,b]\) has type \(\operatorname{Vec}(A,2)\), and its two lookups are \(\operatorname{get}([a,b],0)=a\) and \(\operatorname{get}([a,b],1)=b\). Here the numerals are finite indices at bound two.</p>
+  <div class="proof"><p>Starting from nil at zero, cons with \(b\) produces length one and cons with \(a\) produces length two. Zero takes the outer head. The index one is the successor of zero at bound one, so lookup first removes the outer cons and then returns \(b\). There is no third index: a proposed underlying number two would require \(2&lt;2\). The length index determines which lookups can be supplied, while the constructors determine their results.</p></div>
+</section>
+
+<section id="vector-map" data-formal="ttvec-map" data-kind="definition">
+  <h2>Mapping changes entries while retaining the index</h2>
+  <p>For \(f:A\to B\), the <strong>vector map</strong> is the program \(\operatorname{map}_f:\operatorname{Vec}(A,n)\to\operatorname{Vec}(B,n)\) given by</p>
+  <div class="math-display">\[\operatorname{map}_f(\mathsf{nil})\equiv\mathsf{nil},\qquad
+  \operatorname{map}_f(a::v)\equiv f(a)::\operatorname{map}_f(v).\]</div>
+  <p>Use vector elimination with motive \(C(n,v):=\operatorname{Vec}(B,n)\). Nil supplies the zero-index result. In the step, the recursive value has index \(n\), so cons with \(f(a)\) has precisely index \(n+1\). Only the element type changes; no arithmetic cast is needed.</p>
+</section>
+
+<section id="map-laws" data-formal="ttvec-map-identity ttvec-map-composition ttvec-lookup-map" data-kind="theorem">
+  <h2>Map respects identity, composition and lookup</h2>
+  <p>For \(v:\operatorname{Vec}(A,n)\), \(f:A\to B\), \(g:B\to D\), and \(i:\mathrm{Fin}(n)\),</p>
+  <div class="math-display">\[\operatorname{map}_{\mathsf{id}}(v)=v,\qquad
+  \operatorname{map}_g(\operatorname{map}_f(v))=\operatorname{map}_{g\circ f}(v),\]</div>
+  <div class="math-display">\[\operatorname{get}(\operatorname{map}_f(v),i)=f(\operatorname{get}(v,i)).\]</div>
+  <div class="proof"><p>For the first two laws, induct over all \(n,v\). Nil gives identical nil vectors. At a cons, the heads are respectively \(a\) and \(g(f(a))\); the tail induction hypothesis supplies the corresponding equality. Applying cons to that tail equality proves each step.</p><p>For lookup, induct on \(v\) with \(i\) arbitrary. At nil there is no finite index. At \(a::w\), zero returns \(f(a)\) on both sides. At a successor index, both lookups recurse into the tail, and the tail hypothesis at its predecessor gives the equation. These are equalities at supplied inputs, not an appeal to equality of whole functions.</p></div>
+</section>
+
+<section id="list-erasure" data-formal="ttvec-erasure seq-finite-sequence" data-kind="definition">
+  <h2>Forget the displayed length but keep every entry</h2>
+  <p>The <strong>list erasure</strong> \(\epsilon:\operatorname{Vec}(A,n)\to\operatorname{List}(A)\) is defined by</p>
+  <div class="math-display">\[\epsilon(\mathsf{nil})\equiv[],\qquad
+  \epsilon(a::v)\equiv a::\epsilon(v).\]</div>
+  <p>The result type is independent of the length, so the vector eliminator uses a constant result family. Nil and cons are replaced by the corresponding <a href="list-types-and-structural-recursion#list-constructors">list constructors</a>. Erasure retains the ordered entries and their repetitions; what disappears from the result's type is the specified natural-number index.</p>
+</section>
+
+<section id="erasure-length-and-injectivity" data-formal="ttvec-erasure-length ttvec-erasure-injective ttvec-erasure-map fdesc-word-length ttlist-cons-equality ttlist-map" data-kind="theorem">
+  <h2>Erasure has the specified length and determines a fixed fiber</h2>
+  <div class="statement-box"><p>For every \(v:\operatorname{Vec}(A,n)\), \(\operatorname{len}(\epsilon(v))=n\). For \(v,w:\operatorname{Vec}(A,n)\), if \(\epsilon(v)=\epsilon(w)\), then \(v=w\). Moreover,</p>
+  <div class="math-display">\[\epsilon(\operatorname{map}_f(v))=\operatorname{List.map}(f,\epsilon(v)).\]</div></div>
+  <div class="proof"><p>For length, induct on \(v\). At nil both numbers are zero. At \(a::w\), erasure and length compute to \(\operatorname{len}(\epsilon(w))+1\), hence \(n+1\) by the tail hypothesis and the ordinary successor arithmetic. For the map equation, nil gives two empty lists; cons gives head \(f(a)\) on both sides, with tails equal by induction.</p><p>For injectivity, induct on the first vector with the assertion quantified over every second vector at its index. At zero both vectors are nil. At a successor write them \(a::v\) and \(b::w\). Equality of erased lists gives \(a=b\) and \(\epsilon(v)=\epsilon(w)\), by list constructor injectivity. The tail hypothesis gives \(v=w\), and substituting these two field equalities gives equality of the cons vectors. The common index is essential to this statement's ordinary equality type.</p></div>
+</section>
+
+<section id="lists-to-vectors" data-formal="ttvec-of-list ttvec-erasure-of-list ttsigma-type ttsigma-pair fdesc-word-length" data-kind="definition">
+  <h2>A list supplies a vector at its computed length</h2>
+  <p>The <strong>list-to-vector program</strong> has dependent result \(\operatorname{ofList}(xs):\operatorname{Vec}(A,\operatorname{len}(xs))\), with</p>
+  <div class="math-display">\[\operatorname{ofList}([])\equiv\mathsf{nil},\qquad
+  \operatorname{ofList}(a::xs)\equiv a::\operatorname{ofList}(xs).\]</div>
+  <p>The recursive result has the tail's length, and cons increases it to the whole list's length. Induction on \(xs\) proves \(\epsilon(\operatorname{ofList}(xs))=xs\): both empty outputs agree, and a cons retains its head and uses the tail equation.</p>
+  <p>Thus \(\langle\operatorname{len}(xs),\operatorname{ofList}(xs)\rangle:\sum_n\operatorname{Vec}(A,n)\) packages the computed index with the data in its fiber. It is a <a href="dependent-pair-types#sigma-rules">dependent pair</a>, not a vector at an independently chosen length. In the other direction, \(\operatorname{ofList}(\epsilon(v))\) initially has the index \(\operatorname{len}(\epsilon(v))\); comparing it with \(v\) must account for that index.</p>
+</section>
+
+<section id="length-transport" data-formal="ttvec-length-cast ttid-transport ttid-from-ordinary-equality" data-kind="definition">
+  <h2>A supplied identification changes the displayed length</h2>
+  <p>For \(p:n=_{\mathbb N}m\), define the <strong>vector length cast</strong> by the earlier <a href="identity-types-and-transport#transport">transport program</a>:</p>
+  <div class="math-display">\[\operatorname{castVec}(p,v):=\operatorname{tr}_{k\mapsto\operatorname{Vec}(A,k)}(p)(v):\operatorname{Vec}(A,m).\]</div>
+  <p>Its reflexive computation is \(\operatorname{castVec}(\mathsf{refl}_n,v)\equiv v\). If ordinary arithmetic supplies \(e:n=m\), use its explicit <a href="identity-types-and-transport#ambient-equality-bridge">identity-witness conversion</a> \(\iota(e):n=_{\mathbb N}m\). We do not identify a propositional arithmetic equality with a definitional computation of index expressions.</p>
+</section>
+
+<section id="transport-preserves-data" data-formal="ttvec-erasure-cast ttvec-transported-reconstruction ttvec-erasure-length ttid-fiberwise-transport ttid-to-ordinary-equality" data-kind="lemma">
+  <h2>Changing the index retains the erased data</h2>
+  <p>For every \(p:n=_{\mathbb N}m\), \(v:\operatorname{Vec}(A,n)\), and \(f:A\to B\),</p>
+  <div class="math-display">\[\epsilon(\operatorname{castVec}(p,v))=\epsilon(v),\]</div>
+  <div class="math-display">\[\operatorname{map}_f(\operatorname{castVec}(p,v))=
+  \operatorname{castVec}(p,\operatorname{map}_f(v)).\]</div>
+  <div class="proof"><p>For each assertion use <a href="identity-types-and-transport#based-path-induction">path induction</a>, letting \(m,p\) vary and retaining \(v\) as a source-fiber parameter. In the first assertion the result list type is fixed. In the second, both outputs lie in \(\operatorname{Vec}(B,m)\). At \(m=n,p=\mathsf{refl}_n\), every cast computes to its input, so both equations reduce to reflexivity. These base terms and the displayed motives give the required equations for every supplied identification.</p></div>
+  <p>For \(v:\operatorname{Vec}(A,n)\), let \(e_v:\operatorname{len}(\epsilon(v))=n\) be the proof supplied by <a href="#erasure-length-and-injectivity"></a>. The <strong>transported reconstruction</strong> satisfies</p>
+  <div class="math-display">\[\operatorname{castVec}(\iota(e_v),\operatorname{ofList}(\epsilon(v)))=v.\]</div>
+  <div class="proof"><p>The cast puts both sides in the same fiber at \(n\). Erasing its left side removes the cast by the first transport law. The <a href="#lists-to-vectors">list-to-vector equation</a> then makes that erasure \(\epsilon(v)\). Fixed-fiber erasure injectivity identifies the two vectors, proving the formula. Together with \(\epsilon(\operatorname{ofList}(xs))=xs\), this gives both reconstruction directions with the needed index identification exposed.</p></div>
+</section>
+
+<section id="append-with-transport" data-formal="ttvec-append ttid-from-ordinary-equality addition-zero-left natural-add-successor-left" data-kind="definition">
+  <h2>Concatenation aligns the arithmetic indices explicitly</h2>
+  <p>The <strong>vector append program</strong> has type \(\operatorname{app}:\operatorname{Vec}(A,n)\to\operatorname{Vec}(A,m)\to\operatorname{Vec}(A,n+m)\). Use the supplied ordinary proofs of the <a href="natural-number-types-and-primitive-recursion#ordinary-addition-bridge">addition laws</a></p>
+  <div class="math-display">\[e^0_m:0+m=m,\qquad e^s_{n,m}:(n+1)+m=(n+m)+1.\]</div>
+  <p>Their symmetric proofs, written \(e.\mathrm{symm}\), give the specified <strong>append index paths</strong></p>
+  <div class="math-display">\[z_m:=\iota((e^0_m).\mathrm{symm}):m=_{\mathbb N}0+m,\]</div>
+  <div class="math-display">\[s_{n,m}:=\iota((e^s_{n,m}).\mathrm{symm}):(n+m)+1=_{\mathbb N}(n+1)+m.\]</div>
+  <p>Thus \(\iota\) takes an actual equality proof, rather than an equality formula. Define append by recursion on its first vector:</p>
+  <div class="math-display">\[\operatorname{app}(\mathsf{nil},w)\equiv\operatorname{castVec}(z_m,w),\]</div>
+  <div class="math-display">\[\operatorname{app}(a::v,w)\equiv
+  \operatorname{castVec}(s_{n,m},a::\operatorname{app}(v,w)).\]</div>
+  <p>In the second clause the recursive tail has index \(n+m\), so cons first gives index \((n+m)+1\). The cast then gives the required \((n+1)+m\). In the empty clause \(w\) has index \(m\), so its cast gives \(0+m\). These clauses do not assume that all propositionally equal index expressions compute to one expression. Each recursive call uses a strict tail, and the cast is a separately supplied transport operation, so vector elimination defines the program.</p>
+</section>
+
+<section id="append-erasure" data-formal="ttvec-erasure-append ttvec-erasure-length ttlist-length-append" data-kind="theorem">
+  <h2>The append program retains the ordered concatenation</h2>
+  <div class="statement-box"><p>For all \(v:\operatorname{Vec}(A,n)\) and \(w:\operatorname{Vec}(A,m)\),</p>
+  <div class="math-display">\[\epsilon(\operatorname{app}(v,w))=\epsilon(v)\mathbin{+\!+}\epsilon(w).\]</div>
+  <p>Its erased length is consequently \(n+m\).</p></div>
+  <div class="proof"><p>Induct on \(v\), keeping the second vector and its index arbitrary. At nil, the append clause is a cast of \(w\). By <a href="#transport-preserves-data"></a>, its erasure is \(\epsilon(w)\), equal to \([]\mathbin{+\!+}\epsilon(w)\).</p><p>At \(a::v\), remove the outer cast using that same lemma. Erasure then gives \(a::\epsilon(\operatorname{app}(v,w))\). The tail hypothesis replaces the latter list by \(\epsilon(v)\mathbin{+\!+}\epsilon(w)\). The result is exactly the cons clause for <a href="list-types-and-structural-recursion#append-rules">list append</a>. The length statement follows either from the result vector's index and <a href="#erasure-length-and-injectivity"></a>, or from list append's length law. Casts align the types without rearranging the entries.</p></div>
+</section>
+
+<section id="map-append" data-formal="ttvec-map-append ttlist-map-append" data-kind="theorem">
+  <h2>Mapping commutes with this append program</h2>
+  <p>For \(f:A\to B\), \(v:\operatorname{Vec}(A,n)\), and \(w:\operatorname{Vec}(A,m)\),</p>
+  <div class="math-display">\[\operatorname{map}_f(\operatorname{app}(v,w))=
+  \operatorname{app}(\operatorname{map}_f(v),\operatorname{map}_f(w)).\]</div>
+  <div class="proof"><p>Both outputs have index \(n+m\). Apply fixed-fiber erasure injectivity from <a href="#erasure-length-and-injectivity"></a>. Erasing the left side and using the map and append erasure equations gives \(\operatorname{List.map}(f,\epsilon(v)\mathbin{+\!+}\epsilon(w))\). The earlier <a href="list-types-and-structural-recursion#map-laws">list map-append law</a> changes this to \(\operatorname{List.map}(f,\epsilon(v))\mathbin{+\!+}\operatorname{List.map}(f,\epsilon(w))\). The vector erasure equations identify that list with the erasure of the right side. Injectivity proves the required vector equality.</p></div>
+</section>
+
+<section id="concrete-append-question" data-formal="ttvec-concrete-append finite-index-bound" data-kind="question">
+  <h2>Where is the third entry after append?</h2>
+  <p>Let \(v=[4,7]:\operatorname{Vec}(\mathbb N,2)\) and \(w=[9]:\operatorname{Vec}(\mathbb N,1)\). Determine the erasure and the lookup at index two of \(\operatorname{app}(v,w)\). Justify the vector equality used to calculate the lookup.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The output has index \(2+1=3\). Append erasure gives \([4,7]\mathbin{+\!+}[9]=[4,7,9]\). The explicitly constructed vector \([4,7,9]\) has that same index and erasure. Fixed-fiber erasure injectivity therefore identifies the output with this vector, without assuming that its arithmetic casts disappear by definition. Lookup at index two takes two successor branches and then the zero branch, giving \(9\).</p><p>The underlying number three is not an input index for this result: it would require \(3&lt;3\). The supplied bound excludes it before lookup rather than assigning it a default value.</p></div></details>
+</section>
+
+<section id="index-does-not-recover-elements" data-formal="ttvec-constant-map-collision" data-kind="question">
+  <h2>Does retaining the index make a map injective?</h2>
+  <p>Take \(f:\mathbb N\to\mathbb N\) to be constant zero. Compare \(v=[4,7]\) and \(w=[7,4]\), both at index two. Are the vectors equal? Are their images under \(\operatorname{map}_f\) equal?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>If \(v=w\), applying head would give \(4=7\), which is false. Thus they are distinct vectors. Both images compute by the two map clauses to \([0,0]\), so their images are equal. The map retains the length index but can forget the entries. This is compatible with erasure injectivity, which compares complete erased lists rather than their lengths or constant images.</p></div></details>
+</section>
+
+<section id="swapping-blocks-question" data-formal="ttvec-swapping-blocks-fails natural-add-commutative" data-kind="question">
+  <h2>Does equality of length sums reorder the data?</h2>
+  <p>For \(v:\operatorname{Vec}(A,n)\) and \(w:\operatorname{Vec}(A,m)\), the two append orders have indices \(n+m\) and \(m+n\). Let \(c_{n,m}:n+m=m+n\) be the supplied ordinary commutativity proof and put \(p=\iota(c_{n,m})\). Must \(\operatorname{castVec}(p,\operatorname{app}(v,w))=\operatorname{app}(w,v)\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The cast makes both sides have type \(\operatorname{Vec}(A,m+n)\), so the proposed equality is well formed. It need not hold. Take \(A=\mathbb N\), \(n=m=1\), \(v=[4]\), and \(w=[7]\). The left erasure is \([4,7]\), since casts preserve erasure. The right erasure is \([7,4]\). These lists differ at their heads, so equality of vectors would give a false equality of erased lists.</p><p>An identification of indices supplies a way to compare types. It does not supply a permutation of the stored entries. The explicit transport keeps their order, just as its erasure law states.</p></div></details>
+</section>

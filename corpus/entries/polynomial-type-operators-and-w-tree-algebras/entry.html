@@ -1,0 +1,101 @@
+<section id="polynomial-operator" data-formal="ttpoly-signature ttpoly-operator" data-kind="definition">
+  <h2>A polynomial operator records one shape and its positions</h2>
+  <p>Fix a <a href="well-founded-tree-types#w-signature">tree signature</a>, consisting of a label type \(A:\mathcal U_u\) and a family \(B:A\to\mathcal U_v\). Its <strong>polynomial type operator</strong> sends a type \(X:\mathcal U_w\) to</p>
+  <div class="math-display">\[P(X):=\sum_{a:A}(B(a)\to X):\mathcal U_{\max(u,v,w)}.\]</div>
+  <p>An element \(\langle a,r\rangle\) selects a <strong>shape</strong> \(a\) and a value \(r(b):X\) at each position \(b:B(a)\). No recursive tree is required in this single package: its entries may be arbitrary values of \(X\). The native signature package is \(\mathrm{PFunctor}\), and \(P(X)\) is its existing \(\mathrm{PFunctor.Obj}\), definitionally the displayed Sigma type. The signature stays fixed as \(X\) varies.</p>
+</section>
+
+<section id="action-on-maps" data-formal="ttpoly-map ttpoly-map-computation" data-kind="definition">
+  <h2>A map changes position values and retains the shape</h2>
+  <p>For \(f:X\to Y\), define the <strong>polynomial action on \(f\)</strong> by</p>
+  <div class="math-display">\[P(f):P(X)\to P(Y),\qquad P(f)(\langle a,r\rangle)=\langle a,f\circ r\rangle.\]</div>
+  <p>The shape remains \(a\). For every \(b:B(a)\), the new entry at that same position is \(f(r(b))\). This is the native universe-polymorphic \(\mathrm{PFunctor.map}\), so \(X\) and \(Y\) may belong to different universes. Only the values change; the type of positions remains \(B(a)\).</p>
+</section>
+
+<section id="map-laws" data-formal="ttpoly-map-identity ttpoly-map-composition" data-kind="lemma">
+  <h2>The action preserves identity and composition</h2>
+  <p>For every \(x:P(X)\), \(f:X\to Y\), and \(g:Y\to Z\),</p>
+  <div class="math-display">\[P(\mathsf{id}_X)(x)=x,\qquad P(g)(P(f)(x))=P(g\circ f)(x).\]</div>
+  <div class="proof"><p>Write \(x=\langle a,r\rangle\). The identity action returns \(\langle a,\lambda b.r(b)\rangle\), the same package by native function eta and dependent-pair reconstruction. For composition the two sides have the same shape \(a\); their position functions both compute to \(\lambda b.g(f(r(b)))\). Thus they are definitionally equal. These computations require no rearrangement of positions or equality between different shapes.</p></div>
+</section>
+
+<section id="algebra-structure" data-formal="ttpoly-algebra-data ttw-leaf-count-algebra" data-kind="definition">
+  <h2>An algebra interprets a shape filled with results</h2>
+  <p>A <strong>\(P\)-algebra</strong> is a type \(C\) with a specified map \(s_C:P(C)\to C\). At a fixed carrier universe \(\mathcal U_w\), their <strong>type of algebra data</strong> is</p>
+  <div class="math-display">\[\mathsf{Alg}_w(P):=\sum_{C:\mathcal U_w}(P(C)\to C).\]</div>
+  <p>Equivalently, the structure map takes a label \(a:A\) and all arguments \(r:B(a)\to C\), returning \(s_C\langle a,r\rangle:C\). The map is not assumed injective or associative. It is arbitrary supplied data with the required type. For the binary signature with a nullary tip and two fork positions, an algebra consists of a selected constant and a binary operation on its carrier. The <a href="well-founded-tree-types#binary-signature">leaf-count algebra</a> uses carrier \(\mathbb N\), constant one, and addition.</p>
+</section>
+
+<section id="algebra-homomorphism" data-formal="ttpoly-homomorphism" data-kind="definition">
+  <h2>A homomorphism commutes with the specified structure maps</h2>
+  <p>For algebras \((C,s_C)\) and \((D,s_D)\), a function \(f:C\to D\) is an <strong>algebra homomorphism</strong> when</p>
+  <div class="math-display">\[\mathsf{IsHom}(s_C,s_D,f):\!\Longleftrightarrow\forall x:P(C),\quad f(s_C(x))=s_D(P(f)(x)).\]</div>
+  <p>Thus both routes in the following square give the same result for every supplied package. The homomorphism condition is a proposition about this specified function. We use ordinary native equality throughout.</p>
+  <figure id="algebra-square" class="proof-figure"><div class="figure-image"><img src="assets/algebra-square.svg" width="620" height="270" alt="Commuting square from P(C) to P(D) by P(f), down to C and D by the two algebra structure maps, and from C to D by f."></div><figcaption>The upper route changes all argument values before combining them. The lower route combines first and then applies the homomorphism.</figcaption></figure>
+</section>
+
+<section id="homomorphism-equations" data-formal="ttpoly-hom-clauses ttpoly-hom-square native-function-extensionality function-application-preserves-equality" data-kind="lemma">
+  <h2>The package equation is equivalent to its constructor clauses</h2>
+  <p>A function \(f:C\to D\) is an algebra homomorphism if and only if, for every label \(a\) and function \(r:B(a)\to C\),</p>
+  <div class="math-display">\[f(s_C\langle a,r\rangle)=s_D\langle a,\lambda b.f(r(b))\rangle.\]</div>
+  <p>It is also equivalent to \(f\circ s_C=s_D\circ P(f)\), as equality of whole native functions.</p>
+  <div class="proof"><p>To obtain the constructor clauses, apply the homomorphism condition to \(\langle a,r\rangle\) and unfold the action on maps. Conversely eliminate an arbitrary package \(x\) into that form and apply the assumed clause. The equality of whole functions follows from the pointwise condition by native function extensionality. Applying a function equality to each input gives the converse. The step from clauses to a condition on arbitrary packages uses Sigma elimination, not an extra condition on possible labels.</p></div>
+</section>
+
+<section id="identity-and-composite" data-formal="ttpoly-hom-identity ttpoly-hom-composition" data-kind="theorem">
+  <h2>Identity maps and composites preserve the algebra structure</h2>
+  <p>The identity function of an algebra is a homomorphism. If \(f:(C,s_C)\to(D,s_D)\) and \(g:(D,s_D)\to(E,s_E)\) are homomorphisms, then their specified composite \(g\circ f\) is a homomorphism.</p>
+  <div class="proof"><p>For identity, the required equality is \(s_C(x)=s_C(P(\mathsf{id})(x))\), supplied by the identity map law. For composition, at any \(x:P(C)\), first use the law of \(f\) and then that of \(g\), applied to the package \(P(f)(x)\). This gives</p>
+    <div class="math-display">\[g(f(s_C(x)))=g(s_D(P(f)(x)))=s_E(P(g)(P(f)(x))).\]</div>
+    <p>The composition map law identifies the last expression with \(s_E(P(g\circ f)(x))\). Hence the composite obeys the required equation at every package. The argument concerns exactly the original structure maps and their composite function.</p></div>
+</section>
+
+<section id="constructor-algebra" data-formal="ttw-type ttw-constructor-from-package ttw-fold ttw-fold-computation" data-kind="definition">
+  <h2>The W-constructor is itself an algebra structure</h2>
+  <p>Let \(W=W(A,B)\). Its <strong>constructor algebra</strong> is \((W,S)\), where</p>
+  <div class="math-display">\[S:P(W)\to W,\qquad S\langle a,r\rangle=\mathsf{sup}(a,r).\]</div>
+  <p>This is exactly the <a href="well-founded-tree-types#root-and-children">native constructor from a dependent package</a>. For any algebra \((C,s_C)\), let \(F_C:W\to C\) be its existing native <a href="well-founded-tree-types#fold-algebra">W-fold</a>, given by</p>
+  <div class="math-display">\[F_C(\mathsf{sup}(a,r))\equiv s_C\langle a,\lambda b.F_C(r(b))\rangle.\]</div>
+  <p>Each child is folded before the structure map combines its result. No new tree representation or alternate recursive program is introduced.</p>
+</section>
+
+<section id="fold-is-homomorphism" data-formal="ttpoly-fold-homomorphism" data-kind="theorem">
+  <h2>The fold respects the constructor algebra</h2>
+  <p>For every algebra \((C,s_C)\), its specified fold \(F_C\) is a homomorphism from \((W,S)\) to \((C,s_C)\):</p>
+  <div class="math-display">\[F_C(S(x))=s_C(P(F_C)(x))\quad(x:P(W)).\]</div>
+  <div class="proof"><p>Write \(x=\langle a,r\rangle\). The left side is \(F_C(\mathsf{sup}(a,r))\), whose fold equation gives \(s_C\langle a,\lambda b.F_C(r(b))\rangle\). The action on maps identifies that package with \(P(F_C)(x)\), proving the condition. This proof exhibits the homomorphism law for the already specified native fold.</p></div>
+</section>
+
+<section id="ordinary-initial-property" data-formal="ttpoly-fold-homomorphism ttw-fold-uniqueness ttpoly-hom-clauses native-function-extensionality" data-kind="theorem">
+  <h2>The fold is the unique underlying homomorphism from W</h2>
+  <div class="statement-box"><p>For every algebra \((C,s_C)\), there is exactly one function \(f:W\to C\) which is a homomorphism from \((W,S)\) to \((C,s_C)\). It is \(F_C\). Thus every such \(f\) satisfies \(f=F_C\).</p></div>
+  <div class="proof"><p>The fold gives existence by <a href="#fold-is-homomorphism"></a>. If \(f\) is any other homomorphism, apply its constructor clause to a label \(a\) and child function \(r\). Since \(S\langle a,r\rangle=\mathsf{sup}(a,r)\), this is precisely the same recurrence equation that defines \(F_C\). The <a href="well-founded-tree-types#recursion-uniqueness">native W-fold uniqueness theorem</a> gives \(f=F_C\), using native function extensionality, including equality of the functions of child results.</p></div>
+  <p>This is the <strong>ordinary initial algebra property</strong> for the specified native maps and proposition-valued equations. The uniqueness asserted is uniqueness of the underlying function; it makes no claim about a Type-valued space of homomorphism witnesses or its higher identity data.</p>
+</section>
+
+<section id="fold-fusion" data-formal="ttpoly-fold-fusion function-application-preserves-equality" data-kind="theorem">
+  <h2>A homomorphism can be moved through a fold</h2>
+  <div class="statement-box"><p>If \(h:C\to D\) is a homomorphism from \((C,s_C)\) to \((D,s_D)\), then</p>
+    <div class="math-display">\[h\circ F_C=F_D.\]</div>
+    <p>Equivalently, \(h(F_C(t))=F_D(t)\) for every \(t:W\).</p>
+  </div>
+  <div class="proof"><p>The fold \(F_C\) is a homomorphism from the constructor algebra to \((C,s_C)\). Composing it with \(h\) gives a homomorphism from that same constructor algebra to \((D,s_D)\), by <a href="#identity-and-composite"></a>. The uniqueness statement of <a href="#ordinary-initial-property"></a> identifies the resulting underlying map \(h\circ F_C\) with \(F_D\). Applying this equality to \(t\) gives the pointwise formula. This proves fusion for the actual supplied \(h\), rather than asserting that some change of carrier exists.</p></div>
+  <p>The <a href="list-types-and-structural-recursion#fold-fusion">list fold-fusion theorem</a> has the same compatibility pattern, with separate conditions at the empty and cons constructors.</p>
+</section>
+
+<section id="binary-doubling" data-formal="ttpoly-binary-signature ttpoly-double-algebra ttpoly-double-map ttpoly-double-homomorphism ttpoly-double-fold ttpoly-double-fold-three ttw-leaf-count-algebra ttw-leaf-count ttw-three-leaf-tree ttw-leaf-count-three" data-kind="theorem">
+  <h2>Doubling gives a compatible change of binary-tree algebra</h2>
+  <p>Use the binary signature \(B(\mathsf{tip})=\mathbf0\), \(B(\mathsf{fork})=\mathbf2\). On \(\mathbb N\), let \(s\) return one at a tip and add the two fork arguments. Let \(d\) return two at a tip and add the two fork arguments. The specified function \(h(n)=2n\) is a homomorphism from \(s\) to \(d\). Consequently, for every binary W-tree \(t\),</p>
+  <div class="math-display">\[F_d(t)=2\ell(t),\]</div>
+  <p>where \(\ell=F_s\) is the <a href="well-founded-tree-types#binary-computations">existing leaf-count program</a>. At \(t_3=\mathsf{fork}(L,\mathsf{fork}(L,L))\), one has \(F_d(t_3)=6\).</p>
+  <div class="proof"><p>Check both labels. At a tip, \(h(1)=2\), exactly the target constant; no arguments are present. At a fork with entries \(x,y\), distributivity gives \(h(x+y)=2(x+y)=2x+2y\), exactly the sum of their two images. Hence the constructor equations hold for all packages, and \(h\) is a homomorphism. Fusion gives \(2\ell(t)=F_d(t)\); reverse the equality for the displayed form. The specified three-leaf tree has \(\ell(t_3)=3\), giving \(F_d(t_3)=2\cdot3=6\).</p></div>
+</section>
+
+<section id="not-every-function-is-homomorphism" data-formal="ttnat-successor ttpoly-shift-tip-clause ttpoly-zero-fork-package ttpoly-shift-failed-package ttpoly-shift-not-homomorphism ttpoly-two-leaf-tree ttpoly-shift-failed-tree ttpoly-shift-not-fusion ttw-binary-tip ttw-binary-fork" data-kind="question">
+  <h2>Is preserving the nullary clause enough?</h2>
+  <p>Keep the two binary algebras \(s,d\) of <a href="#binary-doubling"></a>, and put \(q(n)=n+1\). Does \(q\) define a homomorphism from \(s\) to \(d\)? Does it satisfy their fold-fusion equation?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>At the nullary tip, \(q(1)=2\), so that clause holds. At a fork with both entries zero, however, the left side of the homomorphism equation is \(q(0+0)=1\), while the right side is \(q(0)+q(0)=2\). These different natural numbers give an explicit failed package, so \(q\) is not a homomorphism.</p>
+    <p>The claimed fusion equality also fails on the specified W-tree \(V=\mathsf{fork}(L,L)\). Its source fold is \(F_s(V)=2\), so \(q(F_s(V))=3\). Its target fold is \(F_d(V)=2+2=4\). Thus the two actual functions disagree at \(V\). Checking only the nullary operation leaves the binary preservation condition unjustified, and the missing condition can affect a real tree input, not merely an unused algebra argument.</p>
+  </div></details>
+</section>

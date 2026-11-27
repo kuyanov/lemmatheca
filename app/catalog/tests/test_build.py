@@ -47,6 +47,22 @@ class ProofPreparationTests(SimpleTestCase):
         self.assertEqual(before, (self.path.read_bytes(), self.path.stat().st_mtime_ns))
         self.assertEqual((self.root / "statistics.json").read_text(), "not a statistics snapshot")
 
+    def test_missing_lean_source_range_preserves_verification_without_a_line(self):
+        before = self.path.read_bytes()
+        output = 'NODE_STATUS ' + json.dumps({
+            "declaration": "example", "verified": True,
+            "module": "Lemmatheca.Origin", "signature": "example : True",
+            "declaration_line": None,
+        })
+        with patch("catalog.proofs.subprocess.run",
+                   return_value=subprocess.CompletedProcess([], 0, output)):
+            prepared = prepare_proof_results(self.root, self.root)
+        self.assertEqual(prepared["example"], {
+            "binding": ["Lemmatheca", "example"], "verified": True,
+            "defining_module": "Lemmatheca.Origin", "signature": "example : True",
+        })
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_compile_inspection_and_interruption_failures_preserve_saved_results(self):
         before = self.path.read_bytes(), self.path.stat().st_mtime_ns
         for error in (subprocess.CalledProcessError(1, "lake"), KeyboardInterrupt()):
@@ -66,6 +82,9 @@ class ProofPreparationTests(SimpleTestCase):
                    'NODE_STATUS {', 'NODE_STATUS {"declaration":"other","verified":true}',
                    'NODE_STATUS {"declaration":"example","verified":true,"signature":17}',
                    'NODE_STATUS {"declaration":"example","verified":true,"declaration_line":true}',
+                   'NODE_STATUS {"declaration":"example","verified":true,"declaration_line":0}',
+                   'NODE_STATUS {"declaration":"example","verified":true,"declaration_line":-1}',
+                   'NODE_STATUS {"declaration":"example","verified":true,"declaration_line":"1"}',
                    'NODE_STATUS {"declaration":"example","verified":true,"module":"../bad"}',
                    'NODE_STATUS {"declaration":"example","verified":true,"signature":"\\ud800"}',
                    'NODE_STATUS {"declaration":"\\ud800","verified":true}',

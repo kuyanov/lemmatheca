@@ -1,0 +1,128 @@
+<section id="replacing-an-open-input" data-formal="stlc-substitution-opening-types stlc-substitution-opening-calculation stlc-substitution-opening-naive-type" data-kind="lemma">
+  <h2>A replacement must keep its outer input</h2>
+  <p>For arbitrary types \(A,B\), let \(\Gamma=[A]\). In \(A::\Gamma\), the term \(t=\lambda B.\#1\) has type \(B\to A\). Replacing the newest outer input by the term \(\#0:A\) in \(\Gamma\) must give \(\lambda B.\#1\) in \(\Gamma\), rather than \(\lambda B.\#0\).</p>
+  <div class="proof"><p>The original body is checked in \([B,A,A]\), where position one selects the input being replaced. The replacement \(\#0\) refers to the remaining outer assumption in \([A]\). Inside the new abstraction that same assumption has position one in \([B,A]\). Thus its inserted occurrence is \(\#1\), giving the asserted result and type by the variable and abstraction rules. Inserting \(\#0\) unchanged would instead select the abstraction's own input. If \(A\ne B\), the latter term even has the wrong type; when \(A=B\), it still selects the wrong assumption.</p><p>We use the same <a href="simply-typed-lambda-terms-and-typing#raw-terms">annotated raw trees</a> and <a href="simply-typed-lambda-terms-and-typing#indices-and-contexts">newest-first contexts</a>. The calculation requires moving the replacement past the local binder, while leaving that binder's own occurrences alone.</p></div>
+</section>
+
+<section id="substitution-maps" data-formal="stlc-substitution-map stlc-substitution-respects" data-kind="definition">
+  <h2>A substitution supplies terms for positions</h2>
+  <p>A <strong>simultaneous substitution map</strong> is a total map \(\sigma:\mathbb N\to\operatorname{Raw}\). It <strong>respects types from \(\Gamma\) to \(\Delta\)</strong>, written \(\sigma:\Gamma\Rrightarrow\Delta\), when</p>
+  <div class="math-display">\[\forall i\,\forall A\quad \Gamma(i)=A\ \Longrightarrow\ \Delta\vdash\sigma(i):A.\]</div>
+  <p>Only actual source positions constrain the images. The map may send two positions to the same term, and its images may contain free occurrences supplied by \(\Delta\). Giving a total map also defines its action on raw terms with out-of-range variables; a preservation theorem will require the displayed type condition.</p>
+  <p>This differs from a <a href="renaming-and-weakening-for-simply-typed-lambda-terms#variable-maps">renaming map</a>: a variable may now be replaced by an application or abstraction, rather than merely another variable. Types themselves and the annotations written on abstractions remain unchanged.</p>
+</section>
+
+<section id="lifting-a-substitution" data-formal="stlc-substitution-lift sysf-type-substitution-lift sysf-term-substitution-lift sysf-term-substitution-type-lift" data-kind="definition">
+  <h2>Protect the binder and weaken old replacements</h2>
+  <p>The <strong>lift</strong> of \(\sigma\) is the substitution map \(\sigma^+\) defined by</p>
+  <div class="math-display">\[\sigma^+(0)=\#0,\qquad \sigma^+(i+1)=W(\sigma(i)).\]</div>
+  <p>Here \(W=R_s\), with \(s(i)=i+1\), is the earlier <a href="renaming-and-weakening-for-simply-typed-lambda-terms#weakening">weakening operation</a>. The new position zero denotes the new binder, so its image is that same variable. An old position first loses the new source binder; its assigned term then acquires the new target binder by weakening. Internal binders in that assigned term are protected by the definition of \(W\).</p>
+  <p>The two clauses cover every natural number. They distinguish the new variable from the old replacement terms; applying \(\sigma\) directly to the body would not make that distinction. The same two requirements <a href="capture-avoiding-type-substitution-in-system-f#lifting-type-substitutions">protect a universal binder during System F type substitution</a>, where the replacement images are whole type expressions.</p>
+  <p>For <a href="simultaneous-term-substitution-in-system-f#two-lifts-of-term-images">term substitution in System F</a>, a term binder uses this kind of term-image lift, while a type binder type weakens every inserted term. The latter adjustment changes annotations and supplied types throughout each image.</p>
+</section>
+
+<section id="lift-preserves-types" data-formal="stlc-substitution-lift-respects" data-kind="lemma">
+  <h2>Lifting supplies the extended context</h2>
+  <p>If \(\sigma:\Gamma\Rrightarrow\Delta\), then for every type \(B\), \(\sigma^+:B::\Gamma\Rrightarrow B::\Delta\).</p>
+  <div class="proof"><p>Take a source lookup at an index \(i\). If \(i=0\), the looked-up type is \(B\), and \(\sigma^+(0)=\#0\) has that type in \(B::\Delta\). If \(i=j+1\), the lookup comes from \(\Gamma(j)=A\). The map condition gives \(\Delta\vdash\sigma(j):A\). Typed weakening gives \(B::\Delta\vdash W(\sigma(j)):A\), which is exactly the required image of \(j+1\). These are all indices, proving the extended map condition.</p></div>
+</section>
+
+<section id="raw-substitution" data-formal="stlc-substitution-action" data-kind="definition">
+  <h2>Substitution traverses the original tree once</h2>
+  <p>The <strong>action of substitution</strong>, written \(S_\sigma(t)\), is defined recursively on the raw term:</p>
+  <div class="math-display">\[\begin{aligned}S_\sigma(\#i)&amp;=\sigma(i),\\ S_\sigma(\lambda A.t)&amp;=\lambda A.S_{\sigma^+}(t),\\ S_\sigma(f\,u)&amp;=S_\sigma(f)\,S_\sigma(u).\end{aligned}\]</div>
+  <p>Recursive calls visit only strict children of the original finite tree, so this defines a total operation. The variable clause returns the assigned image directly: it does not substitute again inside that image. An inserted term can be larger than the variable it replaces without making this recursion circular.</p>
+  <p>The abstraction clause uses a different map in its recursive call, but keeps the same annotation. Each lift protects one further local binder. These equations define an operation on the existing syntax, independently of whether the original term or the images can be typed.</p>
+</section>
+
+<section id="substitution-preserves-typing" data-formal="stlc-substitution-typing" data-kind="theorem">
+  <h2>Substituting well-typed images preserves the result type</h2>
+  <div class="statement-box"><p>If \(\sigma:\Gamma\Rrightarrow\Delta\) and \(\Gamma\vdash t:A\), then \(\Delta\vdash S_\sigma(t):A\).</p></div>
+  <div class="proof"><p>Induct on the supplied typing derivation, allowing the target context \(\Delta\) and substitution map to vary in the induction predicate. A variable derivation supplies \(\Gamma(i)=A\). The substitution condition gives exactly \(\Delta\vdash\sigma(i):A\), which types the variable clause's result.</p><p>For an abstraction, the premise is \(B::\Gamma\vdash u:C\). By <a href="#lift-preserves-types"></a>, \(\sigma^+\) respects types from \(B::\Gamma\) to \(B::\Delta\). Apply the body induction hypothesis with this extended map. It gives \(B::\Delta\vdash S_{\sigma^+}(u):C\). An abstraction rule concludes \(\Delta\vdash\lambda B.S_{\sigma^+}(u):B\to C\), as required.</p><p>For an application, its premises type the function as \(B\to A\) and the argument as \(B\). Apply both induction hypotheses with the same map \(\sigma\). The substituted terms still have those matching types in \(\Delta\), so the application rule yields their application type \(A\). This handles every typing constructor and uses no additional substitution rule.</p></div>
+</section>
+
+<section id="substitution-preserves-scope" data-formal="stlc-substitution-scoped" data-kind="lemma">
+  <h2>A scope bound suffices without types</h2>
+  <p>If \(\operatorname{Scoped}(n,t)\) and \(\operatorname{Scoped}(m,\sigma(i))\) for every \(i&lt;n\), then \(\operatorname{Scoped}(m,S_\sigma(t))\).</p>
+  <div class="proof"><p>Induct on \(t\), keeping \(n,m,\sigma\) arbitrary. A variable is covered by the hypothesis at its in-range index. An application's scopedness splits into the two child conditions, to which the two induction hypotheses apply.</p><p>For an abstraction, the source body is scoped at \(n+1\). The image of zero under \(\sigma^+\) is \(\#0\), scoped at \(m+1\). An index \(i+1&lt;n+1\) has \(i&lt;n\), so \(\sigma(i)\) is scoped at \(m\). The earlier <a href="renaming-and-weakening-for-simply-typed-lambda-terms#scope-preservation">renaming scope lemma</a>, applied to successor, makes \(W(\sigma(i))\) scoped at \(m+1\). Thus the lifted map satisfies the body's required hypothesis. Induction gives the scoped substituted body, which is the abstraction's scopedness condition.</p></div>
+</section>
+
+<section id="renamings-as-substitutions" data-formal="stlc-substitution-variable-map stlc-substitution-identity-map stlc-substitution-lift-variable-map stlc-substitution-variable-map-respects stlc-substitution-identity-respects stlc-substitution-renaming stlc-substitution-identity" data-kind="lemma">
+  <h2>Variables recover renaming and identity</h2>
+  <p>For a renaming map \(\rho\), define its <strong>variable substitution</strong> \(\widehat\rho(i)=\#\rho(i)\). Define the <strong>identity substitution</strong> by \(\eta(i)=\#i\). For every raw term \(t\),</p>
+  <div class="math-display">\[S_{\widehat\rho}(t)=R_\rho(t),\qquad S_\eta(t)=t.\]</div>
+  <div class="proof"><p>First check that \((\widehat\rho)^+=\widehat{\rho^+}\) by values. Both send zero to \(\#0\), and at \(i+1\) both return \(\#(\rho(i)+1)\). Now induct on \(t\), with \(\rho\) arbitrary. Variables give the same variable; applications use both child identities. Under an abstraction, the map equality just proved identifies the lifted substitution with the variable substitution of the lifted renaming. Apply the body hypothesis and restore the abstraction. This proves the first identity.</p><p>Take \(\rho=\mathrm{id}\) and use the established <a href="renaming-and-weakening-for-simply-typed-lambda-terms#renaming-laws">identity renaming law</a> to obtain the second. The map \(\eta\) respects types from each context to itself by the variable rule; more generally, type-respect of \(\rho\) makes \(\widehat\rho\) respect types by that same rule.</p></div>
+</section>
+
+<section id="substitution-after-renaming" data-formal="stlc-substitution-lift-precomposition stlc-substitution-after-renaming" data-kind="lemma">
+  <h2>A preceding renaming selects the replacement</h2>
+  <p>For every substitution map \(\sigma\), renaming map \(\rho\), and raw term \(t\),</p>
+  <div class="math-display">\[S_\sigma(R_\rho(t))=S_{\sigma\circ\rho}(t).\]</div>
+  <div class="proof"><p>The map \(\sigma\circ\rho\) sends \(i\) to \(\sigma(\rho(i))\). Its lift equals \(\sigma^+\circ\rho^+\): at zero both give \(\#0\), while at \(i+1\) both give \(W(\sigma(\rho(i)))\). This is an equality of substitution maps, despite the two different kinds of lift.</p><p>Induct on \(t\), quantifying over both maps. A variable gives \(\sigma(\rho(i))\), and the application case follows from its two child hypotheses. Under an abstraction, first apply the body hypothesis with \(\sigma^+,\rho^+\); then use the lift identity to identify its resulting map with \((\sigma\circ\rho)^+\). Both sides now have identical bodies and annotations, proving the assertion.</p></div>
+</section>
+
+<section id="renaming-after-substitution" data-formal="stlc-substitution-renaming-lift-weakening stlc-substitution-lift-renamed-images stlc-substitution-renaming-after" data-kind="lemma">
+  <h2>A following renaming acts inside each replacement</h2>
+  <p>For every \(\rho,\sigma,t\), with \(\rho\) a renaming map and \(\sigma\) a substitution map,</p>
+  <div class="math-display">\[R_\rho(S_\sigma(t))=S_{i\mapsto R_\rho(\sigma(i))}(t).\]</div>
+  <div class="proof"><p>We first need \(R_{\rho^+}(W(u))=W(R_\rho(u))\) for every raw \(u\). By renaming composition, the maps on the two sides are \(\rho^+\circ s\) and \(s\circ\rho\). Both send \(i\) to \(\rho(i)+1\), so they are equal. This proves the needed equation without any typing hypothesis.</p><p>Put \(\theta(i)=R_\rho(\sigma(i))\). Its lift satisfies \(\theta^+(i)=R_{\rho^+}(\sigma^+(i))\). At zero both sides are \(\#0\). At a successor this is precisely the equation just proved, applied to \(\sigma(i)\). Now induct on \(t\), with both maps arbitrary. Variables and applications follow from the defining clauses and child hypotheses. In the abstraction case, the body hypothesis uses \(\rho^+,\sigma^+\); the displayed map identity changes the resulting substitution to \(\theta^+\). Restoring the abstraction proves the required equality.</p></div>
+</section>
+
+<section id="substitution-through-weakening" data-formal="stlc-substitution-lift-weakening" data-kind="lemma">
+  <h2>The lifted substitution commutes with weakening</h2>
+  <p>For every substitution map \(\tau\) and raw term \(u\),</p>
+  <div class="math-display">\[S_{\tau^+}(W(u))=W(S_\tau(u)).\]</div>
+  <div class="proof"><p>Use <a href="#substitution-after-renaming"></a> with successor to rewrite the left side as \(S_{\tau^+\circ s}(u)\). At each \(i\), that map returns \(\tau^+(i+1)=W(\tau(i))\). Use <a href="#renaming-after-substitution"></a> with successor to rewrite the right side as \(S_{i\mapsto W(\tau(i))}(u)\). The two substitution maps agree at every index, so these are the same term. This identity explains why a previously inserted term can pass through a later lifted substitution without losing its protected outer positions.</p></div>
+</section>
+
+<section id="substitution-composition" data-formal="stlc-substitution-composite-map stlc-substitution-lift-composition stlc-substitution-composition stlc-substitution-composition-respects stlc-substitution-opening-commutation" data-kind="theorem">
+  <h2>Two substitutions combine into one</h2>
+  <p>The <strong>composite substitution</strong> \(\tau\star\sigma\) is defined by \((\tau\star\sigma)(i)=S_\tau(\sigma(i))\). The first map is \(\sigma\), and the later map \(\tau\) acts on its images.</p>
+  <div class="statement-box"><p>For all raw terms \(t\) and substitution maps \(\sigma,\tau\),</p><div class="math-display">\[S_\tau(S_\sigma(t))=S_{\tau\star\sigma}(t).\]</div></div>
+  <div class="proof"><p>First establish \((\tau\star\sigma)^+=\tau^+\star\sigma^+\). At zero, the right side substitutes in \(\#0\) and returns \(\#0\). At \(i+1\), it is \(S_{\tau^+}(W(\sigma(i)))\), which by <a href="#substitution-through-weakening"></a> equals \(W(S_\tau(\sigma(i)))\). This is exactly the successor clause on the left.</p><p>Now use structural induction on \(t\), with both maps arbitrary. A variable yields \(S_\tau(\sigma(i))\), as defined by the composite. Applications use the two child identities. For an abstraction, unfolding twice gives the body \(S_{\tau^+}(S_{\sigma^+}(u))\). The body hypothesis turns this into \(S_{\tau^+\star\sigma^+}(u)\); the lift equality turns its map into \((\tau\star\sigma)^+\). Restoring the same annotation proves the abstraction case and completes the induction.</p><p>The <a href="parallel-beta-reduction-for-simply-typed-lambda-terms#opening-commutation">commutation of substitution with opening a binder</a> is a further consequence of this composition law. It is used to transport parallel beta reductions through substitution.</p><p>If \(\sigma:\Gamma\Rrightarrow\Delta\) and \(\tau:\Delta\Rrightarrow\Theta\), then \(\tau\star\sigma:\Gamma\Rrightarrow\Theta\). Indeed, a source lookup types \(\sigma(i)\) in \(\Delta\); substitution preservation with \(\tau\) types its specified image \(S_\tau(\sigma(i))\) in \(\Theta\).</p></div>
+</section>
+
+<section id="map-composition-laws" data-formal="stlc-substitution-left-identity stlc-substitution-right-identity stlc-substitution-associativity" data-kind="lemma">
+  <h2>The identity and associativity laws concern maps too</h2>
+  <p>For all substitution maps \(\sigma,\tau,\upsilon\),</p>
+  <div class="math-display">\[\eta\star\sigma=\sigma,\qquad \sigma\star\eta=\sigma.\]</div>
+  <div class="math-display">\[(\upsilon\star\tau)\star\sigma=\upsilon\star(\tau\star\sigma).\]</div>
+  <div class="proof"><p>Compare values at an arbitrary index \(i\). The first unit law is \(S_\eta(\sigma(i))=\sigma(i)\), proved in <a href="#renamings-as-substitutions"></a>. The second is \(S_\sigma(\#i)=\sigma(i)\), the variable clause. For associativity, the left value is \(S_{\upsilon\star\tau}(\sigma(i))\); the right value is \(S_\upsilon(S_\tau(\sigma(i)))\). They agree by <a href="#substitution-composition"></a> applied to the actual image term \(\sigma(i)\). Equality at every index proves equality of these ordinary mathematical maps.</p></div>
+</section>
+
+<section id="newest-variable-substitution" data-formal="stlc-substitution-newest-map stlc-substitution-newest-action" data-kind="definition">
+  <h2>Remove the newest assumption</h2>
+  <p>For a raw term \(u\), the <strong>newest-variable substitution map</strong> \(\kappa_u\) is given by \(\kappa_u(0)=u\) and \(\kappa_u(i+1)=\#i\). Define <strong>substitution for the newest variable</strong> by \(t[u]:=S_{\kappa_u}(t)\).</p>
+  <p>This operation removes one outer position. The replaced position becomes \(u\), while every surviving old outer index decreases by one. Under any local abstraction the lift protects its new position zero and weakens every replacement, so the decrease concerns outer positions rather than the binders of \(t\).</p>
+  <p>The defining clauses immediately give \((\#0)[u]=u\) and \((\#(i+1))[u]=\#i\). Replacing the newest variable is not a rule permitting an arbitrary change of context; its typing conditions are the following theorem.</p>
+</section>
+
+<section id="newest-variable-typing" data-formal="stlc-substitution-newest-respects stlc-substitution-newest-typing stlc-substitution-newest-scoped stlc-substitution-newest-closed stlc-beta-type-preservation" data-kind="theorem">
+  <h2>The substitution lemma with one supplied term</h2>
+  <p>If \(A::\Gamma\vdash t:B\) and \(\Gamma\vdash u:A\), then \(\Gamma\vdash t[u]:B\). Also, if \(\operatorname{Scoped}(n+1,t)\) and \(\operatorname{Scoped}(n,u)\), then \(\operatorname{Scoped}(n,t[u])\).</p>
+  <div class="proof"><p>For typing, \(\kappa_u:A::\Gamma\Rrightarrow\Gamma\): the zero lookup requires type \(A\), supplied by \(u\); a lookup at \(i+1\) is a lookup of the same type at \(i\) in \(\Gamma\), supplied by the variable \(\#i\). Apply <a href="#substitution-preserves-typing"></a> with this map. The result is a derivation using the original three rules. This is the substitution step used to prove <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#subject-reduction">type preservation for beta contraction</a>.</p><p>For scope, the image of zero is scoped at \(n\) by hypothesis. If \(i+1&lt;n+1\), then \(i&lt;n\), so the image \(\#i\) is also scoped there. The general <a href="#substitution-preserves-scope">scope substitution lemma</a> gives the assertion. In particular, replacing the sole outer input of a term by a closed term yields a closed term.</p></div>
+</section>
+
+<section id="weakening-cancellation" data-formal="stlc-substitution-weakening-cancellation" data-kind="lemma">
+  <h2>A freshly added unused position can be removed</h2>
+  <p>For every pair of raw terms \(t,u\), \(W(t)[u]=t\).</p>
+  <div class="proof"><p>By <a href="#substitution-after-renaming"></a>, the left side is \(S_{\kappa_u\circ s}(t)\). At each \(i\), \(\kappa_u(s(i))=\kappa_u(i+1)=\#i\), so this is the identity substitution. Hence its action is \(t\). The newly inserted position had no outer occurrence in the weakened term, which explains why the result does not depend on \(u\). This literal tree identity also holds for untyped or out-of-scope terms.</p></div>
+</section>
+
+<section id="capture-avoidance-question" data-formal="stlc-substitution-capture-source stlc-substitution-capture-calculation stlc-substitution-capture-result stlc-substitution-capture-distinct stlc-substitution-compound-image stlc-substitution-compound-source stlc-substitution-compound-weakening stlc-substitution-compound-calculation stlc-substitution-compound-result stlc-substitution-compound-not-renaming stlc-diagonal-untypable" data-kind="question">
+  <h2>Does the replacement remain free under a binder?</h2>
+  <p>Let \(\Gamma=[A]\), \(u=\#0\), and \(t=\lambda(A\to B).\#0\,\#1\), considered in \(A::\Gamma\). Compute \(t[u]\) and its type in \(\Gamma\). Compare it with the result \(v=\lambda(A\to B).\#0\,\#0\) of inserting \(u\) without weakening.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Under the abstraction, \(\kappa_u^+(0)=\#0\) and \(\kappa_u^+(1)=W(\#0)=\#1\). Therefore \(t[u]=\lambda(A\to B).\#0\,\#1\). In the target body context \([A\to B,A]\), position zero is the local function and position one is the old outer argument. Application followed by abstraction gives \(\Gamma\vdash t[u]:(A\to B)\to B\). The same rules type the original term in \(A::\Gamma\), and \(\Gamma\vdash u:A\), so this also illustrates the one-term substitution lemma.</p><p>The term \(v\) uses the local function as its own argument. It has no type, by <a href="simply-typed-lambda-terms-and-typing#self-application">the self-application impossibility theorem</a>. The two bodies have different argument indices and are distinct raw trees. With explanatory names the correct operation replaces a free input \(x\) by an outer \(y\), keeping \(y\) free under the local function binder; it never turns that outer occurrence into the local input.</p><p>A replacement can also be a compound open term. For arbitrary types \(A,B,C\), take \(\Delta=[A,A\to B]\), \(r=\#1\,\#0\), and \(q=\lambda(B\to C).\#0\,\#1\) in \(B::\Delta\). The two lookups in \(\Delta\) type \(r:B\); in the body of \(q\), positions zero and one have types \(B\to C\) and \(B\), so \(q\) has type \((B\to C)\to C\). Now \(W(r)=\#2\,\#1\), giving</p><div class="math-display">\[q[r]=\lambda(B\to C).\#0\,(\#2\,\#1).\]</div><p>In the target body context \([B\to C,A,A\to B]\), positions two and one supply the outer function and its argument. Their application has type \(B\); applying the local function at zero gives \(C\). Thus \(\Delta\vdash q[r]:(B\to C)\to C\). Both outer occurrences in the inserted application moved past the binder, while its own occurrence at zero stayed fixed. This single substitution inserts an entire application tree, which a renaming alone cannot insert at a variable.</p></div></details>
+</section>
+
+<section id="one-pass-question" data-formal="stlc-substitution-one-pass" data-kind="question">
+  <h2>Are inserted terms substituted again in the same pass?</h2>
+  <p>Let \(\rho(i)=i+1\), and take the variable substitution \(\sigma=\widehat\rho\). What are \(S_\sigma(\#0)\) and \(S_\sigma(S_\sigma(\#0))\)? What is the composite image \((\sigma\star\sigma)(0)\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The first result is \(\sigma(0)=\#1\); the variable clause stops there. The second pass visits that resulting variable and gives \(\sigma(1)=\#2\). Accordingly \((\sigma\star\sigma)(0)=S_\sigma(\sigma(0))=\#2\), exactly as the composition law requires. The first pass would incorrectly give the second result if it recursively substituted within its own newly inserted image. Continuing that mistaken procedure for this map would never stop, whereas the defined operation always terminates by recursion on the supplied original term.</p></div></details>
+</section>
+
+<section id="composition-order-question" data-formal="stlc-substitution-order-counterexample" data-kind="question">
+  <h2>Can the two substitutions trade places?</h2>
+  <p>Let \(\sigma(i)=\#(i+1)\) and let \(\tau(i)=\#0\) for every \(i\). Calculate \(S_\tau(S_\sigma(\#0))\) and \(S_\sigma(S_\tau(\#0))\). Does substitution composition commute?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>In the first order, \(\#0\) becomes \(\#1\) and then \(\#0\). In the second order it first becomes \(\#0\), then \(\#1\). The different final variables are distinct raw terms, so the two composite maps differ already at zero. Thus substitution composition is associative with an identity, but is not commutative. The order in \(\tau\star\sigma\) records that \(\sigma\) acts first, as in <a href="#substitution-composition"></a>; exchanging the names of the two maps would change the statement.</p></div></details>
+</section>

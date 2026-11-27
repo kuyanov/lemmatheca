@@ -1,0 +1,154 @@
+<section id="type-substitution-maps" data-formal="sysf-type-substitution-map sysf-type-substitution-scoped-images sysf-type-substitution-zero-source sysf-substitution-example-constant-closed-scoped sysf-example-i sysf-example-i-closed sysf-renaming-bounded-target-zero" data-kind="definition">
+  <h2>A substitution supplies a type for each outer position</h2>
+  <p>Use the <a href="system-f-types-and-type-variable-scope#type-expressions">System F type trees</a> \(\mathsf v_i\), \(A\to B\), and \(\forall.A\), together with their <a href="system-f-types-and-type-variable-scope#type-scope">scope predicate</a>. A <strong>type substitution</strong> is a total function \(\sigma:\mathbb N\to\operatorname{Ty}\). Its image \(\sigma(i)\) replaces the old outer type variable at position \(i\). An image may be a variable, an arrow, or a universal type.</p>
+  <p>A substitution is <strong>scoped from \(n\) to \(m\)</strong>, written \(\sigma:n\Rightarrow m\), when</p>
+  <div class="math-display">\[\forall i&lt;n,\quad\operatorname{Scoped}(m,\sigma(i)).\]</div>
+  <p>Only images at available source positions are constrained. Thus every substitution is scoped from zero to every arity. A substitution can also be scoped from a positive arity to zero: for example, the constant image \(I:=\forall.(\mathsf v_0\to\mathsf v_0)\) is closed and supplies every position. This differs from a bounded renaming into zero, since a type image need not select a target variable.</p>
+  <p>Write \(R_\rho A\) for <a href="type-renaming-and-weakening-in-system-f#structural-type-renaming">type renaming</a>, \(\rho^+\) for its lifted index map, and \(W A=R_s A\), where \(s(i)=i+1\), for <a href="type-renaming-and-weakening-in-system-f#type-weakening">type weakening</a>. All operations here act on type trees, rather than on the term syntax of the <a href="simultaneous-substitution-for-simply-typed-lambda-terms#substitution-maps">earlier term-substitution construction</a>.</p>
+</section>
+
+<section id="lifting-type-substitutions" data-formal="sysf-type-substitution-lift sysf-substitution-example-open-arrow sysf-substitution-example-arrow-weakening" data-kind="definition">
+  <h2>Protect the new binder and weaken each old image</h2>
+  <p>The <strong>lift</strong> of a type substitution \(\sigma\) is the substitution \(\sigma^+\) defined by</p>
+  <div class="math-display">\[\sigma^+(0):=\mathsf v_0,\qquad\sigma^+(i+1):=W(\sigma(i)).\]</div>
+  <p>The new source position zero belongs to the universal binder and is sent to its new target position zero. An old source position \(i+1\) first selects the old image \(\sigma(i)\), then weakens that entire image past the new target position. Its internal universal binders are protected by weakening; only its free outer occurrences move. The two clauses define a total map because every natural number is zero or a successor.</p>
+  <figure class="proof-figure" id="lifted-image-figure">
+    <div class="figure-image"><img src="assets/lifted-image.svg" width="560" height="310" alt="Before entering a binder, position i has replacement v zero arrow v zero. Under the binder, old position i plus one has replacement v one arrow v one. The downward weakening arrow shifts both free occurrences, while the new binder retains position zero."></div>
+    <figcaption>An old replacement crosses the new universal binder as a whole; its free positions move past the reserved zero.</figcaption>
+  </figure>
+</section>
+
+<section id="structural-type-substitution" data-formal="sysf-type-substitution-action sysf-type-substitution-identity-map sysf-type-substitution-variable-map" data-kind="definition">
+  <h2>Substitution traverses the original type tree once</h2>
+  <p>The <strong>substitution action</strong> \(S_\sigma A\) is given by the three recursive equations</p>
+  <div class="math-display">\[\begin{aligned}
+    S_\sigma\mathsf v_i&amp;:=\sigma(i),\\
+    S_\sigma(A\to B)&amp;:=S_\sigma A\to S_\sigma B,\\
+    S_\sigma(\forall.A)&amp;:=\forall.(S_{\sigma^+}A).
+  \end{aligned}\]</div>
+  <p>Each recursive call uses an immediate child of the original tree, so finite structural recursion defines a total operation. The variable clause returns its image directly; it does not recursively substitute inside that image. Images may therefore be larger than the original variable without obstructing termination. Under two universals the recursive map is \((\sigma^+)^+\), whereas arrows leave the map unchanged.</p>
+  <p>The <strong>identity substitution</strong> is \(\eta(i):=\mathsf v_i\). The <strong>variable substitution associated to a renaming</strong> \(\rho\) is \(\widehat\rho(i):=\mathsf v_{\rho(i)}\). Identity supplies the original variable at each position; a variable substitution moves positions without inserting a larger type.</p>
+</section>
+
+<section id="substitution-lift-scope" data-formal="sysf-type-substitution-lift-scoped sysf-type-substitution-identity-scoped sysf-type-substitution-variable-scoped" data-kind="lemma">
+  <h2>Lifting increases both available arities by one</h2>
+  <p>If \(\sigma:n\Rightarrow m\), then \(\sigma^+:n+1\Rightarrow m+1\). The identity satisfies \(\eta:n\Rightarrow n\), and if \(\rho\) is bounded from \(n\) to \(m\), then \(\widehat\rho:n\Rightarrow m\).</p>
+  <div class="proof"><p>For the lifted assertion, an available position below \(n+1\) is zero or \(i+1\) with \(i&lt;n\). At zero, the image \(\mathsf v_0\) is scoped at \(m+1\). At \(i+1\), the original image is scoped at \(m\), and <a href="type-renaming-and-weakening-in-system-f#weakening-scope-iff">weakening preserves that scope at \(m+1\)</a>. These are exactly the lifted images, including when either original arity is zero.</p><p>For identity, \(i&lt;n\) is precisely the scope of \(\mathsf v_i\) at \(n\). For a variable substitution, boundedness gives \(\rho(i)&lt;m\), precisely the scope of its image at \(m\). Thus all three assertions follow at every available position.</p></div>
+</section>
+
+<section id="substitution-preserves-scope" data-formal="sysf-type-substitution-preserves-scope" data-kind="theorem">
+  <h2>Scoped images preserve the scope of the whole type</h2>
+  <div class="statement-box"><p>For every substitution \(\sigma:n\Rightarrow m\) and every type \(A\),</p>
+    <div class="math-display">\[\operatorname{Scoped}(n,A)\quad\Longrightarrow\quad\operatorname{Scoped}(m,S_\sigma A).\]</div>
+  </div>
+  <div class="proof"><p>Induct on \(A\), keeping \(n,m,\sigma\) arbitrary. For \(\mathsf v_i\), the scope premise gives \(i&lt;n\); the image condition supplies the desired scope of \(\sigma(i)\). For an arrow, its two children are scoped at \(n\). Apply both child hypotheses with the same substitution and reconstruct the arrow's scope at \(m\).</p><p>For \(\forall.A\), the original body is scoped at \(n+1\). By <a href="#substitution-lift-scope"></a>, \(\sigma^+\) is scoped from \(n+1\) to \(m+1\). The body hypothesis with that map gives scope at \(m+1\) for \(S_{\sigma^+}A\). This is the scope of the substituted universal at \(m\). The arbitrary arities in the induction predicate justify using this increased pair in the universal case.</p></div>
+</section>
+
+<section id="substitution-agreement" data-formal="sysf-type-substitution-agreement sysf-type-substitution-congr" data-kind="lemma">
+  <h2>A scoped type only observes the available substitution images</h2>
+  <p>If \(\operatorname{Scoped}(n,A)\) and \(\sigma(i)=\tau(i)\) for every \(i&lt;n\), then \(S_\sigma A=S_\tau A\). In particular, pointwise equal substitutions act equally on every type, without any scope assumption on their images.</p>
+  <div class="proof"><p>Induct on the type with the arity and both maps arbitrary. A variable's index is below \(n\), so its two images are equal. At an arrow, apply the child hypotheses to its two scoped children and reconstruct the arrow.</p><p>For a universal, the body is scoped at \(n+1\). The lifted maps agree below \(n+1\): both give \(\mathsf v_0\) at zero; at \(i+1\), one has \(i&lt;n\), so equality of \(\sigma(i)\) and \(\tau(i)\) gives equality after weakening. The body hypothesis gives equal substituted bodies, hence equal universals.</p><p>If the maps agree everywhere, they agree below the <a href="system-f-types-and-type-variable-scope#minimality-and-closedness">finite scope bound of every tree</a>. The first assertion therefore applies to each tree, proving the last assertion without restricting either map's images.</p></div>
+</section>
+
+<section id="mixed-lift-laws" data-formal="sysf-type-substitution-lift-renamed-images sysf-type-substitution-lift-precomposition sysf-type-substitution-lift-variable-map sysf-type-substitution-lift-identity" data-kind="lemma">
+  <h2>Lift the maps in the two mixed orders</h2>
+  <p>For a substitution \(\sigma\) and an index map \(\rho\), define maps \(a(i):=R_\rho(\sigma(i))\) and \(b(i):=\sigma(\rho(i))\). Their lifts satisfy</p>
+  <div class="math-display">\[a^+(j)=R_{\rho^+}(\sigma^+(j)),\qquad b^+(j)=\sigma^+(\rho^+(j)).\]</div>
+  <p>Also \((\widehat\rho)^+=\widehat{\rho^+}\); taking \(\rho=\operatorname{id}\) gives \(\eta^+=\eta\).</p>
+  <div class="proof"><p>For the first equality, both sides at zero are \(\mathsf v_0\). At \(i+1\), its left side is \(W(R_\rho(\sigma(i)))\), and its right side is \(R_{\rho^+}(W(\sigma(i)))\). These agree by the <a href="type-renaming-and-weakening-in-system-f#weakening-renaming-square">renaming and weakening square</a>.</p><p>For the second equality, both sides at zero again give \(\mathsf v_0\). At \(i+1\), the left side is \(W(\sigma(\rho(i)))\). The right side selects position \(\rho(i)+1\) of \(\sigma^+\), which has exactly that value.</p><p>A lifted variable substitution gives \(\mathsf v_0\) at zero and \(W\mathsf v_{\rho(i)}=\mathsf v_{\rho(i)+1}\) at \(i+1\). These are precisely the variable images of \(\rho^+\). For identity, \(\operatorname{id}^+=\operatorname{id}\), so the stated specialization follows.</p></div>
+</section>
+
+<section id="renaming-substitution-laws" data-formal="sysf-type-substitution-rename-after sysf-type-substitution-after-renaming sysf-type-substitution-recovers-renaming" data-kind="theorem">
+  <h2>Renaming before or after substitution determines its images</h2>
+  <p>For every type \(A\), substitution \(\sigma\), and total index map \(\rho\),</p>
+  <div class="math-display">\[R_\rho(S_\sigma A)=S_{i\mapsto R_\rho(\sigma(i))}A.\]</div>
+  <div class="math-display">\[S_\sigma(R_\rho A)=S_{i\mapsto\sigma(\rho(i))}A,\qquad S_{\widehat\rho}A=R_\rho A.\]</div>
+  <p>These are literal tree identities without scope hypotheses.</p>
+  <div class="proof"><p>For the first identity, induct on \(A\) with both maps arbitrary. A variable gives \(R_\rho(\sigma(i))\) on both sides. At an arrow the child identities give equality of both children. At a universal, the left side has body \(R_{\rho^+}(S_{\sigma^+}A)\). The body hypothesis changes this to substitution with images \(R_{\rho^+}(\sigma^+(j))\); the first mixed lift law identifies these images with the lift of \(i\mapsto R_\rho(\sigma(i))\). Substitution agreement then gives the desired body, and reattaching the universal gives the result.</p><p>For the second identity, the variable case gives \(\sigma(\rho(i))\); arrows again use both child identities. At a universal the body hypothesis uses \(\rho^+\) and \(\sigma^+\), giving images \(\sigma^+(\rho^+(j))\). The second mixed lift law identifies these with the lift of \(i\mapsto\sigma(\rho(i))\). The two universal bodies therefore agree.</p><p>For variable substitutions, a variable produces the renamed leaf and an arrow follows from the child results. At a universal, \((\widehat\rho)^+=\widehat{\rho^+}\) lets the body hypothesis identify substitution with renaming by \(\rho^+\). Adding the universal proves the last identity, completing all three inductions.</p></div>
+</section>
+
+<section id="substitution-through-weakening" data-formal="sysf-type-substitution-weakening-square sysf-type-substitution-lift-scoped sysf-type-substitution-preserves-scope sysf-type-weakening-scope-iff" data-kind="lemma">
+  <h2>Substitution commutes with inserting an unused position</h2>
+  <p>For every substitution \(\sigma\) and type \(A\),</p>
+  <div class="math-display">\[S_{\sigma^+}(W A)=W(S_\sigma A).\]</div>
+  <p>If \(\sigma:n\Rightarrow m\) and \(A\) is scoped at \(n\), both sides are scoped at \(m+1\).</p>
+  <div class="proof"><p>Apply substitution after renaming to \(W A=R_s A\). The resulting image at \(i\) is \(\sigma^+(i+1)=W(\sigma(i))\). Applying renaming after substitution to the right side gives exactly the same images. Substitution agreement proves equality.</p><p>For scope, the left side first weakens from \(n\) to \(n+1\) and then uses \(\sigma^+:n+1\Rightarrow m+1\). The right side first substitutes from \(n\) to \(m\) and then weakens to \(m+1\). The established scope-preservation results apply to these two paths, including zero arities.</p></div>
+</section>
+
+<section id="substitution-identity" data-formal="sysf-type-substitution-identity sysf-type-substitution-closed" data-kind="lemma">
+  <h2>Identity and every substitution on a closed type leave the tree fixed</h2>
+  <p>For every type \(A\), \(S_\eta A=A\). If \(A\) is closed, then \(S_\sigma A=A\) for every substitution \(\sigma\).</p>
+  <div class="proof"><p>Identity is the variable substitution associated to the identity renaming. The last identity in <a href="#renaming-substitution-laws"></a> gives \(S_\eta A=R_{\operatorname{id}}A\), and <a href="type-renaming-and-weakening-in-system-f#identity-and-composition">renaming identity</a> gives \(A\).</p><p>For a closed type, the source arity is zero. There is no index below zero, so every substitution agrees with \(\eta\) on the available prefix. Scoped agreement gives \(S_\sigma A=S_\eta A\), and identity finishes the proof. The tree may contain many bound occurrences; the successive lifts protect them all.</p></div>
+</section>
+
+<section id="substitution-composition" data-formal="sysf-type-substitution-composite-map sysf-type-substitution-lift-composition sysf-type-substitution-composition sysf-type-substitution-composition-scoped" data-kind="theorem">
+  <h2>Two successive substitutions combine by acting on the first images</h2>
+  <p>The <strong>composite substitution</strong> \(\tau\star\sigma\) is defined by \((\tau\star\sigma)(i):=S_\tau(\sigma(i))\). Thus \(\sigma\) acts first and \(\tau\) acts second.</p>
+  <div class="statement-box"><p>For every type \(A\) and substitutions \(\sigma,\tau\),</p><div class="math-display">\[S_\tau(S_\sigma A)=S_{\tau\star\sigma}A.\]</div></div>
+  <p>Moreover \((\tau\star\sigma)^+=\tau^+\star\sigma^+\). If \(\sigma:n\Rightarrow m\) and \(\tau:m\Rightarrow k\), then \(\tau\star\sigma:n\Rightarrow k\).</p>
+  <div class="proof"><p>First compare the lifted maps. At zero, both sides give \(\mathsf v_0\). At \(i+1\), the right side is \(S_{\tau^+}(W(\sigma(i)))\). The weakening square turns this into \(W(S_\tau(\sigma(i)))\), exactly the successor image on the left.</p><p>Now induct on \(A\) with both substitutions arbitrary. A variable yields \(S_\tau(\sigma(i))\), which is the composite image by definition. For an arrow, apply both child hypotheses and reconstruct the arrow. For a universal, two substitutions give body \(S_{\tau^+}(S_{\sigma^+}A)\). The body hypothesis gives \(S_{\tau^+\star\sigma^+}A\). The lifted-map equality just proved identifies this with \(S_{(\tau\star\sigma)^+}A\), the required universal body.</p><p>For scoped composition, each \(i&lt;n\) has \(\operatorname{Scoped}(m,\sigma(i))\). Scope preservation under \(\tau\) gives \(\operatorname{Scoped}(k,S_\tau(\sigma(i)))\), the required scope of its composite image. This proves the statement for every available source position.</p></div>
+</section>
+
+<section id="substitution-map-laws" data-formal="sysf-type-substitution-left-identity sysf-type-substitution-right-identity sysf-type-substitution-associativity" data-kind="lemma">
+  <h2>Composite maps have identity and associative laws</h2>
+  <p>For all substitutions \(\sigma,\tau,\upsilon\),</p>
+  <div class="math-display">\[\eta\star\sigma=\sigma,\qquad\sigma\star\eta=\sigma.\]</div>
+  <div class="math-display">\[\upsilon\star(\tau\star\sigma)=(\upsilon\star\tau)\star\sigma.\]</div>
+  <div class="proof"><p>The equalities are pointwise. At position \(i\), the first is \(S_\eta(\sigma(i))=\sigma(i)\), by identity; the second is \(S_\sigma\mathsf v_i=\sigma(i)\), by the variable clause. At \(i\), the left side of associativity is \(S_\upsilon(S_\tau(\sigma(i)))\). Composition on the type \(\sigma(i)\) makes it \(S_{\upsilon\star\tau}(\sigma(i))\), the right side's image. Thus every image agrees in all three map equalities.</p></div>
+</section>
+
+<section id="opening-a-type" data-formal="sysf-type-substitution-newest-map sysf-type-substitution-opening sysf-type-substitution-action sysf-type-substitution-closed" data-kind="definition">
+  <h2>Opening supplies the newest type and removes its position</h2>
+  <p>For a type \(U\), the <strong>newest-position substitution</strong> \(\kappa_U\) and the <strong>opening of a type body</strong> \(A\) at \(U\) are</p>
+  <div class="math-display">\[\kappa_U(0):=U,\qquad\kappa_U(i+1):=\mathsf v_i,\qquad A[U]:=S_{\kappa_U}A.\]</div>
+  <p>Zero receives the supplied type; every older position loses one offset. Consequently \(\mathsf v_0[U]=U\), \(\mathsf v_{i+1}[U]=\mathsf v_i\), and \((A\to B)[U]=A[U]\to B[U]\). Under a universal the action still uses \(\kappa_U^+\), so its local binder is protected.</p>
+  <p>The body of a universal \(\forall.A\), scoped at outer arity \(n\), is scoped at \(n+1\). Instantiating that universal at a type \(U\) means forming \(A[U]\). It is not the same as substituting into the already closed universal tree: external substitution fixes every closed tree, whereas opening supplies its bound variable after the outer constructor is removed.</p>
+</section>
+
+<section id="opening-scope-and-cancellation" data-formal="sysf-type-substitution-newest-scoped sysf-type-substitution-opening-scoped sysf-type-substitution-weakening-cancellation" data-kind="lemma">
+  <h2>Opening has the original outer scope and cancels weakening</h2>
+  <p>If \(\operatorname{Scoped}(n,U)\), then \(\kappa_U:n+1\Rightarrow n\). Hence \(\operatorname{Scoped}(n+1,A)\) implies \(\operatorname{Scoped}(n,A[U])\). For arbitrary types \(B,U\), without scope assumptions,</p>
+  <div class="math-display">\[(W B)[U]=B.\]</div>
+  <div class="proof"><p>For the image condition, zero has image \(U\), scoped by hypothesis. An available successor \(i+1&lt;n+1\) has \(i&lt;n\), so its image \(\mathsf v_i\) is scoped at \(n\). Scope preservation now gives the opening assertion, including \(n=0\).</p><p>For cancellation, substitution after renaming gives \(S_{\kappa_U}(R_s B)=S_{i\mapsto\kappa_U(i+1)}B\). Each image is \(\mathsf v_i\), so this is \(S_\eta B=B\). The supplied type is unused because weakening left the newest position unoccupied. The argument is a raw tree calculation and does not require either tree to be scoped.</p></div>
+</section>
+
+<section id="opening-renaming" data-formal="sysf-type-substitution-opening-renaming sysf-type-substitution-opening-scoped sysf-type-renaming-scoped sysf-renaming-bounded-lift" data-kind="theorem">
+  <h2>Rename both the universal body and its supplied type</h2>
+  <p>For every index map \(\rho\) and types \(A,U\),</p>
+  <div class="math-display">\[R_\rho(A[U])=(R_{\rho^+}A)[R_\rho U].\]</div>
+  <p>More precisely, if \(\rho\) is bounded from \(n\) to \(m\), \(A\) is scoped at \(n+1\), and \(U\) at \(n\), then \(R_{\rho^+}A\) is scoped at \(m+1\), \(R_\rho U\) at \(m\), and both displayed results at \(m\).</p>
+  <div class="proof"><p>By the two mixed laws, the left side substitutes with images \(R_\rho(\kappa_U(j))\), while the right side substitutes with images \(\kappa_{R_\rho U}(\rho^+(j))\). At zero, both images are \(R_\rho U\). At \(i+1\), the left image is \(R_\rho\mathsf v_i=\mathsf v_{\rho(i)}\). The right image selects position \(\rho(i)+1\), hence is the same \(\mathsf v_{\rho(i)}\). Agreement proves the identity.</p><p>For the arities, lifting the bounded map gives \(n+1\) to \(m+1\), so renaming preserves the stated body scope. Renaming \(U\) gives scope at \(m\). Opening these two transformed trees gives scope at \(m\). Alternatively, opening first gives scope at \(n\), then renaming gives scope at \(m\). Thus each path has precisely the claimed source and target arities.</p></div>
+</section>
+
+<section id="opening-substitution" data-formal="sysf-type-substitution-opening-commutation sysf-type-substitution-lift-scoped sysf-type-substitution-preserves-scope sysf-type-substitution-opening-scoped sysf-term-type-substitution-typing" data-kind="theorem">
+  <h2>Substitute in the body with a lifted map before opening</h2>
+  <div class="statement-box"><p>For every substitution \(\sigma\) and types \(A,U\),</p>
+    <div class="math-display">\[S_\sigma(A[U])=(S_{\sigma^+}A)[S_\sigma U].\]</div>
+  </div>
+  <p>If \(\sigma:n\Rightarrow m\), \(A\) is scoped at \(n+1\), and \(U\) at \(n\), then the transformed body \(S_{\sigma^+}A\) is scoped at \(m+1\), its supplied type \(S_\sigma U\) at \(m\), and both results at \(m\). This is the exact result-type equality used in the type-application case of <a href="type-substitution-in-system-f-terms#typed-type-substitution">typed type substitution through terms</a>.</p>
+  <div class="proof"><p>Composition writes the left side as substitution by \(\sigma\star\kappa_U\), and the right side as substitution by \(\kappa_{S_\sigma U}\star\sigma^+\). Compare those maps at every position. At zero, the first gives \(S_\sigma U\); the second opens \(\mathsf v_0\) at \(S_\sigma U\), giving the same type. At \(i+1\), the first gives \(S_\sigma\mathsf v_i=\sigma(i)\). The second gives \((W(\sigma(i)))[S_\sigma U]\), which is \(\sigma(i)\) by weakening cancellation. All images agree, so substitution agreement proves equality.</p><p>Lifting gives \(\sigma^+:n+1\Rightarrow m+1\), hence scope preservation gives the transformed body at \(m+1\). It also gives the supplied type at \(m\). Opening then gives the right side at \(m\). The left side opens first to arity \(n\) and then substitutes to \(m\). These arguments impose no positive-arity restriction.</p></div>
+</section>
+
+<section id="nested-opening-example" data-formal="sysf-substitution-example-open-arrow sysf-substitution-example-nested-body sysf-substitution-example-open-arrow-scoped sysf-substitution-example-nested-body-one sysf-substitution-example-nested-body-two sysf-substitution-example-nested-opening sysf-substitution-example-nested-opening-scoped sysf-substitution-example-nested-opening-not-closed" data-kind="lemma">
+  <h2>An open replacement passes two remaining universal binders</h2>
+  <p>Let \(U:=\mathsf v_0\to\mathsf v_0\) and \(A:=\forall.\forall.(\mathsf v_2\to(\mathsf v_1\to\mathsf v_0))\). Then \(U\) is scoped at one, \(A\) at one and hence at two, and</p>
+  <div class="math-display">\[A[U]=\forall.\forall.\bigl((\mathsf v_2\to\mathsf v_2)\to(\mathsf v_1\to\mathsf v_0)\bigr).\]</div>
+  <p>The result is scoped at one and is not closed.</p>
+  <div class="proof"><p>The two leaves of \(U\) are below one. The body of \(A\) is checked after two binders; its largest index is two, so it is already scoped at three and therefore \(A\) is scoped at one as well as at two. In particular the arity-two premise needed to open at a type scoped at one is satisfied.</p><p>Opening passes the two remaining universals, using \((\kappa_U^+)^+\) in the innermost body. Its images at zero and one are respectively \(\mathsf v_0\) and \(W\mathsf v_0=\mathsf v_1\). Its image at two is \(W(W U)=\mathsf v_2\to\mathsf v_2\). The arrow clauses therefore give the displayed tree. Its occurrences zero and one stay bound by the two remaining universals. Each occurrence two in the inserted image points past both binders to the free outer variable of \(U\).</p><p>At outer arity one the innermost body has arity three, so all indices are available. At outer arity zero that body has arity two, and its index two is unavailable. This proves the asserted scope and nonclosedness directly, without relying on the drawing or on names for variables.</p></div>
+</section>
+
+<section id="capture-without-image-weakening" data-formal="sysf-substitution-example-open-arrow sysf-substitution-example-constant-arrow-map sysf-substitution-example-faulty-lift sysf-substitution-example-capture-correct sysf-substitution-example-capture-faulty sysf-substitution-example-capture-correct-scoped sysf-substitution-example-capture-correct-not-closed sysf-substitution-example-capture-faulty-closed sysf-substitution-example-capture-faulty-scoped sysf-substitution-example-capture-distinct sysf-example-o" data-kind="question">
+  <h2>Does preserving the new zero suffice to avoid capture?</h2>
+  <p>Let \(B:=\mathsf v_0\to\mathsf v_0\), let \(\sigma(i):=B\) for every \(i\), and take \(O:=\forall.(\mathsf v_0\to\mathsf v_1)\). Compare \(S_\sigma O\) with the proposed result \(\forall.(S_\delta(\mathsf v_0\to\mathsf v_1))\), where \(\delta(0)=\mathsf v_0\) and \(\delta(i+1)=\sigma(i)\). Are both results scoped? Which one keeps the inserted occurrences free?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The correct lift gives \(\sigma^+(0)=\mathsf v_0\) and \(\sigma^+(1)=W B=\mathsf v_1\to\mathsf v_1\). Thus</p>
+    <div class="math-display">\[S_\sigma O=\forall.\bigl(\mathsf v_0\to(\mathsf v_1\to\mathsf v_1)\bigr).\]</div>
+    <p>The proposed map preserves the new zero but inserts the old image without weakening, giving</p>
+    <div class="math-display">\[\forall.(S_\delta(\mathsf v_0\to\mathsf v_1))=\forall.\bigl(\mathsf v_0\to(\mathsf v_0\to\mathsf v_0)\bigr).\]</div>
+    <p>The correct result is scoped at one and not closed: its inserted ones point past the universal to the original outer position zero. The proposed result is closed, since every leaf is zero under that universal, and hence is also scoped at one. Its inserted occurrences have been captured by the remaining binder. Constructor inversion at an inserted leaf shows the trees are unequal, since one is not zero. Scope alone therefore cannot detect this mistake; both trees pass the arity-one scope test. Protecting the new binder and weakening the old images are separate requirements.</p></div></details>
+</section>
+
+<section id="universal-self-instantiation" data-formal="sysf-substitution-example-open-arrow sysf-substitution-example-open-arrow-scoped sysf-substitution-example-self-instantiation sysf-substitution-example-self-instantiation-closed sysf-example-i sysf-example-i-closed sysf-type-substitution-closed sysf-type-substitution-newest-scoped sysf-type-substitution-opening-scoped sysf-polymorphic-identity-term sysf-polymorphic-identity-typing sysf-identity-universal-instance" data-kind="question">
+  <h2>Can a universal type be supplied to its own type variable?</h2>
+  <p>Let \(J:=\mathsf v_0\to\mathsf v_0\) and \(I:=\forall.J\). Calculate \(J[I]\). Is it a closed System F type? Compare it with \(S_{\kappa_I}I\).</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The opening map sends both leaves of \(J\) to the entire type \(I\), so \(J[I]=I\to I\). The body \(J\) is scoped at one, and \(I\) is closed: under its own universal its two zeros are scoped at one. Opening scope gives that \(I\to I\) is closed, also directly visible from the arrow scope clause.</p><p>In contrast, \(S_{\kappa_I}I=I\), because external substitution fixes the closed tree \(I\). The first calculation opens the body after removing its universal constructor; the second traverses a tree whose own binder remains in place. These are different operations.</p><p>This instance is <strong>impredicative</strong> in the concrete sense that the type supplied for a universal variable may itself be a universal System F type, including the original whole type \(I\). More generally every \(U\) scoped at \(n\) is allowed when opening a body scoped at \(n+1\), regardless of how many universal constructors \(U\) contains. This follows from the image condition for \(\kappa_U\), which requires only scope. The expression \(I\) is a finite object-language tree; this calculation does not identify it with a native universe or assert an equation between native universe levels. A <a href="explicitly-typed-system-f-terms-and-typing#identity-instances">literal polymorphic identity and its universal-type instance</a> realize this opening calculation as an actual term-typing derivation.</p></div></details>
+</section>

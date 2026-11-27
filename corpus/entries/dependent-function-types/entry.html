@@ -1,0 +1,140 @@
+<section id="typed-families" data-kind="definition" data-formal="dft-family dft-constant-family dft-section ttuniv-level-discipline ttuniv-lift-type">
+  <h2>A result type may vary with its input</h2>
+  <p>A <strong>typing judgment</strong> \(a:A\) says that \(a\) is a term of type \(A\). It is a well-formedness assertion, rather than the set-membership assertion \(a\in A\). Types and terms are used directly here: we do not represent them by raw expressions of a separate lambda calculus. For example, \(\mathbb N\) is the type of natural numbers \(0,1,2,\ldots\), with successor \(n+1\).</p>
+  <p>A <strong>universe</strong> \(\mathcal U_u\) is a type whose terms are types at level \(u\). We use levels \(u,v,w\), the rule \(\mathcal U_u:\mathcal U_{u+1}\), and the maximum of levels for function formation. We do not identify a universe with itself as an element, and we do not assume a rule that silently treats every type at a lower level as a term of every higher universe. The formal interpretation uses Lean's \(\mathrm{Type}\ u\) for \(\mathcal U_u\). The <a href="universe-levels-and-type-codes#formation-levels">explicit level calculations</a> and <a href="universe-levels-and-type-codes#explicit-universe-lift">universe-lift construction</a> develop these conventions further.</p>
+  <p>Given \(A:\mathcal U_u\), a <strong>family of types over \(A\)</strong> is a function \(B:A\to\mathcal U_v\). Its <strong>fiber at \(a\)</strong> is the type \(B(a)\). Thus \(a:A\) supplies a type \(B(a):\mathcal U_v\). The fiber need not be the same type at different inputs. A <strong>constant family</strong> has the rule \(B(a)\equiv C\), where \(C\) does not depend on \(a\). Here \(\equiv\) denotes definitional equality: both expressions compute to the same expression under the definitions and computation rules in use.</p>
+  <p>For orientation, the fibers of \(n\mapsto\mathrm{Fin}(n+1)\) are the finite index types with underlying numbers \(0,\ldots,n\); we define them precisely in <a href="#finite-index-family"></a>. The task of returning a permitted index at every input asks for one term in each corresponding fiber. The <a href="sets-and-maps#families-of-sets">set-indexed family</a> and the <a href="infinite-sums-and-products#indexed-cardinal-operations">set of choices in an indexed product</a> are useful optional intuition, but the construction below uses types and terms rather than graphs of set functions.</p>
+</section>
+
+<section id="dependent-contexts" data-kind="definition" data-formal="dft-dependent-context">
+  <h2>Contexts record assumptions in dependency order</h2>
+  <p>A <strong>dependent context</strong> is an ordered list of typed variables, read from left to right, in which each variable's type is well formed using only earlier variables. The empty context is permitted. To extend a context \(\Gamma\) by \(x:A\), the type \(A\) must already be available in \(\Gamma\), and \(x\) must be fresh. We write \(\Gamma\vdash t:T\) to display the assumptions under which a term has its type.</p>
+  <p>For example, the following order is well formed:</p>
+  <div class="math-display">\[A:\mathcal U_u,\quad B:A\to\mathcal U_v,\quad a:A,\quad b:B(a).\]</div>
+  <p>The declaration of \(B\) uses \(A\); that of \(b\) uses both \(B\) and \(a\). Putting \(b:B(a)\) before \(a:A\) would leave a variable in its type undeclared. By contrast, declarations \(a:A\) and \(c:C\) can be interchanged when both \(A\) and \(C\) are already available and neither uses the other variable.</p>
+  <p>A <strong>dependent assumption</strong> is a declaration whose type uses earlier variables, such as \(b:B(a)\). Replacing an earlier input consequently changes later types as well as later terms. At \(A=\mathbb N\), replacing \(a\) by \(2\) in \(b:\mathrm{Fin}(a+1)\) requires a replacement for \(b\) of type \(\mathrm{Fin}(3)\). A number without this typing information is not a complete replacement. This is an explanation of native dependent typing; no general substitution theorem for an unspecified raw syntax is being asserted.</p>
+</section>
+
+<section id="pi-rules" data-kind="definition" data-formal="dft-section dft-dependent-evaluation dft-evaluation-computation dft-constant-family stlc-substitution-capture-calculation stlc-substitution-capture-result ttsigma-type ttsigma-pair">
+  <h2>The dependent function type and its rules</h2>
+  <p>Suppose \(\Gamma\vdash A:\mathcal U_u\) and \(\Gamma,x:A\vdash B(x):\mathcal U_v\). The <strong>dependent function type</strong>, also called a <strong>Pi type</strong>, is formed by the rule</p>
+  <div class="math-display">\[\Gamma\vdash\prod_{x:A}B(x):\mathcal U_{\max(u,v)}.\]</div>
+  <p>A term of this type is a <strong>section of \(B\)</strong>. A <a href="dependent-pair-types#sigma-rules">dependent pair</a> instead stores one input together with a value at that input. A section supplies a term in the correct fiber for every input. We also write \(\mathrm{Sec}(B)\) for this type. The notation \(\prod\) binds \(x\) in \(B(x)\); the bound name can be changed consistently. Parentheses in \(B(x)\) describe application of the family to a term.</p>
+  <p>The <strong>introduction rule</strong> says that a term \(b(x):B(x)\), constructed under the additional assumption \(x:A\), gives the abstraction</p>
+  <div class="math-display">\[\lambda x.\,b(x):\prod_{x:A}B(x).\]</div>
+  <p>The <strong>application rule</strong> says that \(f:\prod_{x:A}B(x)\) and \(a:A\) give \(f(a):B(a)\). In particular, application substitutes the input into the result type. The <strong>computation rule</strong> for an introduced function is</p>
+  <div class="math-display">\[(\lambda x.\,b(x))(a)\equiv b(a):B(a).\]</div>
+  <p>The expression \(b(a)\) means capture-avoiding substitution of \(a\) for the displayed variable \(x\), in both the term and its type. Bound variables inside \(b\) may first be renamed to keep free variables of \(a\) free. For example, replacing \(x\) by a free \(y\) in \(\lambda y.\,x\) gives \(\lambda z.\,y\), with \(z\) fresh, rather than \(\lambda y.\,y\). A <a href="simultaneous-substitution-for-simply-typed-lambda-terms#capture-avoidance-question">concrete simply typed calculation</a> exhibits this same capture risk on annotated raw terms. These are native typing and computation rules adopted for this entry; they are not derived extension rules for a previously encoded arrow calculus.</p>
+</section>
+
+<section id="constant-families" data-kind="lemma" data-formal="dft-section dft-constant-family dft-constant-evaluation">
+  <h2>Ordinary functions are the constant-family case</h2>
+  <p>For \(A:\mathcal U_u\) and \(C:\mathcal U_v\), the ordinary function type \(A\to C\) is the Pi type \(\prod_{x:A}C\). Its application and computation rules are the rules of <a href="#pi-rules"></a> with a result type independent of \(x\). For every \(c:C\), the specified term \(\lambda x.\,c\) has type \(A\to C\) and evaluates to \(c\) at every \(a:A\).</p>
+  <div class="proof"><p>Use the constant family \(x\mapsto C\). Under \(x:A\), the term \(c\) still has type \(C\), so introduction gives the constant function. Application has result type \(C\), since replacing \(x\) in an expression that does not contain it leaves it unchanged. The computation rule gives \((\lambda x.\,c)(a)\equiv c\). This also explains the notation \(A\to C\) as an abbreviation for this special Pi type.</p></div>
+  <p>Function arrows associate to the right: \(A\to C\to D\) means \(A\to(C\to D)\). Application associates to the left: \(h(a)(c)\) first applies \(h\) to \(a\). Dependent functions can likewise be nested, with each later input type depending on the earlier ones.</p>
+</section>
+
+<section id="dependent-application" data-kind="lemma" data-formal="dft-dependent-application dft-dependent-application-computation">
+  <h2>Substitute each input before supplying the next</h2>
+  <p>Let \(A:\mathcal U_u\), \(B:A\to\mathcal U_v\), and \(C:\prod_{a:A}(B(a)\to\mathcal U_w)\). If</p>
+  <div class="math-display">\[h:\prod_{a:A}\prod_{b:B(a)}C(a)(b),\qquad s:\mathrm{Sec}(B),\]</div>
+  <p>then the specified term \(a\mapsto h(a)(s(a))\) has type \(\prod_{a:A}C(a)(s(a))\). At each \(a\), its value is definitionally \(h(a)(s(a))\).</p>
+  <div class="proof"><p>Fix \(a:A\). The first application gives \(h(a):\prod_{b:B(a)}C(a)(b)\). Since \(s(a):B(a)\), the second application is permitted and has type \(C(a)(s(a))\). Abstracting over \(a\) proves the stated typing. Applying the resulting abstraction to an input computes to the displayed value. There is no intermediate value of unspecified fiber: the first input has already selected the domain of the second application.</p></div>
+  <p>For example, when \(C(a)(b)\equiv D(a)\) does not depend on \(b\), this is evaluation of a family of maps \(h(a):B(a)\to D(a)\) at the corresponding values of a section. We isolate that construction below.</p>
+</section>
+
+<section id="universe-parametric-identity" data-kind="definition" data-formal="map-identity">
+  <h2>Identity can be constructed uniformly in a type</h2>
+  <p>For a fixed universe level \(u\), define the <strong>universe-parametric identity</strong> by</p>
+  <div class="math-display">\[\mathsf{id}_u:=\lambda A.\,\lambda a.\,a:\prod_{A:\mathcal U_u}(A\to A).\]</div>
+  <p>The declaration order is \(A:\mathcal U_u,a:A\). The variable \(a\) is available only after \(A\) has been supplied. Under these assumptions, \(a:A\), so abstract first over \(a\), then over \(A\). This constructs the displayed term without choosing an element of an arbitrary type. The inner function waits for its element as an input.</p>
+  <p>The entire displayed Pi type lies in \(\mathcal U_{u+1}\): its domain \(\mathcal U_u\) has level \(u+1\), and its fiber \(A\to A\) has level \(u\). Its formation therefore uses \(\max(u+1,u)=u+1\). One fixed level is quantified over at a time. The subscript is an external universe parameter; it does not assert that there is a single universe containing every universe.</p>
+</section>
+
+<section id="identity-calculations" data-kind="lemma" data-formal="map-identity dft-identity-evaluation map-composition map-composition-left-identity map-composition-right-identity">
+  <h2>Both stages of identity application compute</h2>
+  <p>For every \(A:\mathcal U_u\) and \(a:A\), we have \(\mathsf{id}_u(A)(a)\equiv a\). More generally, for \(A:\mathcal U_u\), \(C:\mathcal U_v\), and \(D:\mathcal U_w\), define <strong>composition</strong> for \(f:A\to C\) and \(g:C\to D\) by \((g\circ f)(a):=g(f(a))\). The one rule \((A,C,D,g,f,a)\mapsto g(f(a))\) constructs composition uniformly for these three universe parameters. For every such input,</p>
+  <div class="math-display">\[(\mathsf{id}(C)\circ f)(a)\equiv f(a),\qquad (f\circ\mathsf{id}(A))(a)\equiv f(a).\]</div>
+  <div class="proof"><p>The first application of \(\mathsf{id}_u\) substitutes \(A\) into its body and result type, giving \(\lambda a:A.\,a:A\to A\). The second application substitutes the supplied element into that body, giving \(a\). For the composition identities, unfolding composition gives respectively \(\mathsf{id}(C)(f(a))\) and \(f(\mathsf{id}(A)(a))\); the same computation reduces them to \(f(a)\). Each occurrence of identity uses the level appropriate to its type.</p></div>
+  <p>These are calculations at a displayed input. They do not infer a general principle that pointwise equal functions are equal. Computation of specified lambda terms and that principle are different claims.</p>
+</section>
+
+<section id="fiberwise-maps" data-kind="definition" data-formal="dft-fiberwise-map dft-fiberwise-identity dft-fiberwise-composition dft-section-map ttid-transport">
+  <h2>Maps in each fiber act on sections</h2>
+  <p>For families \(B:A\to\mathcal U_v\) and \(C:A\to\mathcal U_w\), a <strong>fiberwise map</strong> from \(B\) to \(C\) is a term \(h:\prod_{a:A}(B(a)\to C(a))\). Define its <strong>action on sections</strong> by</p>
+  <div class="math-display">\[h_*:\mathrm{Sec}(B)\to\mathrm{Sec}(C),\qquad h_*(s):=\lambda a.\,h(a)(s(a)).\]</div>
+  <p>Under \(a:A\), the input \(s(a)\) and the domain of \(h(a)\) are the same fiber \(B(a)\). Hence \(h(a)(s(a)):C(a)\), which justifies the definition by abstraction. The same formula would be ill typed if it applied \(h(a)\) to \(s(a')\) for an unrelated \(a'\); no identification of those fibers has been given. A supplied identification between inputs instead gives a specified <a href="identity-types-and-transport#transport">transport between their fibers</a>.</p>
+  <p>The <strong>identity fiberwise map</strong> is \(\mathbf 1_B(a)(b):=b\). For \(k:\prod_a(C(a)\to D(a))\), the <strong>composite fiberwise map</strong> is \((k\mathbin{\circ_A}h)(a)(b):=k(a)(h(a)(b))\). Its type is \(\prod_a(B(a)\to D(a))\). Every composition takes place over the same input \(a\).</p>
+</section>
+
+<section id="fiberwise-map-laws" data-kind="theorem" data-formal="dft-section-map-identity dft-section-map-composition">
+  <h2>Section maps preserve identity and composition pointwise</h2>
+  <div class="statement-box"><p>For families \(B,C,D\) over \(A\), fiberwise maps \(h:B\to C\), \(k:C\to D\) in the sense of <a href="#fiberwise-maps"></a>, a section \(s:\mathrm{Sec}(B)\), and every \(a:A\),</p>
+    <div class="math-display">\[(\mathbf 1_B)_*(s)(a)=s(a),\]</div>
+    <div class="math-display">\[(k\mathbin{\circ_A}h)_*(s)(a)=k_*(h_*(s))(a).\]</div>
+  </div>
+  <div class="proof"><p>For identity, the left side computes to \(\mathbf 1_B(a)(s(a))\), and then to \(s(a)\). For composition, the left side computes to \(k(a)(h(a)(s(a)))\). On the right, \(h_*(s)(a)\) computes to \(h(a)(s(a))\); applying \(k_*\) computes to the same expression \(k(a)(h(a)(s(a)))\). Thus both equalities are witnessed by reflexivity after computation. The inputs and output types agree in each calculation.</p></div>
+  <p>The equality sign denotes equality of two terms in the selected fiber. We state the result for every \(a\), without replacing these inputwise statements by equality of the resulting functions.</p>
+</section>
+
+<section id="reindexing" data-kind="definition" data-formal="dft-reindexed-family dft-reindexed-section dft-family-reindex-constant dft-section-reindex-constant">
+  <h2>Changing input labels pulls back a family and its sections</h2>
+  <p>Let \(r:E\to A\) and \(B:A\to\mathcal U_v\). The <strong>reindexed family</strong>, or <strong>pullback family</strong>, is \((r^*B)(e):=B(r(e))\). A section \(s:\mathrm{Sec}(B)\) gives the <strong>reindexed section</strong></p>
+  <div class="math-display">\[r^*s:=\lambda e.\,s(r(e)):\prod_{e:E}B(r(e)).\]</div>
+  <p>This is well typed because \(r(e):A\) selects precisely the fiber in which \(s(r(e))\) lies. The arrow goes from the new input labels to the old ones: to answer at \(e\), first find its old label \(r(e)\). Reindexing requires neither an inverse to \(r\) nor any claim that it is injective or surjective. Several new inputs may use the same old fiber.</p>
+  <p>For instance, the constant map \(r:E\to A\) with value \(a_0\) gives the constant family with fiber \(B(a_0)\), and the reindexed section is constantly \(s(a_0)\). The original section supplied the value used here; reindexing does not choose a new element in the fiber.</p>
+</section>
+
+<section id="reindexing-laws" data-kind="theorem" data-formal="dft-family-reindex-identity dft-family-reindex-composition dft-family-reindex-constant dft-section-reindex-identity dft-section-reindex-composition dft-section-reindex-constant">
+  <h2>Reindexing follows the order of input substitution</h2>
+  <p>For \(r:E\to A\), \(q:F\to E\), a family \(B\) over \(A\), and a section \(s\), the families \(q^*(r^*B)\) and \((r\circ q)^*B\) have definitionally the same fiber at every \(f:F\). For every such input,</p>
+  <div class="math-display">\[q^*(r^*s)(f)=(r\circ q)^*s(f).\]</div>
+  <p>Reindexing by the identity also has \((\mathsf{id}_A^*B)(a)\equiv B(a)\) and \((\mathsf{id}_A^*s)(a)=s(a)\). For a constant map \(r(e)\equiv a_0\), one has \((r^*B)(e)\equiv B(a_0)\) and \((r^*s)(e)=s(a_0)\).</p>
+  <div class="proof"><p>Evaluate the composite reindexed family: \((r^*B)(q(f))\equiv B(r(q(f)))\). The other family evaluates to \(B((r\circ q)(f))\), which computes to the same type. The two section expressions similarly compute to \(s(r(q(f)))\), so the stated equality is reflexivity in that fiber. Identity gives \(B(\mathsf{id}(a))\equiv B(a)\) and \(s(\mathsf{id}(a))\equiv s(a)\). For a constant map the corresponding expressions compute to \(B(a_0)\) and \(s(a_0)\). All assertions follow by the given computation rules.</p></div>
+  <p>The notation \(q^*r^*\) reflects two successive substitutions, although the ordinary composite on labels is \(r\circ q\). Checking the type of the innermost input prevents reversing this order.</p>
+</section>
+
+<section id="map-reindexing" data-kind="lemma" data-formal="dft-reindexed-fiberwise-map dft-map-reindexing">
+  <h2>Mapping fibers commutes with changing labels</h2>
+  <p>For \(r:E\to A\) and a fiberwise map \(h:\prod_a(B(a)\to C(a))\), define its <strong>reindexed fiberwise map</strong> by \((r^*h)(e)(b):=h(r(e))(b)\). Its type is \(\prod_e(B(r(e))\to C(r(e)))\). For every \(s:\mathrm{Sec}(B)\) and \(e:E\),</p>
+  <div class="math-display">\[r^*(h_*s)(e)=(r^*h)_*(r^*s)(e).\]</div>
+  <div class="proof"><p>On the left, first substitute \(r(e)\) into the section \(h_*s\). The resulting expression computes to \(h(r(e))(s(r(e)))\). On the right, the reindexed section gives \(s(r(e)):B(r(e))\), and the reindexed fiberwise map applies \(h(r(e))\) to it. This computes to the same expression of type \(C(r(e))\), proving the equality by reflexivity.</p></div>
+  <p>Thus the two constructions agree at every new input. No comparison between terms in different fibers is required: both sides were arranged to land in \(C(r(e))\).</p>
+</section>
+
+<section id="finite-index-family" data-kind="definition" data-formal="finite-initial-segment dft-finite-index-value dft-finite-index-equality dft-empty-index-elimination dft-index-below-one dft-small-fiber-values">
+  <h2>Finite indices give a family with visibly different fibers</h2>
+  <p>For \(m:\mathbb N\), the <strong>finite index type</strong> \(\mathrm{Fin}(m)\) consists of a natural number \(k\) together with evidence \(k&lt;m\). Its <strong>underlying value</strong> is written \(\operatorname{val}(i)\). Equal indices have equal underlying values, and two indices with the same underlying value are equal: the inequality evidence does not distinguish elements. The latter property is the usual subtype equality rule for this finite index type.</p>
+  <p>In particular, \(\mathrm{Fin}(0)\) has no term, because no natural number is below zero. A term of \(\mathrm{Fin}(1)\) has value zero, since \(k&lt;1\) forces \(k=0\). The family \(B(n):=\mathrm{Fin}(n+1)\) has, at \(n=0,1,2\), the permitted underlying values</p>
+  <div class="math-display">\[B(0):\{0\},\qquad B(1):\{0,1\},\qquad B(2):\{0,1,2\}.\]</div>
+  <p>The braces in this display list permitted values; the fibers are finite index types, each with its own bound. A section \(s:\prod_n\mathrm{Fin}(n+1)\) is therefore a function whose result includes evidence of its input-dependent bound. It is more precisely typed than an arbitrary function \(\mathbb N\to\mathbb N\).</p>
+</section>
+
+<section id="largest-section" data-kind="theorem" data-formal="dft-largest-index-section dft-largest-index-value dft-largest-index-bound dft-largest-index-unique ttnat-recursive-index-section ttnat-recursive-index-largest">
+  <h2>The largest permitted index is a specified section</h2>
+  <div class="statement-box"><p>For every \(n:\mathbb N\), define \(\ell(n)\) to be the finite index with underlying value \(n\) and bound evidence \(n&lt;n+1\). Then</p>
+    <div class="math-display">\[\ell:\prod_{n:\mathbb N}\mathrm{Fin}(n+1),\qquad \operatorname{val}(\ell(n))=n.\]</div>
+    <p>For every \(i:\mathrm{Fin}(n+1)\), one has \(\operatorname{val}(i)\le\operatorname{val}(\ell(n))\). Moreover, if \(j:\mathrm{Fin}(n+1)\) has \(\operatorname{val}(i)\le\operatorname{val}(j)\) for all such \(i\), then \(j=\ell(n)\).</p>
+  </div>
+  <div class="proof"><p>The successor inequality \(n&lt;n+1\) provides the required evidence, so the displayed rule constructs an index in the correct fiber at every \(n\). Its underlying value computes to \(n\). For any \(i\), its bound \(\operatorname{val}(i)&lt;n+1\) is equivalent for natural numbers to \(\operatorname{val}(i)\le n\), proving maximality.</p><p>For uniqueness, apply the assumed upper-bound property of \(j\) to \(i=\ell(n)\). It gives \(n\le\operatorname{val}(j)\). The bound on \(j\) gives \(\operatorname{val}(j)\le n\), so antisymmetry yields \(\operatorname{val}(j)=n=\operatorname{val}(\ell(n))\). Equality of underlying values implies equality in \(\mathrm{Fin}(n+1)\). Thus the given term is the unique largest index in its fiber.</p></div>
+  <p>For example, \(\ell(0)\) is the index zero below one, and \(\ell(3)\) is the index three below four. The same lambda term supplies every case; no separate choice from a family of nonempty types occurs.</p>
+  <p>The same specified section can also be constructed by <a href="natural-number-types-and-primitive-recursion#dependent-index-program">dependent natural-number induction</a>, starting at the index zero below one and applying finite-index successor at each step. The <a href="natural-number-types-and-primitive-recursion#dependent-index-correctness">pointwise computation</a> identifies that recursive construction with \(\ell\).</p>
+</section>
+
+<section id="section-boundary" data-kind="question" data-formal="dft-no-unshifted-section dft-zero-section dft-zero-section-value dft-zero-not-largest-at-one dft-zero-not-largest dft-index-below-one dft-function-equality-application">
+  <h2>What fails if the successor is removed?</h2>
+  <p>Can there be a term \(t:\prod_{n:\mathbb N}\mathrm{Fin}(n)\)? If a section \(s:\prod_n\mathrm{Fin}(n+1)\) is given, must it be the largest section?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>No term \(t\) of the first type exists. Application at zero would give \(t(0):\mathrm{Fin}(0)\), whose bound evidence says \(\operatorname{val}(t(0))&lt;0\), impossible for a natural number. Checking a single fiber is enough to rule out a section.</p><p>A section of the successor family need not be largest. The rule \(z(n):=\langle 0,0&lt;n+1\rangle\) defines a section, since every successor is positive. At input \(1\), its underlying value is zero, whereas \(\operatorname{val}(\ell(1))=1\). Thus \(z(1)\ne\ell(1)\), and in particular \(z\ne\ell\), since equal functions would give equal values after application. At input zero both values are zero; indeed every section of the successor family has underlying value zero at that input. The existence of a section supplies correct values, while the largest-section property is an additional requirement.</p></div></details>
+</section>
+
+<section id="dependency-order-question" data-kind="question" data-formal="dft-dependent-context map-identity dft-no-universal-element">
+  <h2>Can the type input and the element input be reversed?</h2>
+  <p>Why is \(\prod_{A:\mathcal U_u}\prod_{a:A}A\) well formed, while the proposed expression \(\prod_{a:A}\prod_{A:\mathcal U_u}A\) is not a closed type? Could one instead construct a term of \(\prod_{A:\mathcal U_0}A\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>In the first type, the outer binder declares \(A\) before the input declaration \(a:A\) uses it; identity from <a href="#universe-parametric-identity"></a> inhabits this type. In the proposed reversal, the domain annotation of the first binder uses an undeclared \(A\). The later binder does not bind an occurrence outside its scope. If a separate type named \(A\) was already assumed, the first domain could use that old type, but the expression would have that extra assumption and a different meaning.</p><p>The third type asks for an element of every small type, without receiving an element as input. It has no term. Given such a term \(p\), apply it to \(\mathrm{Fin}(0):\mathcal U_0\). This would give \(p(\mathrm{Fin}(0)):\mathrm{Fin}(0)\), contradicting its bound as in <a href="#section-boundary"></a>. The available identity has two inputs, a type and an element of that type; supplying the first does not manufacture the second.</p></div></details>
+</section>
+
+<section id="pointwise-equality-question" data-kind="question" data-formal="dft-pointwise-equality dft-function-extensionality-principle dft-function-equality-application tthom-type tthom-native-function-path tthom-native-function-path-specification native-function-extensionality">
+  <h2>Which equalities have the section laws established?</h2>
+  <p>Let \(s,t:\prod_{a:A}B(a)\). What is the difference between a term of \(\prod_{a:A}(s(a)=t(a))\) and a term of \(s=t\)? Which direction follows just by applying an equality of functions?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The first is <strong>pointwise equality</strong>: it supplies an equality in the fiber \(B(a)\) at each input. The second is an equality between two terms of the function type itself. An equality \(p:s=t\) gives pointwise equalities: equality respects application, so at \(a\) we obtain \(s(a)=t(a)\). One can justify this by equality elimination: when \(p\) is reflexivity, the resulting equality is also reflexivity, and the equality rule extends the construction to every \(p\).</p><p>The reverse direction, from arbitrary pointwise equalities to a function equality, is a <strong>function-extensionality principle</strong>. We do not adopt or derive that principle here. In particular, the proofs of <a href="#fiberwise-map-laws"></a>, <a href="#reindexing-laws"></a>, and <a href="#map-reindexing"></a> establish the displayed pointwise statements by computing at a fixed input. They do not use function extensionality. Some specified expressions also coincide definitionally after their lambda definitions are unfolded; that computational coincidence does not supply the general reverse implication for arbitrary \(s,t\).</p><p>The formal files use native Lean dependent functions and its ordinary equality for the displayed pointwise targets. This representation checks the supplied terms and calculations; it is not an encoding of the proof theory or the logical strength of function extensionality in a separate intensional calculus. The equality distinction in this answer remains an explicit limitation of that interpretation. The <a href="pointwise-homotopies-and-inverse-programs#pointwise-homotopy">Type-valued pointwise homotopy</a> retains paths at each input; its <a href="pointwise-homotopies-and-inverse-programs#native-extensionality-bridge">native conversion to a function path</a> states the additional ambient extensionality step explicitly.</p></div></details>
+</section>

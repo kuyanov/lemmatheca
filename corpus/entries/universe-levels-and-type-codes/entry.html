@@ -1,0 +1,138 @@
+<section id="external-universe-levels" data-formal="ttuniv-level-discipline ttdata-judgmental-conventions map-identity" data-kind="definition">
+  <h2>Universe levels are parameters of judgments</h2>
+  <p>A <strong>universe level</strong> is an external parameter used to form judgments about types. We write \(u,v,w,r\) for levels, \(u+1\) for successor and \(\max(u,v)\) for their maximum. A <strong>type at level \(u\)</strong> is a term \(A:\mathcal U_u\), where</p>
+  <div class="math-display">\[\mathcal U_u:\mathcal U_{u+1}.\]</div>
+  <p>These are the <a href="dependent-function-types#typed-families">universe conventions for native dependent functions</a>, now with all relevant levels displayed. The notation \(\mathcal U_u\) is interpreted by \(\mathrm{Type}\ u\). A level parameter is not a variable \(n:\mathbb N\) of the theory. Thus writing one construction for every external \(u\) does not construct a term whose inputs range over all universes.</p>
+  <p>A <strong>universe-parametric construction</strong> is one declaration that can be instantiated at permitted levels. For example, the identity construction has an instance \(\mathsf{id}_u:\prod_{A:\mathcal U_u}(A\to A)\) for each \(u\). It receives a type and then an element; its rule is \(\mathsf{id}_u(A)(a):=a\). The subscript records the external instance, rather than another term argument.</p>
+  <p>Our level discipline does not silently regard a term of \(\mathcal U_u\) as a term of \(\mathcal U_{u+1}\). Instead, <a href="#explicit-universe-lift"></a> will supply a specified higher-level type and maps. The judgments and native constructions below do not assert a consistency theorem or a metatheorem about a separately encoded dependent calculus.</p>
+</section>
+
+<section id="formation-levels" data-formal="ttuniv-level-discipline dft-family dft-section ttsigma-type map-identity" data-kind="lemma">
+  <h2>Formation computes maxima and successors</h2>
+  <p>Let \(A:\mathcal U_u\) and \(B:A\to\mathcal U_v\). Then the following levels are valid:</p>
+  <div class="math-display">\[\prod_{a:A}B(a):\mathcal U_{\max(u,v)},\qquad \sum_{a:A}B(a):\mathcal U_{\max(u,v)}.\]</div>
+  <div class="math-display">\[(A\to\mathcal U_v):\mathcal U_{\max(u,v+1)}.\]</div>
+  <div class="math-display">\[\left(\prod_{X:\mathcal U_u}(X\to X)\right):\mathcal U_{u+1}.\]</div>
+  <div class="proof"><p>The first display is precisely the <a href="dependent-function-types#pi-rules">Pi formation rule</a> and the <a href="dependent-pair-types#sigma-rules">Sigma formation rule</a>. In the type of the family \(B\), the codomain is the type \(\mathcal U_v\), which itself has level \(v+1\); ordinary function formation therefore uses \(\max(u,v+1)\). In the final display, the domain \(\mathcal U_u\) has level \(u+1\), while \(X\to X\) has level \(u\). Their maximum is \(u+1\). Each computation uses the level of the actual domain and codomain, rather than the level of their elements.</p></div>
+  <p>The level of a family as a function and the levels of its fibers can consequently differ. In particular, a map \(C\to\mathcal U_0\) with \(C:\mathcal U_0\) has a function type in \(\mathcal U_1\), even though every output is a type at level zero.</p>
+</section>
+
+<section id="explicit-universe-lift" data-formal="ttuniv-lift-type ttuniv-lift-up ttuniv-lift-down" data-kind="definition">
+  <h2>A lift carries an element in a higher-level wrapper</h2>
+  <p>For \(A:\mathcal U_u\) and a level \(r\), the <strong>universe lift</strong> \(\uparrow_r A\) is a type in \(\mathcal U_{\max(u,r)}\) with one constructor</p>
+  <div class="math-display">\[\mathsf{up}_r:A\to\uparrow_r A.\]</div>
+  <p>It has a <strong>lowering map</strong> \(\mathsf{down}_r:\uparrow_r A\to A\) defined by the constructor equation \(\mathsf{down}_r(\mathsf{up}_r(a))\equiv a\). Every element of the lift is given by its constructor with an element of \(A\). In the formal interpretation these are the native type \(\mathrm{ULift}.\{r\}\,A\), its constructor and its field projection.</p>
+  <p>Taking \(r=u+1\) produces a type in \(\mathcal U_{u+1}\) explicitly. It is the type \(\uparrow_{u+1}A\), with its specified constructor, that is being placed there. The underlying input \(a:A\) and its wrapped value \(\mathsf{up}_{u+1}(a)\) have different displayed types. This distinction lets a program show where a level change takes place.</p>
+</section>
+
+<section id="lift-roundtrips" data-formal="ttuniv-lift-down-up ttuniv-lift-up-down" data-kind="theorem">
+  <h2>Raising and lowering have inverse pointwise laws</h2>
+  <div class="statement-box"><p>For every \(A:\mathcal U_u\), \(a:A\), and \(z:\uparrow_r A\), the specified maps satisfy</p>
+    <div class="math-display">\[\mathsf{down}_r(\mathsf{up}_r(a))=a,\qquad \mathsf{up}_r(\mathsf{down}_r(z))=z.\]</div>
+  </div>
+  <div class="proof"><p>The first equation is the defining computation. For the second, eliminate \(z\) by its constructor. In the case \(z=\mathsf{up}_r(a)\), its left side computes to \(\mathsf{up}_r(a)\), so reflexivity proves the equation. This covers every value of the lift. Thus the same two specified maps satisfy both inverse laws.</p></div>
+  <p>The laws concern values of the two types, without asserting equality of the type expressions \(A\) and \(\uparrow_r A\). No choice of a preferred element of \(A\) is involved. The empty type can be lifted with exactly the same construction.</p>
+</section>
+
+<section id="maps-between-lifts" data-formal="ttuniv-lift-map" data-kind="definition">
+  <h2>A map acts on a lift by lowering then raising</h2>
+  <p>For \(A:\mathcal U_u\), \(B:\mathcal U_v\), \(f:A\to B\), and a fixed raising level \(r\), the <strong>lifted map</strong> is</p>
+  <div class="math-display">\[\uparrow_r f:\uparrow_r A\to\uparrow_r B,\qquad (\uparrow_r f)(z):=\mathsf{up}_r(f(\mathsf{down}_r(z))).\]</div>
+  <p>The input has level \(\max(u,r)\) and the result type has level \(\max(v,r)\). Lowering supplies an input in precisely the domain \(A\) expected by \(f\); raising then puts the output in the indicated lift of \(B\). This is the native \(\mathrm{ULift.map}\) construction. The same formula also permits different raising levels for its input and output, but we keep one level in the laws that follow.</p>
+</section>
+
+<section id="lift-map-laws" data-formal="ttuniv-lift-map-up ttuniv-lift-map-identity ttuniv-lift-map-composition" data-kind="lemma">
+  <h2>Lifted maps compute and preserve composition</h2>
+  <p>For \(f:A\to B\), \(g:B\to C\), \(a:A\), and \(z:\uparrow_r A\),</p>
+  <div class="math-display">\[(\uparrow_r f)(\mathsf{up}_r(a))=\mathsf{up}_r(f(a)).\]</div>
+  <div class="math-display">\[(\uparrow_r\mathsf{id}_A)(z)=z,\qquad (\uparrow_r(g\circ f))(z)=(\uparrow_r g)((\uparrow_r f)(z)).\]</div>
+  <div class="proof"><p>The first equation follows by substituting the definition and computing \(\mathsf{down}_r(\mathsf{up}_r(a))\). For identity, the definition gives \(\mathsf{up}_r(\mathsf{down}_r(z))\), equal to \(z\) by the second inverse law. For composition, the left side computes to \(\mathsf{up}_r(g(f(\mathsf{down}_r(z))))\). On the right, the inner lifted map produces \(\mathsf{up}_r(f(\mathsf{down}_r(z)))\). The outer map lowers that wrapper before applying \(g\), and therefore computes to the same expression. These are pointwise equations at the displayed input.</p></div>
+</section>
+
+<section id="type-code-grammar" data-formal="ttuniv-code-type ttuniv-code-one ttuniv-code-zero ttuniv-code-nat ttuniv-code-sum ttuniv-code-prod ttuniv-code-arr" data-kind="definition">
+  <h2>Codes are finite trees with six constructor forms</h2>
+  <p>The <strong>type-code type</strong> \(\mathsf{Code}:\mathcal U_0\) is the inductive type with constructors</p>
+  <div class="math-display">\[\mathsf{one},\mathsf{zero},\mathsf{nat}:\mathsf{Code},\]</div>
+  <div class="math-display">\[\mathsf{sum},\mathsf{prod},\mathsf{arr}:\mathsf{Code}\to\mathsf{Code}\to\mathsf{Code}.\]</div>
+  <p>A <strong>code</strong> is a finite constructor tree of this type. For example, \(\mathsf{arr}(\mathsf{prod}(\mathsf{nat},\mathsf{nat}),\mathsf{nat})\) is one code. The constructor name \(\mathsf{nat}\) is a code, distinct in role from the type \(\mathbb N\); the decoding map will connect them.</p>
+  <p>The constructors \(\mathsf{sum}\), \(\mathsf{prod}\), and \(\mathsf{arr}\) each take two smaller code trees. None takes an arbitrary family of types as an argument. This particular grammar thus supplies nondependent binary type formers. It does not specify constructors for arbitrary dependent Pi or Sigma types, nor a constructor naming \(\mathsf{Code}\) itself. These are facts about the displayed syntax. They make no assertion that a represented type cannot happen to be isomorphic to another type.</p>
+</section>
+
+<section id="code-induction" data-formal="ttuniv-code-induction" data-kind="theorem">
+  <h2>Induction has one case for each code constructor</h2>
+  <p>Let \(P:\mathsf{Code}\to\mathcal U_v\) be a family. To construct \(p:\prod_{c:\mathsf{Code}}P(c)\), it suffices to supply terms of \(P(\mathsf{one})\), \(P(\mathsf{zero})\), \(P(\mathsf{nat})\), and the following three constructor operations, one for each \(\kappa\in\{\mathsf{sum},\mathsf{prod},\mathsf{arr}\}\):</p>
+  <div class="math-display">\[\prod_{a,b:\mathsf{Code}}\bigl(P(a)\to P(b)\to P(\kappa(a,b))\bigr).\]</div>
+  <div class="proof"><p>Use the dependent eliminator of the inductive code type. On a leaf, apply the corresponding supplied term. On a tree \(\kappa(a,b)\), recursively obtain the values in \(P(a)\) and \(P(b)\), and pass both to the supplied operation for \(\kappa\). These calls use the two strict subtrees. The eliminator computes by precisely these six clauses, so the output has the required fiber at every tree.</p></div>
+  <p>With a constant family this is structural recursion. In particular, it can return a type at level zero: take the constant result type \(\mathcal U_0\), which itself lies in \(\mathcal U_1\). This level choice will define the decoder without making the decoder a small type.</p>
+</section>
+
+<section id="decoding-types" data-formal="ttuniv-decoder ttuniv-level-discipline ttdata-unit-type ttdata-empty-type ttnat-type ttsum-type ttdata-product-type dft-section" data-kind="definition">
+  <h2>The decoding family turns each code into a type</h2>
+  <p>The <strong>decoding family</strong> \(\mathsf{El}:\mathsf{Code}\to\mathcal U_0\) is defined by structural recursion:</p>
+  <div class="math-display">\[\mathsf{El}(\mathsf{one})\equiv\mathbf 1,\qquad \mathsf{El}(\mathsf{zero})\equiv\mathbf 0,\qquad \mathsf{El}(\mathsf{nat})\equiv\mathbb N.\]</div>
+  <div class="math-display">\[\mathsf{El}(\mathsf{sum}(a,b))\equiv\mathsf{El}(a)+\mathsf{El}(b).\]</div>
+  <div class="math-display">\[\mathsf{El}(\mathsf{prod}(a,b))\equiv\mathsf{El}(a)\times\mathsf{El}(b).\]</div>
+  <div class="math-display">\[\mathsf{El}(\mathsf{arr}(a,b))\equiv\mathsf{El}(a)\to\mathsf{El}(b).\]</div>
+  <p>Here \(\mathbf 1\) and \(\mathbf 0\) are the <a href="products-unit-and-empty-types#unit-rules">unit</a> and <a href="products-unit-and-empty-types#empty-rules">empty</a> types; \(+\) is the <a href="sum-types-and-case-analysis#sum-rules">tagged sum type</a>. The natural-number type has its <a href="natural-number-types-and-primitive-recursion#natural-number-constructors">zero, successor and eliminator</a>. At each binary clause both decoded subtrees are at level zero, so the earlier formation rules put the result at level zero too. The equations are the defining computations, rather than chosen isomorphisms.</p>
+  <p>The pair \((\mathsf{Code},\mathsf{El})\) is a <strong>Tarski-style code presentation</strong> for this specified grammar: a code must be decoded to obtain its type. The function type \(\mathsf{Code}\to\mathcal U_0\) lies in \(\mathcal U_1\), by <a href="#formation-levels"></a>. Its outputs are small types; its codomain is the higher-level type of small types. No claim that every small type is a decoded code is part of the definition.</p>
+</section>
+
+<section id="programs-at-decoded-types" data-formal="ttuniv-decoder map-identity ttdata-pair-constructor ttdata-first-projection ttdata-second-projection ttdata-curry" data-kind="lemma">
+  <h2>Decoding makes ordinary typed operations available</h2>
+  <p>For every code \(a\), identity has type \(\mathsf{El}(\mathsf{arr}(a,a))\). For every \(a,b\), pairing sends \(x:\mathsf{El}(a)\) and \(y:\mathsf{El}(b)\) to a term of \(\mathsf{El}(\mathsf{prod}(a,b))\); its projections compute to \(x\) and \(y\). The specified function \(f\mapsto\lambda x.\lambda y.f(\langle x,y\rangle)\) has type</p>
+  <div class="math-display">\[\mathsf{El}\bigl(\mathsf{arr}(\mathsf{arr}(\mathsf{prod}(a,b),c),\mathsf{arr}(a,\mathsf{arr}(b,c)))\bigr).\]</div>
+  <div class="proof"><p>For identity, the arrow clause reduces the required type to \(\mathsf{El}(a)\to\mathsf{El}(a)\), inhabited by \(x\mapsto x\). The product clause similarly reduces the pairing and projection assertions to the <a href="products-unit-and-empty-types#product-rules">product rules</a>. For the final function, decoding gives \(((\mathsf{El}(a)\times\mathsf{El}(b))\to\mathsf{El}(c))\to(\mathsf{El}(a)\to\mathsf{El}(b)\to\mathsf{El}(c))\). Under the displayed assumptions, the pair is in the domain of \(f\), and the body is in \(\mathsf{El}(c)\). Successive abstractions establish exactly this type. It is the earlier <a href="products-unit-and-empty-types#currying">currying program</a> at decoded types, with no conversion between unrelated representations.</p></div>
+</section>
+
+<section id="coded-iteration" data-formal="ttuniv-twice-program" data-kind="definition">
+  <h2>One program iterates an endomorphism at every decoded type</h2>
+  <p>The <strong>twice-iteration program at a code</strong> is the specified term</p>
+  <div class="math-display">\[\mathsf{twice}(a):=\lambda f.\lambda x.f(f(x)):\mathsf{El}(\mathsf{arr}(\mathsf{arr}(a,a),\mathsf{arr}(a,a))).\]</div>
+  <p>Indeed, decoding the result type gives \((\mathsf{El}(a)\to\mathsf{El}(a))\to\mathsf{El}(a)\to\mathsf{El}(a)\). Under \(f:\mathsf{El}(a)\to\mathsf{El}(a)\) and \(x:\mathsf{El}(a)\), both \(f(x)\) and then \(f(f(x))\) lie in \(\mathsf{El}(a)\). Abstracting over \(x\), then \(f\), constructs the program. Abstracting over \(a:\mathsf{Code}\) gives one dependent function supplying each instance.</p>
+  <p>The code argument selects the input and output types. It need not be inspected by constructor cases: the same lambda expression works at every selected decoded type. This is an instance of <a href="dependent-function-types#pi-rules">dependent function introduction</a>, rather than a claim about inference for an unannotated polymorphic calculus.</p>
+</section>
+
+<section id="iteration-computations" data-formal="ttuniv-twice-computation ttuniv-twice-identity ttuniv-twice-successor-three" data-kind="lemma">
+  <h2>The decoded program has a uniform computation equation</h2>
+  <p>For every code \(a\), \(f:\mathsf{El}(a)\to\mathsf{El}(a)\), and \(x:\mathsf{El}(a)\),</p>
+  <div class="math-display">\[\mathsf{twice}(a)(f)(x)=f(f(x)).\]</div>
+  <p>Consequently \(\mathsf{twice}(a)(\mathsf{id})(x)=x\). In particular, \(\mathsf{twice}(\mathsf{nat})(\mathsf{succ})(3)=5\).</p>
+  <div class="proof"><p>The two function applications substitute \(f\) and \(x\) into the defining body, giving the first equality by computation. At identity the body computes twice to \(x\). At \(a=\mathsf{nat}\), the decoder gives \(\mathbb N\), and the body is \(\mathsf{succ}(\mathsf{succ}(3))\), which computes to \(5\) by the natural-number constructors. These calculations use the same specified program, instantiated at the indicated code.</p></div>
+</section>
+
+<section id="code-with-value" data-formal="ttuniv-number-package ttuniv-number-package-code ttuniv-number-package-value ttuniv-raised-number-package ttuniv-raised-number-lowered ttsigma-type ttsigma-pair ttsigma-first ttsigma-second ttuniv-decoder ttuniv-lift-type ttuniv-level-discipline" data-kind="definition">
+  <h2>A dependent pair can store a code with its decoded value</h2>
+  <p>The <strong>coded-value type</strong> is the dependent pair type</p>
+  <div class="math-display">\[\mathsf{Pack}:=\sum_{c:\mathsf{Code}}\mathsf{El}(c):\mathcal U_0.\]</div>
+  <p>Its first projection is a code; the second projection has the type obtained by decoding that first projection. For example, the <strong>number package</strong> \(\mathsf{numberPack}:=\langle\mathsf{nat},3\rangle\) is a term of \(\mathsf{Pack}\). Its first projection computes to \(\mathsf{nat}\), and its second to \(3:\mathsf{El}(\mathsf{nat})\equiv\mathbb N\). Sigma formation uses level zero for both the domain and fibers, so \(\mathsf{Pack}\) is small even though the family \(\mathsf{El}\) has a higher-level function type.</p>
+  <p>A <strong>lifted decoded family</strong> is \(c\mapsto\uparrow_r\mathsf{El}(c)\). The <strong>raised number package</strong> \(\langle\mathsf{nat},\mathsf{up}_r(3)\rangle\) belongs to \(\sum_c\uparrow_r\mathsf{El}(c):\mathcal U_r\). Lowering its second component computes to \(3\). The code remains unchanged, while the stored data lies in an explicitly raised fiber.</p>
+</section>
+
+<section id="code-size" data-formal="ttuniv-code-size ttuniv-product-chain" data-kind="definition">
+  <h2>A size measure counts the whole code tree</h2>
+  <p>The <strong>code size</strong> \(s:\mathsf{Code}\to\mathbb N\) is defined by</p>
+  <div class="math-display">\[s(\mathsf{one})=s(\mathsf{zero})=s(\mathsf{nat})=0,\]</div>
+  <div class="math-display">\[s(\kappa(a,b))=s(a)+s(b)+1\quad(\kappa=\mathsf{sum},\mathsf{prod},\mathsf{arr}).\]</div>
+  <p>These are the clauses of structural recursion from <a href="#code-induction"></a>, counting binary constructor nodes. Define the <strong>product-chain code</strong> \(q(n)\) by natural-number recursion:</p>
+  <div class="math-display">\[q(0):=\mathsf{nat},\qquad q(n+1):=\mathsf{prod}(\mathsf{one},q(n)).\]</div>
+  <p>Every \(q(n)\) is a finite tree. The recursion grows a code tree rather than moving up the hierarchy of universes: its index \(n\) is an ordinary natural number, and all its outputs lie in the one fixed type \(\mathsf{Code}\).</p>
+</section>
+
+<section id="infinitely-many-codes" data-formal="ttuniv-product-chain-size ttuniv-product-chain-injective" data-kind="theorem">
+  <h2>A finite grammar can have infinitely many codes</h2>
+  <p>For every \(n:\mathbb N\), \(s(q(n))=n\). Consequently the specified map \(q:\mathbb N\to\mathsf{Code}\) is injective.</p>
+  <div class="proof"><p>Induct on \(n\). At zero, \(s(q(0))=s(\mathsf{nat})=0\). At successor, the two recursions give \(s(q(n+1))=s(\mathsf{one})+s(q(n))+1=0+n+1=n+1\), using the induction hypothesis. This proves the size equation for every input. If \(q(m)=q(n)\), applying \(s\) to both sides and using the equation gives \(m=n\). This is injectivity.</p></div>
+  <p>Thus the finite list of constructor forms does not make the code type finite: it contains distinct codes \(q(0),q(1),\ldots\). This conclusion concerns syntax. Whether two codes decode to isomorphic types is a separate question.</p>
+</section>
+
+<section id="different-codes-same-data-question" data-formal="ttuniv-different-code-example ttuniv-decoder ttdata-unit-left-product ttdata-unit-value-unique" data-kind="question">
+  <h2>Must different codes represent different data?</h2>
+  <p>Compare \(a=\mathsf{nat}\) and \(b=\mathsf{prod}(\mathsf{one},\mathsf{nat})\). Are these equal codes? Give specified maps in both directions between their decoded types, with inverse laws.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The codes differ: one is a leaf constructor and the other has outer constructor \(\mathsf{prod}\). Equivalently their sizes are zero and one; equality of codes would imply equality of those sizes.</p><p>The decoder gives \(\mathsf{El}(a)\equiv\mathbb N\) and \(\mathsf{El}(b)\equiv\mathbf 1\times\mathbb N\). Use the specified insertion \(i(n):=\langle\star,n\rangle\) and projection \(p(z):=\pi_2(z)\). Then \(p(i(n))\equiv n\). For \(z=\langle u,n\rangle\), the other composite is \(i(p(z))=\langle\star,n\rangle=\langle u,n\rangle\), since every unit term \(u\) equals \(\star\). These are the <a href="products-unit-and-empty-types#unit-laws">unit-product inverse programs</a>. Thus distinct syntax can represent isomorphic data types. No injectivity of decoding, and no classification of all small types, follows from the code grammar.</p></div></details>
+</section>
+
+<section id="checking-levels-question" data-formal="ttuniv-level-discipline ttuniv-code-type ttuniv-decoder ttuniv-product-chain ttsigma-type sysf-type-scoped" data-kind="question">
+  <h2>Which index selects a type, and which index selects a universe?</h2>
+  <p>What are the levels of \(\mathsf{Code}\), \(\mathsf{El}(q(n))\), \(\mathsf{Code}\to\mathcal U_0\), and \(\sum_c\mathsf{El}(c)\)? Does the definition of \(q\) also define \(n\mapsto\mathcal U_n\) as a family?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The code type lies in \(\mathcal U_0\). Every decoded type \(\mathsf{El}(q(n))\) lies there too: \(q(n)\) is just another input to the fixed decoding family. The function type \(\mathsf{Code}\to\mathcal U_0\) lies in \(\mathcal U_1\), since its codomain \(\mathcal U_0\) has level one. The dependent sum lies in \(\mathcal U_0\) by Sigma formation. There is no contradiction between the last two statements: the function selecting a fiber and the individual fiber have different types.</p><p>The natural-number recursion defining \(q\) has the constant result type \(\mathsf{Code}\). It supplies no such definition of \(n\mapsto\mathcal U_n\). The subscript in that proposed expression would use an internal natural-number input as an external level, which is not one of the formation operations adopted here. By contrast \(n\mapsto\mathsf{El}(q(n))\) is a genuine family \(\mathbb N\to\mathcal U_0\), with a fixed codomain. It varies its small output type without varying that codomain universe. A different syntactic count occurs in <a href="system-f-types-and-type-variable-scope#type-scope">System F type-variable scope</a>: there it counts available outer type positions and does not select a native universe.</p></div></details>
+</section>

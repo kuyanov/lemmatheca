@@ -1,0 +1,220 @@
+<section id="boolean-literals" data-formal="sysf-example-b sysf-example-b-closed sysf-church-true sysf-church-false" data-kind="definition">
+  <h2>Two polymorphic terms choose different input positions</h2>
+  <p>Use the <a href="explicitly-typed-system-f-terms-and-typing#raw-system-f-terms">five raw System F constructors</a>, with term positions \(\mathsf x_i\) and type positions \(\mathsf v_i\). Ordinary application associates to the left, and arrows associate to the right. The <strong>Church Boolean type</strong> is the already introduced <a href="system-f-types-and-type-variable-scope#scope-examples">closed type tree</a></p>
+  <div class="math-display">\[B=\forall.(\mathsf v_0\to\mathsf v_0\to\mathsf v_0).\]</div>
+  <p>Define the <strong>true literal</strong> \(\mathsf T\) and the <strong>false literal</strong> \(\mathsf F\) to be the following exact raw trees:</p>
+  <div class="math-display">\[\mathsf T:=\Lambda.(\lambda\mathsf v_0.\lambda\mathsf v_0.\mathsf x_1),\qquad \mathsf F:=\Lambda.(\lambda\mathsf v_0.\lambda\mathsf v_0.\mathsf x_0).\]</div>
+  <p>The named readings are \(\Lambda\alpha.\lambda x:\alpha.\lambda y:\alpha.x\) and \(\Lambda\alpha.\lambda x:\alpha.\lambda y:\alpha.y\). These names explain the displayed trees; they introduce no different syntax. The type index zero in both annotations refers to the one type abstraction. At the final term leaf, term index one refers to the first input and term index zero to the second. The type abstraction contributes no term position.</p>
+  <p>The word “Boolean” names this encoding and its two specified literals. The computations below concern these trees and the programs built from them. They require no assertion that every closed term of type \(B\) is one of the literals or reduces to one.</p>
+</section>
+
+<section id="literal-typing" data-formal="sysf-church-true-typing sysf-church-false-typing sysf-typing-raw-scoped" data-kind="lemma">
+  <h2>Both literals have the Boolean type in every well-formed context</h2>
+  <p>For every type arity \(n\) and term context \(\Gamma\) with \(\operatorname{WF}(n,\Gamma)\),</p>
+  <div class="math-display">\[n;\Gamma\vdash\mathsf T:B,\qquad n;\Gamma\vdash\mathsf F:B.\]</div>
+  <p>In particular, both literals are raw-scoped at \((0,0)\): they have neither free term positions nor free type positions, including those in annotations.</p>
+  <div class="proof">
+    <p>Use exactly the <a href="explicitly-typed-system-f-terms-and-typing#five-typing-rules">five typing rules</a>. Write \(W\Gamma\) for weakening every stored assumption type. The <a href="explicitly-typed-system-f-terms-and-typing#weakening-a-context">context-weakening equivalence</a> gives \(\operatorname{WF}(n+1,W\Gamma)\). Since \(0&lt;n+1\), the annotation \(\mathsf v_0\) is scoped at this new arity. Thus both lists \(\mathsf v_0::W\Gamma\) and \(\mathsf v_0::\mathsf v_0::W\Gamma\) are well formed there.</p>
+    <p>In the second list, the lookups at zero and one both return \(\operatorname{some}(\mathsf v_0)\). The variable rule therefore gives the two premises</p>
+    <div class="math-display">\[n+1;\mathsf v_0::\mathsf v_0::W\Gamma\vdash\mathsf x_1:\mathsf v_0,\qquad n+1;\mathsf v_0::\mathsf v_0::W\Gamma\vdash\mathsf x_0:\mathsf v_0.\]</div>
+    <p>Apply term abstraction to each premise to remove the newest assumption. The resulting type is \(\mathsf v_0\to\mathsf v_0\), in context \(\mathsf v_0::W\Gamma\). A second term abstraction removes the other assumption and gives type \(\mathsf v_0\to\mathsf v_0\to\mathsf v_0\), in context \(W\Gamma\). Both abstraction steps use the same verified scope of \(\mathsf v_0\).</p>
+    <p>Finally type abstraction changes the judgment from arity \(n+1\) and context \(W\Gamma\) to arity \(n\) and context \(\Gamma\), and places the universal constructor around the result type. The two resulting terms are exactly \(\mathsf T\) and \(\mathsf F\). The empty context is well formed at zero, so their closed typings follow. The <a href="explicitly-typed-system-f-terms-and-typing#typing-well-formedness">raw-scope consequence of typing</a> then gives raw scope \((0,0)\) for each literal.</p>
+  </div>
+</section>
+
+<section id="closed-literal-substitution" data-formal="sysf-church-true-typing sysf-church-false-typing sysf-typing-raw-scoped sysf-term-renaming-term-closed sysf-term-type-renaming-type-closed sysf-term-substitution-term-closed sysf-term-type-substitution-type-closed sysf-term-weakening sysf-term-type-weakening sysf-example-b-closed sysf-type-renaming-closed sysf-type-weakening" data-kind="lemma">
+  <h2>Ambient substitutions leave either literal unchanged</h2>
+  <p>For \(c\in\{\mathsf T,\mathsf F\}\), every term-index renaming \(\xi\), type-index renaming \(\rho\), term substitution \(\sigma\), and type substitution \(\tau\) leave the complete literal unchanged:</p>
+  <div class="math-display">\[r_\xi c=c,\qquad T_\rho c=c,\qquad S_\sigma c=c,\qquad\mathcal S_\tau c=c.\]</div>
+  <p>Here \(r\) and \(S\) act on term positions, while \(T\) and \(\mathcal S\) act on type positions throughout a term. In particular, term weakening \(w c=c\) and whole-term type weakening \(\mathcal Wc=c\). The type tree itself satisfies \(W B=B\).</p>
+  <div class="proof">
+    <p>Both literals are raw-scoped at \((0,0)\) by <a href="#literal-typing"></a>. A term renaming observes only available free term positions, so its agreement theorem compares it with identity on the empty prefix. There are no positions in that prefix to check. Its identity law gives \(r_\xi c=c\). The same agreement and identity argument for type renaming uses the empty type prefix, giving \(T_\rho c=c\), including all annotation trees.</p>
+    <p>For term substitution, <a href="simultaneous-term-substitution-in-system-f#substitution-agreement">agreement on available source positions</a> compares \(\sigma\) with the identity images \(i\mapsto\mathsf x_i\), again on an empty prefix. Substitution identity gives the third equality. The <a href="type-substitution-in-system-f-terms#type-substitution-agreement">type-substitution agreement theorem</a> similarly compares \(\tau\) with \(i\mapsto\mathsf v_i\) and gives the fourth. The lifts beneath the literals' binders are already part of these operations and theorems; no bound occurrence is replaced as though it were free.</p>
+    <p>Taking successor as the respective renaming gives the two weakening equalities. Finally \(B\) is closed, so type renaming on \(B\) agrees with identity on its empty free prefix as well. In particular its weakening is literally \(B\). This proves all the stated invariances.</p>
+  </div>
+</section>
+
+<section id="explicit-result-selector" data-formal="sysf-church-select sysf-example-b-closed" data-kind="definition">
+  <h2>A selector writes its result type into the term</h2>
+  <p>For a type tree \(U\) and raw terms \(b,u,v\), define the <strong>selector expression</strong></p>
+  <div class="math-display">\[\operatorname{sel}(U,b,u,v):=(b\langle U\rangle)\,u\,v.\]</div>
+  <p>This abbreviation builds a type-application node, then two ordinary application nodes. It is not a new constructor or typing rule. Its first input is an actual written type tree, and the other three inputs are actual raw term trees. The intended use supplies \(b:B\) and two alternatives \(u,v:U\). The result type is chosen before either alternative is supplied.</p>
+  <p>For example, \(\operatorname{sel}(B,\mathsf T,\mathsf T,\mathsf F)\) instantiates a literal at its own universal type \(B\). This is a permitted impredicative type argument: the supplied object is a scoped System F type expression. No new native datatype or interpretation of the type grammar is being introduced.</p>
+</section>
+
+<section id="selector-typing" data-formal="sysf-church-select-typing sysf-church-true-typing sysf-church-false-typing sysf-typing-context-wf sysf-typing-result-scoped sysf-type-substitution-opening" data-kind="theorem">
+  <h2>Selection preserves the common type of the alternatives</h2>
+  <div class="statement-box">
+    <p>For every \(n,\Gamma,U,b,u,v\), if \(\operatorname{Scoped}(n,U)\) and</p>
+    <div class="math-display">\[n;\Gamma\vdash b:B,\qquad n;\Gamma\vdash u:U,\qquad n;\Gamma\vdash v:U,\]</div>
+    <p>then \(n;\Gamma\vdash\operatorname{sel}(U,b,u,v):U\).</p>
+  </div>
+  <div class="proof">
+    <p>The universal body of \(B\) is \(D:=\mathsf v_0\to\mathsf v_0\to\mathsf v_0\). Opening its newest type position with \(U\) replaces all three occurrences of \(\mathsf v_0\) by \(U\). There is no intervening universal binder in this body, so its opening is exactly</p>
+    <div class="math-display">\[D[U]=U\to U\to U.\]</div>
+    <p>The type-application rule, using the stated scope of \(U\), therefore types \(b\langle U\rangle:U\to U\to U\) in the original context. Apply it to \(u:U\) to obtain \((b\langle U\rangle)u:U\to U\). Apply that result to \(v:U\) to obtain \(U\). These are precisely the three application constructors in the selector abbreviation, and the context and arity remain unchanged at every rule.</p>
+  </div>
+  <p>The hypotheses also force the whole context to be well formed. When the alternatives are already typed, their typing forces \(U\) to be scoped; writing the scope premise makes explicit the condition checked at the selector's type application.</p>
+</section>
+
+<section id="literal-selection" data-formal="sysf-church-select-true-beta sysf-church-select-false-beta sysf-church-true sysf-church-false sysf-term-type-opening sysf-term-substitution-opening sysf-term-substitution-lift sysf-term-substitution-weakening-cancellation sysf-beta-type-root sysf-beta-term-root sysf-beta-application-left sysf-church-select-typing sysf-church-true-typing sysf-church-false-typing sysf-beta-finite-type-preservation" data-kind="theorem">
+  <h2>Three beta contractions select either arbitrary alternative</h2>
+  <div class="statement-box">
+    <p>For every type tree \(U\) and all raw terms \(u,v\), there are finite full-beta reductions</p>
+    <div class="math-display">\[\operatorname{sel}(U,\mathsf T,u,v)\longrightarrow_\beta^*u,\qquad \operatorname{sel}(U,\mathsf F,u,v)\longrightarrow_\beta^*v.\]</div>
+    <p>Each displayed computation uses one type contraction and two term contractions, without reducing either supplied alternative. If \(U,u,v\) satisfy the typing hypotheses of <a href="#selector-typing"></a>, every term in the corresponding chain has type \(U\) in that same \(n;\Gamma\).</p>
+  </div>
+  <div class="proof">
+    <p>Write \(t[a]\) for <a href="simultaneous-term-substitution-in-system-f#newest-term-opening">term opening</a>, and \(t\{U\}\) for <a href="type-substitution-in-system-f-terms#newest-type-opening">type opening</a>. These act on the body after the corresponding outer abstraction is removed. Type opening fixes the term leaves and replaces both annotations in either literal body by \(U\). Thus</p>
+    <div class="math-display">\[(\lambda\mathsf v_0.\lambda\mathsf v_0.\mathsf x_1)\{U\}=\lambda U.\lambda U.\mathsf x_1,\qquad (\lambda\mathsf v_0.\lambda\mathsf v_0.\mathsf x_0)\{U\}=\lambda U.\lambda U.\mathsf x_0.\]</div>
+    <p>For true, contracting inside the two applications gives the following exact chain:</p>
+    <div class="math-display">\[\begin{aligned}
+      (\mathsf T\langle U\rangle)u\,v
+      &amp;\longrightarrow_\beta ((\lambda U.\lambda U.\mathsf x_1)u)\,v\\
+      &amp;\longrightarrow_\beta (\lambda U.wu)\,v\\
+      &amp;\longrightarrow_\beta u.
+    \end{aligned}\]</div>
+    <p>The second edge opens \(\lambda U.\mathsf x_1\) with \(u\). Beneath its remaining term binder, the lifted opening map sends index one to \(w u\), so the result is \(\lambda U.wu\). This weakening prevents a free occurrence of \(u\) from becoming bound by that remaining lambda. The final edge opens its body with \(v\), giving \((w u)[v]=u\) by <a href="simultaneous-term-substitution-in-system-f#newest-term-opening-laws">weakening cancellation</a>. This identity holds even for open or untyped \(u,v\).</p>
+    <p>For false the corresponding chain is</p>
+    <div class="math-display">\[\begin{aligned}
+      (\mathsf F\langle U\rangle)u\,v
+      &amp;\longrightarrow_\beta ((\lambda U.\lambda U.\mathsf x_0)u)\,v\\
+      &amp;\longrightarrow_\beta (\lambda U.\mathsf x_0)\,v\\
+      &amp;\longrightarrow_\beta v.
+    \end{aligned}\]</div>
+    <p>Here the lifted first opening fixes the newest bound zero, so its body remains \(\mathsf x_0\). The second opening sends that zero to \(v\). Every edge is a <a href="beta-reduction-and-type-preservation-in-system-f#beta-root-contractions">beta root</a>, placed in the surrounding applications by compatibility when necessary. The three edges therefore form finite chains in the stated full relation.</p>
+    <p>For the typed assertion, literal typing and selector typing type the initial terms at \(U\). Apply <a href="beta-reduction-and-type-preservation-in-system-f#finite-preservation">preservation along every prefix</a> of each chain. This gives the same judgment for every intermediate term and for the specified selected endpoint.</p>
+  </div>
+</section>
+
+<section id="open-alternative-question" data-formal="sysf-church-select-true-beta sysf-term-substitution-opening sysf-term-substitution-lift sysf-term-weakening sysf-beta-term-root sysf-typing sysf-raw-terms" data-kind="question">
+  <h2>Which index protects an open selected alternative?</h2>
+  <p>At arity one take \(U=\mathsf v_0\), \(\Gamma=[U,U]\), \(u=\mathsf x_0\), and \(v=\mathsf x_1\). Both alternatives have type \(U\) in that context. Calculate the middle abstraction and final result of \(\operatorname{sel}(U,\mathsf T,u,v)\). Would replacing its middle abstraction by \(\lambda U.\mathsf x_0\) preserve that result?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The first type contraction gives \(((\lambda U.\lambda U.\mathsf x_1)\mathsf x_0)\mathsf x_1\). The next contraction inserts the first alternative beneath the remaining binder. Since \(w\mathsf x_0=\mathsf x_1\), the middle abstraction is \(\lambda U.\mathsf x_1\). Its application to the second alternative contracts to</p>
+    <div class="math-display">\[(\mathsf x_1)[\mathsf x_1]=\mathsf x_0.\]</div>
+    <p>The source index one denotes the first available position outside this remaining binder; opening removes that binder's position and lowers the index to zero. The final result is therefore the original first alternative, not the second. In contrast, the proposed abstraction \(\lambda U.\mathsf x_0\) would return its argument \(\mathsf x_1\). Both results have type \(U\), but they are different literal term trees. Typing alone does not repair an incorrect substitution.</p>
+  </div></details>
+</section>
+
+<section id="boolean-operations" data-formal="sysf-church-not sysf-church-and" data-kind="definition">
+  <h2>Negation and conjunction are annotated function trees</h2>
+  <p>Define the <strong>negation program</strong> \(\mathsf{not}\) and the <strong>conjunction program</strong> \(\mathsf{and}\) by</p>
+  <div class="math-display">\[\mathsf{not}:=\lambda B.\operatorname{sel}(B,\mathsf x_0,\mathsf F,\mathsf T),\]</div>
+  <div class="math-display">\[\mathsf{and}:=\lambda B.\lambda B.\operatorname{sel}(B,\mathsf x_1,\mathsf x_0,\mathsf F).\]</div>
+  <p>Each selector abbreviation expands to its three application constructors. Thus these are programs in the same raw grammar as the literals, with each displayed operation annotation and selector type argument equal to the existing closed tree \(B\). In the conjunction body, \(\mathsf x_1\) is the first supplied Boolean and \(\mathsf x_0\) is the second. The first chooses between the second and false.</p>
+  <p>The two literals inside negation are in reversed selection order. Its input chooses false when it selects the first alternative and true when it selects the second. These descriptions will be justified by computations of the displayed trees.</p>
+</section>
+
+<section id="operation-typing" data-formal="sysf-church-not-typing sysf-church-and-typing sysf-typing-raw-scoped sysf-cbv-lambda-value sysf-cbv-type-lambda-value" data-kind="lemma">
+  <h2>The operation trees are closed functions on the encoding</h2>
+  <p>For every \(n,\Gamma\) with \(\operatorname{WF}(n,\Gamma)\),</p>
+  <div class="math-display">\[n;\Gamma\vdash\mathsf{not}:B\to B,\qquad n;\Gamma\vdash\mathsf{and}:B\to B\to B.\]</div>
+  <p>Both operation trees are raw-scoped at \((0,0)\). Both are weak call-by-value values, as are \(\mathsf T\) and \(\mathsf F\).</p>
+  <div class="proof">
+    <p>Closedness of \(B\), followed by scope monotonicity, gives \(\operatorname{Scoped}(n,B)\) for every \(n\). Hence \(B::\Gamma\) is well formed. Its lookup at zero types \(\mathsf x_0:B\); <a href="#literal-typing"></a> types \(\mathsf F,\mathsf T:B\) in this same enlarged context. Selector typing at result type \(B\) gives the negation body type \(B\). Term abstraction with the scoped annotation \(B\) gives \(B\to B\) in the original context.</p>
+    <p>For conjunction, \(B::B::\Gamma\) is well formed. Its lookups at one and zero both return \(B\), so the variable rule types the selector's Boolean head and its first alternative. Literal typing supplies its other alternative \(\mathsf F:B\). Selector typing again gives body type \(B\). Close the newest term binder to obtain \(B\to B\) in \(B::\Gamma\), and close the other binder to obtain \(B\to B\to B\) in \(\Gamma\).</p>
+    <p>Use these typings with \(n=0\) and \(\Gamma=[]\). Typing well-formedness gives raw scope \((0,0)\) for each operation. Finally the two operations have outer constructor \(\lambda\), and the two literals have outer constructor \(\Lambda\). Each therefore satisfies the corresponding one of the <a href="call-by-value-type-safety-for-system-f#two-kinds-of-values">two value clauses</a>, independently of its body's contents.</p>
+  </div>
+</section>
+
+<section id="operation-openings" data-formal="sysf-church-not sysf-church-and sysf-church-false sysf-church-true sysf-beta-term-root sysf-beta-application-left sysf-term-substitution-action sysf-term-substitution-opening sysf-term-substitution-lift sysf-term-substitution-term-closed sysf-term-substitution-weakening-cancellation" data-kind="lemma">
+  <h2>Supplying the inputs exposes the specified selector</h2>
+  <p>For all raw terms \(p,q\), the operation definitions have the finite full-beta computations</p>
+  <div class="math-display">\[\mathsf{not}\,p\longrightarrow_\beta\operatorname{sel}(B,p,\mathsf F,\mathsf T),\]</div>
+  <div class="math-display">\[\mathsf{and}\,p\,q\longrightarrow_\beta(\lambda B.\operatorname{sel}(B,wp,\mathsf x_0,\mathsf F))q\longrightarrow_\beta\operatorname{sel}(B,p,q,\mathsf F).\]</div>
+  <div class="proof">
+    <p>Term opening copies written types, so every annotation and supplied type \(B\) remains \(B\). In the negation body, zero is the input position and opens to \(p\). The literals \(\mathsf F,\mathsf T\) are term closed, so <a href="#closed-literal-substitution"></a> leaves them unchanged. Opening the three application nodes consequently gives exactly the first displayed selector.</p>
+    <p>In the conjunction body, the first opening passes beneath one remaining term binder. The lifted opening map fixes its zero and sends index one to \(wp\); the closed false literal again stays fixed. The first root contraction, lifted through the final application to \(q\), therefore gives exactly the displayed middle term. Opening that remaining binder with \(q\) sends its zero to \(q\), sends \(wp\) to \(p\) by weakening cancellation, and leaves false fixed. This proves the second edge and the asserted two-step computation for arbitrary supplied terms.</p>
+  </div>
+</section>
+
+<section id="finite-truth-tables" data-formal="sysf-church-not-true-beta sysf-church-not-false-beta sysf-church-and-true-beta sysf-church-and-false-beta sysf-church-not-typing sysf-church-and-typing sysf-church-true-typing sysf-church-false-typing sysf-typing sysf-beta-finite-type-preservation sysf-beta-term-root sysf-beta-type-root sysf-beta-application-left sysf-term-substitution-weakening-cancellation relation-reflexive-transitive-closure-contains relation-reflexive-transitive-closure-transitivity" data-kind="theorem">
+  <h2>The specified literal inputs give the negation and conjunction tables</h2>
+  <div class="statement-box">
+    <p>The operation trees satisfy all the following finite full-beta computations:</p>
+    <div class="math-display">\[\mathsf{not}\,\mathsf T\longrightarrow_\beta^*\mathsf F,\qquad\mathsf{not}\,\mathsf F\longrightarrow_\beta^*\mathsf T.\]</div>
+    <table id="conjunction-table">
+      <caption>Conjunction endpoints for all four literal input pairs</caption>
+      <thead><tr><th scope="col">First input</th><th scope="col">Second input</th><th scope="col">Program</th><th scope="col">Endpoint</th></tr></thead>
+      <tbody>
+        <tr><td>\(\mathsf T\)</td><td>\(\mathsf T\)</td><td>\(\mathsf{and}\,\mathsf T\,\mathsf T\)</td><td>\(\mathsf T\)</td></tr>
+        <tr><td>\(\mathsf T\)</td><td>\(\mathsf F\)</td><td>\(\mathsf{and}\,\mathsf T\,\mathsf F\)</td><td>\(\mathsf F\)</td></tr>
+        <tr><td>\(\mathsf F\)</td><td>\(\mathsf T\)</td><td>\(\mathsf{and}\,\mathsf F\,\mathsf T\)</td><td>\(\mathsf F\)</td></tr>
+        <tr><td>\(\mathsf F\)</td><td>\(\mathsf F\)</td><td>\(\mathsf{and}\,\mathsf F\,\mathsf F\)</td><td>\(\mathsf F\)</td></tr>
+      </tbody>
+    </table>
+    <p>Each program in the table reduces finitely to its listed endpoint. More generally, for every raw \(q\),</p>
+    <div class="math-display">\[\mathsf{and}\,\mathsf T\,q\longrightarrow_\beta^*q,\qquad\mathsf{and}\,\mathsf F\,q\longrightarrow_\beta^*\mathsf F.\]</div>
+  </div>
+  <div class="proof">
+    <p>For \(\mathsf{not}\,\mathsf T\), the one-step opening lemma gives \(\operatorname{sel}(B,\mathsf T,\mathsf F,\mathsf T)\). The true selection chain returns its first alternative, false. For \(\mathsf{not}\,\mathsf F\), opening gives \(\operatorname{sel}(B,\mathsf F,\mathsf F,\mathsf T)\), whose false selection chain returns its second alternative, true. Concatenating the one opening edge and three selection edges proves each four-step negation path.</p>
+    <p>For \(\mathsf{and}\,\mathsf T\,q\), the two opening edges give \(\operatorname{sel}(B,\mathsf T,q,\mathsf F)\), and the true selection chain returns \(q\). For \(\mathsf{and}\,\mathsf F\,q\), opening gives \(\operatorname{sel}(B,\mathsf F,q,\mathsf F)\), and the false selection chain returns \(\mathsf F\). This establishes both general paths in five edges each.</p>
+    <p>The first general path with \(q=\mathsf T\) proves the first table row and with \(q=\mathsf F\) proves the second. The second general path with \(q=\mathsf T\) proves the third row and with \(q=\mathsf F\) proves the fourth. Thus no input pair is omitted. Literal typing, operation typing and application give type \(B\) to every displayed literal-input program in every well-formed ambient context. Finite preservation retains that type throughout its path.</p>
+  </div>
+</section>
+
+<section id="checking-the-programs" data-formal="sysf-church-true-typing sysf-church-false-typing sysf-church-not-typing sysf-church-and-typing sysf-church-select-typing sysf-infer sysf-infer-complete" data-kind="lemma">
+  <h2>The annotated checker accepts these actual program trees</h2>
+  <p>Let \(S(n,\Gamma,t)\) be the established <a href="type-checking-explicitly-typed-system-f#synthesis-algorithm">synthesis algorithm</a>. For every well-formed \(n;\Gamma\),</p>
+  <div class="math-display">\[S(n,\Gamma,\mathsf T)=\operatorname{some}(B),\qquad S(n,\Gamma,\mathsf F)=\operatorname{some}(B),\]</div>
+  <div class="math-display">\[S(n,\Gamma,\mathsf{not})=\operatorname{some}(B\to B),\qquad S(n,\Gamma,\mathsf{and})=\operatorname{some}(B\to B\to B).\]</div>
+  <p>Under the hypotheses of <a href="#selector-typing"></a>, it also returns \(S(n,\Gamma,\operatorname{sel}(U,b,u,v))=\operatorname{some}(U)\).</p>
+  <div class="proof">
+    <p>The <a href="type-checking-explicitly-typed-system-f#exact-success-and-failure">exact-success equivalence</a> turns any typing \(n;\Gamma\vdash t:A\) into precisely \(S(n,\Gamma,t)=\operatorname{some}(A)\). Apply it to both literal typings, both operation typings, and the selector typing, respectively. These are the asserted equations for the same raw trees, not tests of an erased or separate program representation.</p>
+    <p>Concretely, for either literal the type-abstraction clause increases the type arity and weakens the entire context. Two term-abstraction clauses check the written \(\mathsf v_0\) annotations and extend that context. The final variable clause returns \(\mathsf v_0\) at index one or zero; the two arrow outputs and universal output reconstruct \(B\). For selection, the written \(U\) passes scope, the head synthesizes its universal type, and the type-application clause computes its body opening \(U\to U\to U\). The two ordinary applications then match the alternatives' result types against their respective domain \(U\). This describes exactly the successful branches justified by the typing argument.</p>
+  </div>
+</section>
+
+<section id="composed-literals-question" data-formal="sysf-church-not-true-beta sysf-church-not-false-beta sysf-church-and-true-beta sysf-beta-application-right relation-reflexive-transitive-closure-lifting relation-reflexive-transitive-closure-transitivity sysf-church-not-typing sysf-church-and-typing sysf-church-true-typing sysf-church-false-typing sysf-typing sysf-beta-finite-type-preservation" data-kind="question">
+  <h2>How does a nested Boolean computation reach its answer?</h2>
+  <p>Give a finite full-beta reduction of</p>
+  <div class="math-display">\[\mathsf{not}\bigl(\mathsf{and}\,\mathsf T\,(\mathsf{not}\,\mathsf F)\bigr)\]</div>
+  <p>to a literal, and justify that the whole computation retains type \(B\) at \(0;[]\). Does this calculation establish double negation for every closed term of type \(B\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>First use the false-input negation path on the innermost subterm. Compatible full beta lifts each of its edges into the second conjunction argument and then into the outer negation argument. The resulting chain is</p>
+    <div class="math-display">\[\mathsf{not}(\mathsf{and}\,\mathsf T\,(\mathsf{not}\,\mathsf F))\longrightarrow_\beta^*\mathsf{not}(\mathsf{and}\,\mathsf T\,\mathsf T)\longrightarrow_\beta^*\mathsf{not}\,\mathsf T\longrightarrow_\beta^*\mathsf F.\]</div>
+    <p>The middle path is the first conjunction row, lifted through one ordinary application, and the final path is the true-input negation row. Their shared endpoints permit concatenation. Literal and operation typings followed by ordinary applications type the original expression at \(B\); preservation along each prefix gives that same judgment throughout.</p>
+    <p>The computation has used only specified literal inputs. The table similarly gives \(\mathsf{not}(\mathsf{not}\,\mathsf T)\longrightarrow_\beta^*\mathsf T\) and \(\mathsf{not}(\mathsf{not}\,\mathsf F)\longrightarrow_\beta^*\mathsf F\), by lifting the first negation path and then applying the other row. It supplies no corresponding theorem for an arbitrary closed input \(b:B\). Such an input cannot be replaced by \(\mathsf T\) or \(\mathsf F\) without a separate result justifying that replacement.</p>
+  </div></details>
+</section>
+
+<section id="value-branch-selection" data-formal="sysf-church-select-true-cbv sysf-church-select-false-cbv sysf-church-not sysf-church-and sysf-cbv-lambda-value sysf-cbv-type-lambda-value sysf-cbv-term-root sysf-cbv-type-root sysf-cbv-step-head sysf-term-substitution-opening sysf-term-substitution-weakening-cancellation relation-reflexive-transitive-closure-contains relation-reflexive-transitive-closure-transitivity" data-kind="lemma">
+  <h2>Value alternatives admit the same three weak evaluation steps</h2>
+  <p>Write \(\longmapsto\) for the established <a href="call-by-value-type-safety-for-system-f#weak-call-by-value">weak left-to-right call-by-value relation</a>. For every type \(U\) and raw values \(u,v\), the three edges in each literal-selection chain are also weak steps. In particular,</p>
+  <div class="math-display">\[\operatorname{sel}(U,\mathsf T,u,v)\longmapsto^*u,\qquad\operatorname{sel}(U,\mathsf F,u,v)\longmapsto^*v.\]</div>
+  <p>All six literal-input negation and conjunction computations in <a href="#finite-truth-tables"></a> also give finite weak evaluations to the same endpoints.</p>
+  <div class="proof">
+    <p>For the first edge of each selector chain, typeBeta contracts the literal's type application. Two appL rules place this step in the two enclosing applications. The first term contraction has argument \(u\), so its value premise holds. One appL places it beneath the final application to \(v\). Its resulting head, either \(\lambda U.wu\) or \(\lambda U.\mathsf x_0\), is a value. The final term contraction has argument \(v\), which is a value by assumption. Its opening gives exactly the same endpoint as before. No reduction beneath an abstraction was needed.</p>
+    <p>For either literal-input negation computation, the initial argument is \(\mathsf T\) or \(\mathsf F\), hence a value, so the operation's opening edge is a guarded termBeta. The resulting selector has two literal alternatives, hence value alternatives; its three edges are covered by the preceding argument.</p>
+    <p>For each conjunction row the first opening contracts with a value first input and is lifted by appL. Its result is a lambda, and the second input is another literal value, so the second opening is permitted as well. The exposed selector again has two literal value alternatives. This checks all guards for the first, second, third and fourth conjunction rows. Concatenating these weak edges gives the asserted finite evaluations without appealing to a general termination result.</p>
+  </div>
+</section>
+
+<section id="discarded-argument-question" data-formal="sysf-church-discarded-argument sysf-church-discarding-selector sysf-church-discarding-selector-cbv sysf-church-discarding-selector-waits sysf-church-select-true-beta sysf-church-select-typing sysf-church-true-typing sysf-church-false-typing sysf-example-b-closed sysf-typing sysf-cbv-value sysf-cbv-value-no-step sysf-cbv-term-root sysf-cbv-type-root sysf-cbv-step-head sysf-cbv-step-argument sysf-term-substitution-term-closed sysf-term-renaming-term-closed sysf-beta-term-root sysf-beta-type-root sysf-beta-application-left sysf-cbv-step-is-beta sysf-beta-finite-type-preservation" data-kind="question">
+  <h2>Must call by value evaluate an argument that true will discard?</h2>
+  <p>Put \(r:=(\lambda B.\mathsf x_0)\mathsf F\) and \(e:=\operatorname{sel}(B,\mathsf T,\mathsf T,r)\). Prove that \(r\) and \(e\) have type \(B\) at \(0;[]\). Compare a full-beta path from \(e\) to \(\mathsf T\) with its weak call-by-value evaluation. Is it valid to claim that the discarded argument is never evaluated?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The type \(B\) is closed. In context \([B]\), variable zero has type \(B\), so \(\lambda B.\mathsf x_0:B\to B\) at the empty context. Apply it to the false literal to type \(r:B\). The selector-typing theorem with its two \(B\)-typed alternatives then gives \(e:B\).</p>
+    <p>Full beta permits the three-edge true-selection chain, using \(w\mathsf T=\mathsf T\):</p>
+    <div class="math-display">\[e\longrightarrow_\beta((\lambda B.\lambda B.\mathsf x_1)\mathsf T)r\longrightarrow_\beta(\lambda B.\mathsf T)r\longrightarrow_\beta\mathsf T.\]</div>
+    <p>That chain never contracts inside \(r\). But the final edge uses a term argument that is an application, hence is not a value. It is unavailable as a weak termBeta edge. The weak evaluation instead is</p>
+    <div class="math-display">\[\begin{aligned}
+      e&amp;\longmapsto((\lambda B.\lambda B.\mathsf x_1)\mathsf T)r\\
+       &amp;\longmapsto(\lambda B.\mathsf T)r\\
+       &amp;\longmapsto(\lambda B.\mathsf T)\mathsf F\\
+       &amp;\longmapsto\mathsf T.
+    \end{aligned}\]</div>
+    <p>The first edge is typeBeta lifted by appL twice; the second is termBeta with the value argument \(\mathsf T\), lifted once. At \((\lambda B.\mathsf T)r\), the head is a value and cannot step, while the nonvalue argument prevents outer term contraction. Inside the argument, \(r\longmapsto\mathsf F\) is termBeta with value argument \(\mathsf F\). The appR rule therefore gives the third edge. Only then does the final guarded beta contraction discard its supplied false literal. Opening the closed body \(\mathsf T\) leaves it unchanged.</p>
+    <p>Thus a closed typed discarded argument really does take a weak evaluation step before the answer is returned. This refutes the proposed “never evaluated” claim even though this particular computation is finite. No divergent example or assumption about arbitrary programs is required, and all terms in both displayed paths retain type \(B\) by preservation.</p>
+  </div></details>
+</section>
+
+<section id="unavailable-result-type-question" data-formal="sysf-church-unscoped-selection sysf-church-unscoped-selection-untypable sysf-church-select-true-beta sysf-church-select-typing sysf-church-true-typing sysf-church-false-typing sysf-infer sysf-infer-complete sysf-infer-failure sysf-example-b-closed" data-kind="question">
+  <h2>Can a selecting literal excuse an unavailable result type?</h2>
+  <p>At arity zero consider \(a:=\operatorname{sel}(\mathsf v_0,\mathsf T,\mathsf T,\mathsf F)\). The raw full-beta selection path still returns \(\mathsf T\). Does \(a\) have any type in the empty context? Compare this with \(\operatorname{sel}(B,\mathsf T,\mathsf T,\mathsf F)\).</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>Any proposed typing of \(a\) must end with an ordinary application rule. Inverting it and the preceding ordinary application exposes a typing of the head \(\mathsf T\langle\mathsf v_0\rangle\) at arity zero. Type-application inversion then requires \(\operatorname{Scoped}(0,\mathsf v_0)\), which is the false inequality \(0&lt;0\). Therefore no result type for \(a\) exists at \(0;[]\), and the synthesis algorithm returns none by its exact-failure theorem. Its type-argument scope guard also rejects this input directly.</p>
+    <p>For the comparison expression, \(B\) is scoped at zero and all three literal terms have type \(B\). Selector typing consequently gives type \(B\), and synthesis returns \(\operatorname{some}(B)\). Both raw reduction calculations are allowed by full beta, whose roots have no typing premises. Only the second calculation starts from the claimed typed use of this selector; a typed reduct cannot supply a missing typing for a raw expansion.</p>
+  </div></details>
+</section>

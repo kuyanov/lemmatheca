@@ -1,0 +1,204 @@
+<section id="indexed-package-family" data-kind="definition" data-formal="sysf-existential-handler-type sysf-existential-type sysf-types sysf-raw-terms sysf-type-scoped sysf-type-renaming stlc-renaming-lift sysf-type-weakening sysf-term-weakening sysf-term-type-weakening sysf-term-substitution-opening sysf-term-type-opening">
+  <h2>A hidden type is offered to a client with a fixed result</h2>
+  <p>Use the <a href="explicitly-typed-system-f-terms-and-typing#raw-system-f-terms">indexed System F syntax</a>, with type positions \(\mathsf v_i\) and term positions \(\mathsf x_i\). Write \(WA\) for type weakening, \(wt\) for term weakening, and \(\mathcal Wt\) for type weakening throughout a term. Write \(P[U]\) for opening a type body, \(t\llbracket U\rrbracket\) for opening a type position throughout a term, and \(t[u]\) for opening a term position. In each operation the body comes first. These operations act on the two sorts of positions separately.</p>
+  <p>A <strong>package family</strong> at ambient type arity \(n\) is a type tree \(P\) scoped at \(n+1\). Its zero denotes the type to be hidden; its successors denote the ambient parameters. Let \(\iota\) be the lifted successor renaming, so \(\iota(0)=0\) and \(\iota(i+1)=i+2\). Define the <strong>package handler type</strong> \(H_P\) and the <strong>existential package type</strong> \(E_P\) by</p>
+  <div class="math-display">\[Q_P:=\operatorname{ren}_{\iota}P,\qquad H_P:=\forall.(Q_P\to\mathsf v_1),\qquad E_P:=\forall.(H_P\to\mathsf v_0).\]</div>
+  <p>In names, this reads \(\forall R.(\forall X.P(X)\to R)\to R\). The outer binder introduces the result type \(R\); the inner binder introduces the hidden type \(X\). The renaming \(\iota\) reserves a position for \(R\) while keeping \(X\) at zero. An actual type offered as the hidden witness will later be supplied to that inner universal.</p>
+  <table id="package-type-positions">
+    <caption>Type positions in the family and its two surrounding binders</caption>
+    <thead><tr><th scope="col">Expression</th><th scope="col">Available arity</th><th scope="col">Zero</th><th scope="col">One</th><th scope="col">Two</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">\(P\)</th><td>\(n+1\)</td><td>hidden \(X\)</td><td>ambient \(a_0\)</td><td>ambient \(a_1\)</td></tr>
+      <tr><th scope="row">\(Q_P\)</th><td>\(n+2\)</td><td>hidden \(X\)</td><td>result \(R\)</td><td>ambient \(a_0\)</td></tr>
+      <tr><th scope="row">\(H_P\)</th><td>\(n+1\)</td><td>result \(R\)</td><td>ambient \(a_0\)</td><td>ambient \(a_1\)</td></tr>
+      <tr><th scope="row">\(E_P\)</th><td>\(n\)</td><td>ambient \(a_0\)</td><td>ambient \(a_1\)</td><td>ambient \(a_2\)</td></tr>
+    </tbody>
+  </table>
+  <p>The displayed type trees are defined for every raw \(P\); the scope assumption specifies when they form this well-scoped family. The ambient labels in the table are schematic: only the first \(n\) ambient positions are available. Unlike a native dependent pair, \(E_P\) is built solely from the existing arrow and universal type constructors; its programs below are ordinary System F terms.</p>
+</section>
+
+<section id="package-family-scope" data-kind="lemma" data-formal="sysf-existential-type-scoped sysf-type-renaming-scoped sysf-renaming-bounded-successor sysf-renaming-bounded-lift sysf-type-scoped">
+  <h2>Reserving the result position preserves the family’s scope</h2>
+  <p>If \(P\) is scoped at \(n+1\), then \(Q_P\) is scoped at \(n+2\), \(H_P\) is scoped at \(n+1\), and \(E_P\) is scoped at \(n\).</p>
+  <div class="proof">
+    <p>The renaming \(\iota\) sends zero below \(n+2\). If \(i+1&lt;n+1\), then \(i+2&lt;n+2\), so it also sends every available successor below the target arity. The <a href="type-renaming-and-weakening-in-system-f#renaming-preserves-scope">scope theorem for renaming</a> therefore gives the claim for \(Q_P\), including any binders already inside \(P\).</p>
+    <p>At arity \(n+2\), position one is available. Thus \(Q_P\to\mathsf v_1\) is scoped there, and its universal closure \(H_P\) is scoped at \(n+1\). Position zero is available at \(n+1\), so \(H_P\to\mathsf v_0\) is scoped there. Its universal closure is exactly \(E_P\), scoped at \(n\). This verifies every newly written annotation and type position.</p>
+  </div>
+</section>
+
+<section id="fixed-result-client-type" data-kind="definition" data-formal="sysf-existential-client-type sysf-type-scoped sysf-type-weakening sysf-type-weakening-scope-iff">
+  <h2>The client returns a type chosen before the hidden binder</h2>
+  <p>For type trees \(P,R\), define the <strong>fixed-result client type</strong></p>
+  <div class="math-display">\[C_{P,R}:=\forall.(P\to WR).\]</div>
+  <p>If \(P\) is scoped at \(n+1\) and \(R\) at \(n\), this client type is scoped at \(n\): both \(P\) and \(WR\) are scoped at \(n+1\), so their arrow can be universally closed. The result under that universal is \(WR\), not a newly chosen expression depending on the hidden zero. In named notation a client has type \(\forall X.P(X)\to R\), where the occurrences of ambient parameters in \(R\) remain free.</p>
+</section>
+
+<section id="package-result-opening" data-kind="lemma" data-formal="sysf-existential-result-restoration sysf-existential-handler-opening sysf-existential-handler-type sysf-existential-client-type sysf-type-substitution-after-renaming sysf-type-substitution-identity sysf-type-substitution-weakening-cancellation sysf-type-substitution-action sysf-type-substitution-opening">
+  <h2>Instantiating the result binder exposes exactly the client type</h2>
+  <p>For all type trees \(P,R\), opening the body of \(E_P\) at \(R\) gives the literal equality</p>
+  <div class="math-display">\[(H_P\to\mathsf v_0)[R]=C_{P,R}\to R.\]</div>
+  <div class="proof">
+    <p>Let \(O_R(0)=R\) and \(O_R(i+1)=\mathsf v_i\) be the newest-type opening map. Passing the universal in \(H_P\) uses its lifted map \(LO_R\). By <a href="capture-avoiding-type-substitution-in-system-f#renaming-substitution-laws">substitution after renaming</a>, the substitution on \(Q_P\) has images \((LO_R)\circ\iota\). At zero and at a successor these are</p>
+    <div class="math-display">\[(LO_R)(\iota(0))=\mathsf v_0,\qquad (LO_R)(\iota(i+1))=W(O_R(i+1))=\mathsf v_{i+1}.\]</div>
+    <p>Thus the image map is precisely the variable map. Substitution identity gives \(\operatorname{sub}_{LO_R}Q_P=P\), for the complete tree \(P\). On the other child of the handler arrow, \((LO_R)(1)=WR\). Consequently \(H_P[R]=\forall.(P\to WR)=C_{P,R}\). The outer arrow’s result zero opens to \(R\), proving the stated equality. The calculation keeps hidden zero fixed while removing the separate result binder.</p>
+  </div>
+</section>
+
+<section id="packing-program" data-kind="definition" data-formal="sysf-existential-pack sysf-term-weakening sysf-term-type-weakening">
+  <h2>A package supplies its witness and its protected payload</h2>
+  <p>For type trees \(P,U\) and a raw term \(u\), define the <strong>packing program</strong> by the literal tree</p>
+  <div class="math-display">\[\operatorname{pack}(P,U,u):=\Lambda.\bigl(\lambda H_P.(\mathsf x_0\langle WU\rangle)\,(w(\mathcal Wu))\bigr).\]</div>
+  <p>The named reading is \(\Lambda R.\lambda h^{\forall X.P(X)\to R}.h\langle U\rangle u\). The indexed tree records the binders crossed by the supplied inputs: \(U\) is weakened past the result-type binder, and \(u\) is weakened first in type positions and then in term positions. The innermost term zero denotes the handler. The payload keeps its original ambient references rather than becoming a reference to that handler.</p>
+</section>
+
+<section id="packing-typing" data-kind="theorem" data-formal="sysf-existential-pack-typing sysf-term-type-weakening-typing sysf-term-weakening-typing sysf-type-substitution-opening-renaming sysf-typing">
+  <h2>The literal packing program has the encoded existential type</h2>
+  <div class="statement-box">
+    <p>Suppose \(\operatorname{WF}(n,\Gamma)\), \(P\) is scoped at \(n+1\), \(U\) is scoped at \(n\), and \(n;\Gamma\vdash u:P[U]\). Then</p>
+    <div class="math-display">\[n;\Gamma\vdash\operatorname{pack}(P,U,u):E_P.\]</div>
+  </div>
+  <div class="proof">
+    <p>Write \(W\Gamma\) for weakening every stored assumption type. Whole-term type weakening gives \(n+1;W\Gamma\vdash\mathcal Wu:W(P[U])\). By <a href="capture-avoiding-type-substitution-in-system-f#opening-renaming">opening and renaming</a> with successor,</p>
+    <div class="math-display">\[Q_P[WU]=W(P[U]).\]</div>
+    <p>Indeed its two image calculations send hidden zero to \(WU\), and each ambient successor to \(\mathsf v_{i+1}\); this is the same map as opening first and then weakening. The result child satisfies \(\mathsf v_1[WU]=\mathsf v_0\). Hence instantiating a handler of type \(H_P\) at \(WU\) gives type \(W(P[U])\to\mathsf v_0\).</p>
+    <p>The context \(W\Gamma\) is well formed at \(n+1\); the handler annotation \(H_P\) is scoped there by <a href="#package-family-scope"></a>. In context \(H_P::W\Gamma\), variable zero therefore has type \(H_P\), and its supplied type \(WU\) is scoped. Term weakening gives the payload \(w(\mathcal Wu)\) type \(W(P[U])\) in that same context. Application produces \(\mathsf v_0\).</p>
+    <p>Term abstraction removes the handler assumption and gives \(H_P\to\mathsf v_0\) in \(W\Gamma\). Type abstraction removes the fresh result position and gives \(E_P\) in \(\Gamma\). These are applications of the existing <a href="explicitly-typed-system-f-terms-and-typing#five-typing-rules">five rules</a>; no new introduction rule has been added.</p>
+  </div>
+</section>
+
+<section id="unpacking-program" data-kind="definition" data-formal="sysf-existential-client sysf-existential-unpack sysf-raw-terms">
+  <h2>An unpacking program installs one polymorphic branch</h2>
+  <p>For a family \(P\) and a raw branch \(t\), define the <strong>client program</strong> \(c(P,t)\). For a result type \(R\) and a raw scrutinee \(p\), define the <strong>unpacking program</strong> by</p>
+  <div class="math-display">\[c(P,t):=\Lambda.(\lambda P.t),\qquad \operatorname{unpack}(P,R,p,t):=(p\langle R\rangle)\,c(P,t).\]</div>
+  <p>The branch \(t\) is written with one additional type position and one additional term position. Its type zero is the hidden type; its term zero is the payload of type \(P\). Type abstraction binds the former, and term abstraction binds the latter. Neither binder surrounds the separately supplied scrutinee \(p\) or the outside result type \(R\).</p>
+</section>
+
+<section id="fixed-result-elimination" data-kind="theorem" data-formal="sysf-existential-unpack-typing sysf-existential-client sysf-existential-client-type sysf-typing">
+  <h2>A branch with an ambient result gives a typed elimination</h2>
+  <div class="statement-box">
+    <p>Suppose \(\operatorname{WF}(n,\Gamma)\), \(\operatorname{Scoped}(n+1,P)\), \(\operatorname{Scoped}(n,R)\), and</p>
+    <div class="math-display">\[n;\Gamma\vdash p:E_P,\qquad n+1;P::W\Gamma\vdash t:WR.\]</div>
+    <p>Then the specified client and unpacking programs satisfy</p>
+    <div class="math-display">\[n;\Gamma\vdash c(P,t):C_{P,R},\qquad n;\Gamma\vdash\operatorname{unpack}(P,R,p,t):R.\]</div>
+  </div>
+  <div class="proof">
+    <p>The branch assumption and the scope of \(P\) permit term abstraction, yielding \(n+1;W\Gamma\vdash\lambda P.t:P\to WR\). Type abstraction then yields exactly \(n;\Gamma\vdash c(P,t):\forall.(P\to WR)\). This is \(C_{P,R}\), with the same ambient \(R\) throughout.</p>
+    <p>Instantiate \(p\) at the scoped type \(R\). Its result is \((H_P\to\mathsf v_0)[R]\), which <a href="#package-result-opening"></a> identifies with \(C_{P,R}\to R\). Ordinary application to the typed client gives the unpacking judgment.</p>
+    <p>The non-escape hypothesis is substantive: \(\Gamma\) and \(R\) are well formed before hidden zero is introduced. Under it, the old context is \(W\Gamma\) and the branch result is \(WR\). In named notation the hidden variable is absent from the free type variables of the ambient assumptions and of the result. Restricting only the assumptions would not establish this typing: a branch returning its hidden type would require a different client type. The argument above derives the corrected elimination entirely in the original calculus.</p>
+  </div>
+</section>
+
+<section id="opened-branch-typing" data-kind="lemma" data-formal="sysf-existential-opened-branch-typing sysf-term-type-substitution-typing sysf-type-substitution-newest-scoped sysf-context-type-opening-weakening-cancellation sysf-type-substitution-weakening-cancellation sysf-term-substitution-opening-typing">
+  <h2>Open the branch’s type position before supplying its payload</h2>
+  <p>Under the family, context and result hypotheses of <a href="#fixed-result-elimination"></a>, suppose \(U\) is scoped at \(n\), \(n;\Gamma\vdash u:P[U]\), and \(n+1;P::W\Gamma\vdash t:WR\). Then</p>
+  <div class="math-display">\[n;P[U]::\Gamma\vdash t\llbracket U\rrbracket:R,\qquad n;\Gamma\vdash(t\llbracket U\rrbracket)[u]:R.\]</div>
+  <div class="proof">
+    <p>Apply the <a href="type-substitution-in-system-f-terms#typed-type-substitution">general type-substitution theorem</a> to the branch using \(O_U\), whose images are scoped from \(n+1\) to \(n\). The head assumption becomes \(P[U]\). Each tail assumption \(WA\) becomes \((WA)[U]=A\), so the entire transformed context is \(P[U]::\Gamma\). The result becomes \((WR)[U]=R\). The transformed term is exactly \(t\llbracket U\rrbracket\), proving the first judgment.</p>
+    <p>This uses the general substitution theorem on the whole cons context; one cannot treat the original branch context as merely the weakening of an ambient context while silently omitting its payload assumption. Now the supplied \(u\) has exactly the type of the newest assumption in the first judgment. The <a href="simultaneous-term-substitution-in-system-f#newest-term-opening-laws">typed newest-term opening theorem</a> removes that assumption and proves the second judgment. The type opening and the term opening have thus been justified in their specified order.</p>
+  </div>
+</section>
+
+<section id="package-opening-edges" data-kind="lemma" data-formal="sysf-existential-pack-type-opening sysf-existential-pack-handler-opening sysf-existential-pack sysf-beta-type-root sysf-beta-term-root sysf-term-type-substitution-term-renaming sysf-term-type-opening-weakening-cancellation sysf-term-substitution-weakening-cancellation sysf-type-substitution-weakening-cancellation">
+  <h2>The package’s first two contractions expose the supplied client</h2>
+  <p>For all type trees \(P,U,R\) and raw terms \(u,k\), the following are individual compatible beta steps:</p>
+  <div class="math-display">\[\operatorname{pack}(P,U,u)\langle R\rangle\longrightarrow_\beta\lambda C_{P,R}.(\mathsf x_0\langle U\rangle)\,(wu).\]</div>
+  <div class="math-display">\[(\lambda C_{P,R}.(\mathsf x_0\langle U\rangle)\,(wu))\,k\longrightarrow_\beta(k\langle U\rangle)\,u.\]</div>
+  <div class="proof">
+    <p>The first root is type beta. Opening passes the written lambda annotation and turns \(H_P\) into \(C_{P,R}\) by <a href="#package-result-opening"></a>. It copies term zero, sends \(WU\) to \(U\), and sends \(\mathcal Wu\) to \(u\) by type-opening cancellation. Type substitution commutes with term weakening, so the complete payload becomes \(wu\). These are all children of the literal packing tree.</p>
+    <p>The second root is term beta. Opening sends \(\mathsf x_0\) to \(k\), keeps the written type argument \(U\), and sends \(wu\) to \(u\) by term-opening cancellation. Thus it gives precisely the displayed endpoint. Both statements hold for raw inputs without typing assumptions; the corresponding typings were established separately.</p>
+  </div>
+</section>
+
+<section id="package-beta-computation" data-kind="theorem" data-formal="sysf-existential-package-computation sysf-existential-pack-type-opening sysf-existential-pack-handler-opening sysf-existential-client sysf-existential-pack-typing sysf-existential-unpack-typing sysf-existential-opened-branch-typing sysf-beta-application-left sysf-beta-type-root sysf-beta-term-root relation-reflexive-transitive-closure relation-reflexive-transitive-closure-transitivity sysf-beta-finite-type-preservation sysf-term-type-substitution sysf-type-substitution-opening sysf-term-substitution-opening-typing">
+  <h2>Four contractions perform type opening and then term opening</h2>
+  <div class="statement-box">
+    <p>For all type trees \(P,U,R\) and raw terms \(u,t\), put</p>
+    <div class="math-display">\[e:=\operatorname{unpack}(P,R,\operatorname{pack}(P,U,u),t).\]</div>
+    <p>Then the specified package and branch have the following four-step compatible beta path:</p>
+    <div class="math-display">\[\begin{aligned}
+      e
+       &\longrightarrow_\beta (\lambda C_{P,R}.(\mathsf x_0\langle U\rangle)\,(wu))\,c(P,t)\\
+       &\longrightarrow_\beta (c(P,t)\langle U\rangle)\,u\\
+       &\longrightarrow_\beta (\lambda P[U].t\llbracket U\rrbracket)\,u\\
+       &\longrightarrow_\beta (t\llbracket U\rrbracket)[u].
+    \end{aligned}\]</div>
+    <p>If \(\operatorname{WF}(n,\Gamma)\), \(P\) is scoped at \(n+1\), \(R,U\) are scoped at \(n\), \(n;\Gamma\vdash u:P[U]\), and \(n+1;P::W\Gamma\vdash t:WR\), every displayed term has type \(R\) in \(n;\Gamma\).</p>
+  </div>
+  <div class="proof">
+    <p>The first edge is the first edge of <a href="#package-opening-edges"></a>, lifted into the function position of the application to the client. Its second edge is the second edge there with \(k=c(P,t)\). The third edge contracts the type application of the client’s outer \(\Lambda\), in function position of the application to \(u\). Type opening acts throughout the remaining lambda: its annotation becomes \(P[U]\), and its body becomes \(t\llbracket U\rrbracket\). The fourth edge is the term root with the actual supplied payload \(u\).</p>
+    <p>These are two type roots and two term roots, ordered type, term, type, term. Their final expression retains the exact witness \(U\), payload \(u\), and original branch \(t\); it is not a statement only about some possible result. Concatenating the edges gives the <a href="beta-reduction-and-type-preservation-in-system-f#finite-beta-reduction">finite forward reduction</a>.</p>
+    <p>Under the typing hypotheses, packing typing followed by fixed-result elimination types the first term at \(R\). <a href="beta-reduction-and-type-preservation-in-system-f#finite-preservation">Preservation at every prefix</a> types every later term at the same \(R\). The direct two-substitution proof in <a href="#opened-branch-typing"></a> independently types the endpoint. Thus the computation agrees with the rule’s fixed result rather than a hidden-type-dependent replacement of that result.</p>
+  </div>
+</section>
+
+<section id="hidden-result-rejected" data-kind="theorem" data-formal="sysf-type-weakening-not-zero sysf-existential-identity-client-rejected sysf-existential-payload-fixed-result-rejected sysf-existential-client-type sysf-polymorphic-identity-term sysf-polymorphic-identity-typing sysf-typing-unique sysf-variable-inversion sysf-example-i">
+  <h2>The identity client cannot export its hidden type as an ambient result</h2>
+  <p>Let \(I:=\Lambda.(\lambda\mathsf v_0.\mathsf x_0)\), the established polymorphic identity. For every well-formed \(n;\Gamma\) and every ambient type tree \(R\),</p>
+  <div class="math-display">\[n;\Gamma\vdash I:\forall.(\mathsf v_0\to\mathsf v_0).\]</div>
+  <div class="math-display">\[n;\Gamma\nvdash I:C_{\mathsf v_0,R}.\]</div>
+  <p>In particular, the branch \(\mathsf x_0\) of a family \(P=\mathsf v_0\) cannot satisfy the fixed-result premise with result \(WR\). Its payload has the hidden type \(\mathsf v_0\), not a weakening of an ambient result.</p>
+  <div class="proof">
+    <p>The first typing is the <a href="explicitly-typed-system-f-terms-and-typing#polymorphic-identity">literal identity typing</a>. If the second typing existed, <a href="explicitly-typed-system-f-terms-and-typing#typing-uniqueness">uniqueness of the result type</a> would equate its universal arrow with \(C_{\mathsf v_0,R}=\forall.(\mathsf v_0\to WR)\). Injectivity of the universal and arrow constructors would give \(WR=\mathsf v_0\).</p>
+    <p>No type tree \(R\) has that property. If \(R=\mathsf v_i\), its weakening is \(\mathsf v_{i+1}\), whose positive index is not zero. If \(R=A\to D\), weakening retains the arrow root; if \(R=\forall.A\), it retains the universal root. Neither root is a variable root. These three cases cover the type grammar and prove the contradiction. For the branch itself, inversion of a variable typing at \(\mathsf x_0\) in \(\mathsf v_0::W\Gamma\) requires its result to be \(\mathsf v_0\), giving the identical obstruction.</p>
+    <p>For a named illustration, let \(p:\exists Z.Z\) and let an ambient type variable be called \(A\). The attempted macro \(p\langle A\rangle(\Lambda Z.\lambda x^Z.x)\) requires a client \(\forall Z.Z\to A\) but supplies \(\forall Z.Z\to Z\). Renaming the bound \(Z\) cannot turn its bound result into the free ambient \(A\). This is a failure of the displayed typing, not a new semantic theorem about arbitrary clients.</p>
+  </div>
+</section>
+
+<section id="state-observer-interface" data-kind="definition" data-formal="sysf-existential-state-family sysf-existential-bool-observer sysf-existential-state-payload sysf-existential-state-package sysf-existential-observation-branch sysf-existential-observation-program sysf-example-b sysf-church-true sysf-pair-type sysf-pair-constructor sysf-pair-first-projection sysf-pair-second-projection">
+  <h2>A state package includes an observer for the same hidden state</h2>
+  <p>Use the preceding closed Boolean type \(B=\forall.(\mathsf v_0\to\mathsf v_0\to\mathsf v_0)\), the <a href="church-booleans-in-system-f#boolean-literals">true literal</a> \(\mathsf T\), and the actual <a href="church-pairs-in-system-f#encoded-pair-type">Church pair encoding</a> \(\operatorname{Pair}\). Define the <strong>state-observer family</strong>, the <strong>Boolean identity term</strong> \(d\), the <strong>Boolean payload</strong> \(q\), and the <strong>state package</strong> \(p_\star\) by</p>
+  <div class="math-display">\[P_\star:=\operatorname{Pair}(\mathsf v_0,\mathsf v_0\to B),\qquad d:=\lambda B.\mathsf x_0,\]</div>
+  <div class="math-display">\[q:=\langle\mathsf T,d\rangle_{B,B\to B},\qquad p_\star:=\operatorname{pack}(P_\star,B,q).\]</div>
+  <p>Here \(d\) names the Boolean identity term. The family records a state of hidden type and an observer from that same type to \(B\). Using the preceding <a href="church-pairs-in-system-f#pair-projections">literal projection programs</a>, define the <strong>observation branch</strong></p>
+  <div class="math-display">\[t_\star:=\operatorname{snd}_{\mathsf v_0,\mathsf v_0\to B}(\mathsf x_0)\,\bigl(\operatorname{fst}_{\mathsf v_0,\mathsf v_0\to B}(\mathsf x_0)\bigr).\]</div>
+  <p>Finally the <strong>observation program</strong> is \(o_\star:=\operatorname{unpack}(P_\star,B,p_\star,t_\star)\). Every occurrence here abbreviates the actual earlier lambda and type-application trees; there is no primitive state constructor or primitive projection. In the branch, term zero denotes the entire pair payload, while type zero denotes its hidden state type.</p>
+</section>
+
+<section id="state-observer-typing" data-kind="lemma" data-formal="sysf-existential-state-family-opening sysf-existential-observation-branch-typing sysf-existential-observation-typing sysf-existential-state-family sysf-existential-bool-observer sysf-existential-state-payload sysf-existential-state-package sysf-existential-pack-typing sysf-existential-unpack-typing sysf-example-b-closed sysf-type-scope-monotone sysf-pair-type-scoped sysf-church-true-typing sysf-pair-constructor-typing sysf-pair-first-projection-typing sysf-pair-second-projection-typing sysf-type-substitution-closed sysf-typing sysf-type-substitution-action sysf-type-substitution-weakening-square sysf-typing-context-wf sysf-type-weakening-scope-iff">
+  <h2>The observation branch returns Bool without returning the state type</h2>
+  <p>The specified objects satisfy</p>
+  <div class="math-display">\[\operatorname{Scoped}(1,P_\star),\qquad P_\star[B]=\operatorname{Pair}(B,B\to B),\]</div>
+  <div class="math-display">\[0;[]\vdash q:P_\star[B],\qquad 0;[]\vdash p_\star:E_{P_\star},\]</div>
+  <div class="math-display">\[1;[P_\star]\vdash t_\star:B,\qquad 0;[]\vdash o_\star:B.\]</div>
+  <div class="proof">
+    <p>The type \(B\) is closed and hence scoped at every arity. Therefore \(\mathsf v_0\) and \(\mathsf v_0\to B\) are scoped at one, and <a href="church-pairs-in-system-f#pair-type-scope-and-opening">pair scope</a> gives the first assertion. To compute \(P_\star[B]\), expand the pair definition \(\forall.((WA\to WD\to\mathsf v_0)\to\mathsf v_0)\). Under its internal universal, the lifted opening fixes its local zero and sends each weakened component to the weakening of its opened component. With \(A=\mathsf v_0\) and \(D=\mathsf v_0\to B\), the opened components are \(B\) and \(B\to B\): opening sends the external zero to \(B\), preserves the arrow constructor, and leaves the closed \(B\) fixed. Reassembling the universal and arrows gives exactly \(\operatorname{Pair}(B,B\to B)\).</p>
+    <p>The true literal has type \(B\) in the empty context. Variable zero has type \(B\) in \([B]\), so abstraction gives \(0;[]\vdash d:B\to B\). The <a href="church-pairs-in-system-f#pair-constructor-typing">pair constructor typing</a> gives \(q:\operatorname{Pair}(B,B\to B)\), and the computed family opening identifies its type with \(P_\star[B]\). Packing typing gives the claimed package judgment with the actual witness \(B\) and actual payload \(q\).</p>
+    <p>At \(1;[P_\star]\), variable zero has type \(\operatorname{Pair}(\mathsf v_0,\mathsf v_0\to B)\). <a href="church-pairs-in-system-f#pair-projection-typing">Projection typing</a> gives its first projection type \(\mathsf v_0\) and its second projection type \(\mathsf v_0\to B\). Their application has type \(B\). Since \(WB=B\) and the weakened empty context is empty, this is exactly the branch premise required for outside result \(B\). Fixed-result elimination gives \(o_\star:B\). The hidden state type occurs in the two matching premises of this application and is absent from its result.</p>
+  </div>
+</section>
+
+<section id="state-observer-computation" data-kind="theorem" data-formal="sysf-existential-observation-opening sysf-existential-observation-computation sysf-existential-observation-typing sysf-existential-package-computation sysf-existential-pack-type-opening sysf-existential-pack-handler-opening sysf-existential-client sysf-pair-first-projection-computation sysf-pair-second-projection-computation sysf-pair-type-beta-edge sysf-pair-handler-beta-edge sysf-beta-application-left sysf-beta-term-root sysf-term-substitution-weakening-cancellation relation-reflexive-transitive-closure-lifting relation-reflexive-transitive-closure-transitivity sysf-beta-finite-type-preservation sysf-term-type-substitution sysf-term-substitution-action sysf-pair-first-selector sysf-pair-second-selector sysf-church-true">
+  <h2>The specified package observation reduces to the supplied true state</h2>
+  <p>The closed observation program has a finite compatible beta reduction to the original true literal:</p>
+  <div class="math-display">\[o_\star\longrightarrow_\beta^*\mathsf T.\]</div>
+  <div class="proof">
+    <p>The four package contractions give \((t_\star\llbracket B\rrbracket)[q]\). Type opening changes the projection annotations \(\mathsf v_0\) and \(\mathsf v_0\to B\) to \(B\) and \(B\to B\). It keeps both occurrences of term zero. Within each selector lambda, it changes every written type in the same way; its local term positions remain protected. Term opening next replaces both free term zeros by the exact \(q\). The selectors have no free term positions, so that opening leaves their local variables unchanged. Expanding the projection definitions therefore identifies the endpoint with</p>
+    <div class="math-display">\[\operatorname{snd}_{B,B\to B}(q)\,\bigl(\operatorname{fst}_{B,B\to B}(q)\bigr).\]</div>
+    <p>The <a href="church-pairs-in-system-f#pair-projection-beta-laws">second-projection computation</a> for the actual constructor \(q=\langle\mathsf T,d\rangle_{B,B\to B}\) returns exactly \(d\). Lift each of its four edges into function position of the displayed application. A term root then gives</p>
+    <div class="math-display">\[d\,\bigl(\operatorname{fst}_{B,B\to B}(q)\bigr)\longrightarrow_\beta\operatorname{fst}_{B,B\to B}(q).\]</div>
+    <p>The first-projection computation for the same constructor returns exactly \(\mathsf T\). Concatenating the four package edges, four second-projection edges, one identity edge and four first-projection edges supplies a thirteen-edge path. By <a href="#state-observer-typing"></a> its source has type \(B\), and preservation keeps that type at every prefix. This calculation concerns the displayed witness, payload and observer; it supplies no comparison theorem for arbitrary representations.</p>
+  </div>
+</section>
+
+<section id="ambient-parameter-question" data-kind="question" data-formal="sysf-existential-handler-type sysf-existential-client-type sysf-type-renaming sysf-type-weakening sysf-type-scoped stlc-renaming-lift">
+  <h2>Which renaming preserves a hidden argument and an ambient result?</h2>
+  <p>At ambient type arity one let \(P:=\mathsf v_0\to\mathsf v_1\) and \(R:=\mathsf v_0\). Compute \(Q_P\), \(H_P\), and \(C_{P,R}\). What would ordinary weakening of \(P\), in place of \(\iota\), change?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The hidden zero stays zero and the ambient one becomes two, so \(Q_P=\mathsf v_0\to\mathsf v_2\). Hence \(H_P=\forall.((\mathsf v_0\to\mathsf v_2)\to\mathsf v_1)\). Opening the separate result binder with ambient \(R=\mathsf v_0\) yields</p>
+    <div class="math-display">\[C_{P,R}=\forall.((\mathsf v_0\to\mathsf v_1)\to\mathsf v_1).\]</div>
+    <p>Inside this client universal, \(\mathsf v_0\) is the hidden type and \(\mathsf v_1\) is the ambient parameter: the client takes a function from hidden type to the ambient type and must return that ambient type. Ordinary weakening instead gives \(WP=\mathsf v_1\to\mathsf v_2\). In the handler body this replaces the hidden argument by the result variable. The resulting tree is still scoped at three, but it encodes a different family. Scope alone does not identify these two constructions; their zero images differ.</p>
+  </div></details>
+</section>
+
+<section id="ordered-opening-question" data-kind="question" data-formal="sysf-existential-unadjusted-openings-counterexample sysf-term-opening-type-substitution sysf-type-opening-term-substitution sysf-term-type-opening-weakening-cancellation sysf-tyren-open-identity sysf-example-b">
+  <h2>Can the two openings be interchanged without changing the supplied image?</h2>
+  <p>For arbitrary raw \(t,u\) and type \(U\), compare \((t[u])\llbracket U\rrbracket\) with \((t\llbracket U\rrbracket)[u]\). Give the correct general identity. Also show why the unadjusted interchange can fail as a literal raw-tree equality.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The <a href="type-substitution-in-system-f-terms#opening-two-sorts">mixed opening law</a> gives</p>
+    <div class="math-display">\[(t[u])\llbracket U\rrbracket=(t\llbracket U\rrbracket)[u\llbracket U\rrbracket].\]</div>
+    <p>Type substitution acts on the inserted image as well as on the source tree, so it cannot simply leave \(u\) unchanged. For a literal failure take \(t=\mathsf x_0\), \(u=\lambda\mathsf v_0.\mathsf x_0\), and \(U=B\). The left side is \(\lambda B.\mathsf x_0\), whereas \((t\llbracket B\rrbracket)[u]=u=\lambda\mathsf v_0.\mathsf x_0\). Their annotation roots differ because \(B\) has a universal root. This counterexample is a raw-tree calculation; it makes no claim that these inputs form a fixed-result elimination branch.</p>
+    <p>If the image is first protected by type weakening, cancellation instead yields</p>
+    <div class="math-display">\[(t[\mathcal Wu])\llbracket U\rrbracket=(t\llbracket U\rrbracket)[u].\]</div>
+    <p>This is a raw algebraic identity, not permission to replace the payload in a typed branch before instantiating its hidden type. Before that instantiation the required payload type is \(P\); the supplied ambient payload has type \(P[U]\), and its weakening need not have type \(P\). The actual package computation performs the type opening first, obtaining the matching assumption \(P[U]\), and only then supplies \(u\).</p>
+  </div></details>
+</section>

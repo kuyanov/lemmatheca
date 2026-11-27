@@ -1,0 +1,115 @@
+<section id="raw-iteration" data-formal="ttchurch-raw-iteration ttchurch-typed-iteration ttchurch-iteration-readback" data-kind="definition">
+  <h2>Build a finite iteration in the existing raw syntax</h2>
+  <p>For raw terms \(f,x\) and a native natural number \(n\), define the <strong>raw iteration tree</strong> \(J_n(f,x)\) by</p>
+  <div class="math-display">\[J_0(f,x):=x,\qquad J_{n+1}(f,x):=f\,J_n(f,x).\]</div>
+  <p>Application associates to the left, while this recursion nests the iterated argument to the right. Thus \(J_2(f,x)=f\,(f\,x)\). The index \(n\) controls construction of a finite <a href="simply-typed-lambda-terms-and-typing#raw-terms">raw tree</a>; it is not a numeral constructor added to that syntax.</p>
+  <p>The corresponding <strong>typed iteration datum</strong> takes supplied \(F:\mathcal D(\Gamma,A\to A)\) and \(X:\mathcal D(\Gamma,A)\), and is defined by \(J^D_0(F,X):=X\), \(J^D_{n+1}(F,X):=\mathsf{elim}(F,J^D_n(F,X))\). Each application has result \(A\), so this is a supplied datum of \(\mathcal D(\Gamma,A)\) for every \(n\). Its readback is \(J_n(E(F),E(X))\), by induction using the readback application clause.</p>
+</section>
+
+<section id="numerals-and-types" data-formal="ttchurch-numeral-type ttchurch-numeral ttchurch-numeral-data ttchurch-numeral-readback ttchurch-numeral-typing ttchurch-numeral-closed" data-kind="definition">
+  <h2>Fix the carrier type before constructing its numerals</h2>
+  <p>Fix any object type code \(A\), which may itself be an arrow. Its <strong>Church numeral type</strong> is \(C_A:=(A\to A)\to(A\to A)\). Its <strong>Church numeral</strong> for \(n\in\mathbb N\) is the specified raw term</p>
+  <div class="math-display">\[\overline n_A:=\lambda(A\to A).\lambda A.J_n(\#1,\#0).\]</div>
+  <p>Under these two binders the context begins \([A,A\to A]\): position zero is the initial input and position one is the step function. The numeral contains no free occurrence, regardless of \(n\). The notation \(\overline n_A\) names this finite tree; the object language still contains only variables, annotated abstraction and application.</p>
+  <p>For every supplied outer context \(\Gamma\), define its <strong>numeral datum</strong> \(N_{\Gamma,A,n}\) by two introductions around \(J^D_n(\mathsf{hyp}_1,\mathsf{hyp}_0)\), using these actual lookups in \(A::(A\to A)::\Gamma\). Its type is \(\mathcal D(\Gamma,C_A)\), and its readback is exactly \(\overline n_A\). Readback typing therefore gives \(\Gamma\vdash\overline n_A:C_A\), including \(\Gamma=[]\); the empty-context typing proves closedness.</p>
+</section>
+
+<section id="iteration-algebra" data-formal="ttchurch-iteration-renaming ttchurch-iteration-substitution ttchurch-iteration-concatenation" data-kind="lemma">
+  <h2>Renaming, substitution and concatenation respect the iteration spine</h2>
+  <p>For every raw \(f,x\), renaming \(r\), substitution \(\sigma\), and native \(m,n\),</p>
+  <div class="math-display">\[R_r(J_n(f,x))=J_n(R_r(f),R_r(x)),\qquad S_\sigma(J_n(f,x))=J_n(S_\sigma(f),S_\sigma(x)).\]</div>
+  <div class="math-display">\[J_m(f,J_n(f,x))=J_{m+n}(f,x).\]</div>
+  <div class="proof"><p>For the renaming and substitution identities, induct on \(n\). At zero, both sides are the renamed or substituted base. At a successor, the operation traverses the outer application, acts on \(f\), and the induction hypothesis identifies the argument. There is no binder in the iteration constructor itself, so these clauses introduce no additional lift.</p><p>For concatenation, induct on \(m\), keeping \(n,f,x\) arbitrary. At zero the assertion is \(J_n(f,x)=J_n(f,x)\). At a successor, unfold the left outer application and use induction on its argument. The result is \(f\,J_{m+n}(f,x)=J_{(m+1)+n}(f,x)\), using \((m+1)+n=(m+n)+1\). This proves literal tree equality in all cases.</p></div>
+</section>
+
+<section id="numerals-ignore-substitution" data-formal="ttchurch-numeral-renaming ttchurch-numeral-substitution" data-kind="lemma">
+  <h2>A closed numeral is unchanged by any outside replacement</h2>
+  <p>For every \(A,n,r,\sigma\),</p>
+  <div class="math-display">\[R_r(\overline n_A)=\overline n_A,\qquad S_\sigma(\overline n_A)=\overline n_A.\]</div>
+  <div class="proof"><p>For renaming, the established <a href="renaming-and-weakening-for-simply-typed-lambda-terms#agreement-on-scope">closed-renaming theorem</a> applies to the closed numeral. For substitution, passing its two binders lifts \(\sigma\) twice. At the body, \((\sigma^+)^+(0)=\#0\) and \((\sigma^+)^+(1)=W(\#0)=\#1\). The substitution identity of <a href="#iteration-algebra"></a> therefore makes the substituted body exactly \(J_n(\#1,\#0)\). The annotations and two binders remain unchanged.</p><p>These statements apply even when the outside maps are arbitrary or not type-respecting. The numeral has no free source position on which their values could act. In particular any weakening of a numeral is the same raw numeral.</p></div>
+</section>
+
+<section id="applying-a-numeral" data-formal="ttchurch-numeral-application stlc-beta-finite-type-preservation" data-kind="theorem">
+  <h2>Two root contractions expose the specified iteration</h2>
+  <p>For every \(A,n\) and arbitrary raw terms \(f,x\), with no closedness or typing assumption on these two inputs,</p>
+  <div class="math-display">\[(\overline n_A\,f)\,x\longrightarrow_\beta^*J_n(f,x).\]</div>
+  <div class="proof"><p>Contract the application of the numeral's first abstraction to \(f\). Raw substitution passes under the remaining \(A\)-binder: the old function position becomes \(W(f)\), while the remaining bound input stays \(\#0\). By the substitution law for \(J_n\), the contractum is exactly \(\lambda A.J_n(W(f),\#0)\). Lift this step into the function child of the surrounding application to \(x\).</p><p>Contract that remaining abstraction. The iteration substitution law makes its contractum \(J_n(W(f)[x],x)\). The established <a href="simultaneous-substitution-for-simply-typed-lambda-terms#weakening-cancellation">weakening-cancellation equation</a> gives \(W(f)[x]=f\), so the target is exactly \(J_n(f,x)\). The two actual compatible beta steps form the required finite reduction.</p><p>This is a raw computation theorem. Whenever the inputs have the indicated types in a common context, <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#finite-preservation">finite type preservation</a> also retains that typing at its endpoint.</p></div>
+</section>
+
+<section id="arithmetic-programs" data-formal="ttchurch-successor-program ttchurch-addition-program ttchurch-multiplication-program ttchurch-successor-data ttchurch-addition-data ttchurch-multiplication-data ttchurch-successor-readback ttchurch-addition-readback ttchurch-multiplication-readback ttchurch-successor-typing ttchurch-addition-typing ttchurch-multiplication-typing ttchurch-arithmetic-closed" data-kind="definition">
+  <h2>Use the same fixed numeral type for successor, addition and multiplication</h2>
+  <p>For the fixed \(A\), define the <strong>successor program</strong>, <strong>addition program</strong> and <strong>multiplication program</strong> by the following annotated raw trees:</p>
+  <div class="math-display">\[\mathsf{Succ}_A:=\lambda C_A.\lambda(A\to A).\lambda A.\#1\,((\#2\,\#1)\,\#0).\]</div>
+  <div class="math-display">\[\mathsf{Add}_A:=\lambda C_A.\lambda C_A.\lambda(A\to A).\lambda A.(\#3\,\#1)\,((\#2\,\#1)\,\#0).\]</div>
+  <div class="math-display">\[\mathsf{Mul}_A:=\lambda C_A.\lambda C_A.\lambda(A\to A).\lambda A.(\#3\,(\#2\,\#1))\,\#0.\]</div>
+  <p>These have supplied typed data in every \(\Gamma\), formed with the same introduction and elimination constructors. Successor has type \(C_A\to C_A\). After its three introductions the context begins \([A,A\to A,C_A]\); position two takes the function at one and the value at zero, and position one acts once more.</p>
+  <p>Addition and multiplication have type \(C_A\to(C_A\to C_A)\). After four introductions their body context begins \([A,A\to A,C_A,C_A]\), followed by \(\Gamma\). For addition, \(\#2\,\#1\,\#0:A\) is the inner input, and \(\#3\,\#1:A\to A\) acts on it. For multiplication, \(\#2\,\#1:A\to A\) is supplied as a step to \(\#3\); the resulting endofunction acts on \(\#0:A\). This constructs the precise trees and their claimed typings, with literal readback equalities. Empty-context typing also makes all three programs closed.</p>
+</section>
+
+<section id="successor-computation" data-formal="ttchurch-successor-computation" data-kind="theorem">
+  <h2>Successor takes one more step</h2>
+  <p>For every fixed \(A\) and native \(n\),</p>
+  <div class="math-display">\[\mathsf{Succ}_A\,\overline n_A\longrightarrow_\beta^*\overline{n+1}_A.\]</div>
+  <div class="proof"><p>The first root contraction substitutes the closed numeral for the outer parameter. Beneath the two remaining binders it is unchanged by <a href="#numerals-ignore-substitution"></a>. The result is \(\lambda(A\to A).\lambda A.\#1\,((\overline n_A\,\#1)\,\#0)\).</p><p>By <a href="#applying-a-numeral"></a>, the inner numeral application reduces to \(J_n(\#1,\#0)\). Compatibility lifts this finite chain into the argument of \(\#1\) and under both abstractions. Its result is \(\lambda(A\to A).\lambda A.\#1\,J_n(\#1,\#0)\), which is literally \(\overline{n+1}_A\). Concatenate the first step with that lifted chain.</p></div>
+</section>
+
+<section id="addition-computation" data-formal="ttchurch-addition-computation" data-kind="theorem">
+  <h2>Addition concatenates the two iteration spines</h2>
+  <p>For every \(A,m,n\),</p>
+  <div class="math-display">\[(\mathsf{Add}_A\,\overline m_A)\,\overline n_A\longrightarrow_\beta^*\overline{m+n}_A.\]</div>
+  <div class="proof"><p>Contract its first two parameter applications. Each numeral stays unchanged through the remaining binders, so the exact resulting body under \(\lambda(A\to A).\lambda A\) is \((\overline m_A\,\#1)\,((\overline n_A\,\#1)\,\#0)\).</p><p>First apply the numeral computation theorem to the inner \(\overline n_A\) application, lifting its chain into the outer argument position. The body becomes \((\overline m_A\,\#1)\,J_n(\#1,\#0)\). Apply that same theorem to \(\overline m_A\), now with this whole raw term as its initial input. The result is \(J_m(\#1,J_n(\#1,\#0))\), which equals \(J_{m+n}(\#1,\#0)\) by concatenation. Lift both chains under the abstractions and concatenate with the two parameter steps to obtain the displayed numeral target.</p></div>
+</section>
+
+<section id="iterating-a-numeral-step" data-formal="ttchurch-iterated-numeral-step" data-kind="lemma">
+  <h2>Repeating an encoded step multiplies the iteration count</h2>
+  <p>For every \(A,m,n\) and arbitrary raw \(f,x\),</p>
+  <div class="math-display">\[J_m(\overline n_A\,f,x)\longrightarrow_\beta^*J_{m\cdot n}(f,x).\]</div>
+  <div class="proof"><p>Induct on \(m\), keeping \(n,f,x\) arbitrary. At zero both terms are \(x\), so take an empty chain. At a successor the source is \((\overline n_A\,f)\,J_m(\overline n_A\,f,x)\). Lift the induction hypothesis into this argument to obtain \((\overline n_A\,f)\,J_{m\cdot n}(f,x)\).</p><p>By <a href="#applying-a-numeral"></a>, this reduces to \(J_n(f,J_{m\cdot n}(f,x))\). Concatenation makes that tree \(J_{n+m\cdot n}(f,x)\). Native arithmetic gives \(n+m\cdot n=(m+1)\cdot n\), identifying the required target count. Concatenating the two finite chains proves the successor case. The proof covers zero multipliers and arbitrary open raw inputs.</p></div>
+</section>
+
+<section id="multiplication-computation" data-formal="ttchurch-multiplication-computation" data-kind="theorem">
+  <h2>Multiplication supplies one numeral's iterator as the other's step</h2>
+  <p>For every \(A,m,n\),</p>
+  <div class="math-display">\[(\mathsf{Mul}_A\,\overline m_A)\,\overline n_A\longrightarrow_\beta^*\overline{m\cdot n}_A.\]</div>
+  <div class="proof"><p>The two outer parameter contractions give the exact body \((\overline m_A\,(\overline n_A\,\#1))\,\#0\) under \(\lambda(A\to A).\lambda A\). Again the closed-numeral substitution law justifies carrying both inserted numerals through these binders.</p><p>The numeral application theorem, with step \(\overline n_A\,\#1\) and base \(\#0\), reduces this body to \(J_m(\overline n_A\,\#1,\#0)\). The preceding lemma reduces that to \(J_{m\cdot n}(\#1,\#0)\). Lift the chains under both abstractions and prepend the parameter contractions. The resulting raw term is exactly the stated numeral, which establishes actual finite beta computation for every pair of input counts.</p></div>
+</section>
+
+<section id="semantic-iteration" data-formal="native-finite-iteration native-finite-iteration-zero native-finite-iteration-successor ttchurch-iteration-evaluation ttchurch-numeral-evaluation ttchurch-successor-evaluation ttchurch-addition-evaluation ttchurch-multiplication-evaluation ttssem-beta-chain-evaluation" data-kind="theorem">
+  <h2>Every model interprets a numeral as the corresponding finite iterate</h2>
+  <p>For a native function \(f:X\to X\), write \(f^{[0]}(x)=x\) and \(f^{[n+1]}(x)=f(f^{[n]}(x))\) for its <strong>finite iterate</strong>. In every atom interpretation \(M\), for every \(A,\Gamma,n\), environment \(\eta\), \(f:\llbracket A\rrbracket_M\to\llbracket A\rrbracket_M\), and \(x:\llbracket A\rrbracket_M\),</p>
+  <div class="math-display">\[\operatorname{eval}_M(N_{\Gamma,A,n})(\eta)(f)(x)=f^{[n]}(x).\]</div>
+  <div class="proof"><p>For the typed iteration construction, induction on \(n\) gives evaluation \(\operatorname{eval}_M(J^D_n(F,X))(\rho)=(\operatorname{eval}_M(F)(\rho))^{[n]}(\operatorname{eval}_M(X)(\rho))\). The zero case is evaluation of \(X\). At a successor, the elimination clause applies the supplied evaluated function once more to the induction result, exactly the successor iterate equation.</p><p>Now evaluate the numeral's two introductions at \(f,x\). Its body environment is \(x::f::\eta\); hypothesis one evaluates to \(f\) and hypothesis zero to \(x\). The iteration identity gives the displayed result. This proves the equation in every model, including when the carrier is empty; the assertion then still quantifies only over supplied \(f,x\).</p><p>The earlier <a href="substitution-and-soundness-for-simply-typed-lambda-semantics#forward-beta-soundness">finite beta soundness theorem</a> transports the three arithmetic computations to these same native meanings. Thus applying the supplied successor program to \(N_n\), addition to \(N_m,N_n\), or multiplication to \(N_m,N_n\), then supplying \(f,x\), gives respectively \(f^{[n+1]}(x)\), \(f^{[m+n]}(x)\), and \(f^{[m\cdot n]}(x)\). Their actual application data have exactly the readbacks of the proved computations, so the bridge applies to the specified programs.</p></div>
+</section>
+
+<section id="reading-natural-values" data-formal="ttchurch-natural-reading ttsem-natural-atom-model ttchurch-successor-evaluation ttchurch-addition-evaluation ttchurch-multiplication-evaluation ttchurch-numeral-evaluation" data-kind="lemma">
+  <h2>Read a numeral using native successor and zero at an atomic carrier</h2>
+  <p>Interpret every atom by \(\mathbb N\) and specialize the carrier code to \(A=p_0\). For every \(\Gamma,n,\eta\),</p>
+  <div class="math-display">\[\operatorname{eval}(N_{\Gamma,p_0,n})(\eta)(\mathsf{succ})(0)=n.\]</div>
+  <div class="proof"><p>The semantic iteration theorem reduces the claim to \(\mathsf{succ}^{[n]}(0)=n\). At zero this is \(0=0\); the successor iterate applies native successor to the induction result, yielding \(n+1\). This proves the formula for every count.</p><p>The successor, addition and multiplication program values therefore read as \(n+1\), \(m+n\), and \(m\cdot n\) under the same specialization. This reading uses that \(\llbracket p_0\rrbracket=\mathbb N\). Assigning natural numbers to atoms does not make \(\llbracket A\rrbracket\) equal to \(\mathbb N\) for an arbitrary arrow code \(A\), so this numeric reading has deliberately kept its atomic-carrier hypothesis.</p></div>
+</section>
+
+<section id="normal-and-distinct-numerals" data-formal="ttchurch-iteration-normal ttchurch-numeral-normal ttchurch-numeral-injective" data-kind="theorem">
+  <h2>The raw numeral family is normal and injective</h2>
+  <p>For every fixed object code \(A\), each \(\overline n_A\) is beta normal, and</p>
+  <div class="math-display">\[\overline m_A=\overline n_A\quad\Longleftrightarrow\quad m=n.\]</div>
+  <div class="proof"><p>The base body \(\#0\) is normal. If \(J_n(\#1,\#0)\) is normal, its successor body is an application with normal function \(\#1\), normal argument, and a variable function head. The established <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#normal-form-tests">normal-form tests</a> make that application normal. Induction gives a normal body for every count, and the abstraction test adds both enclosing binders.</p><p>For injectivity, equality of numeral trees gives equality of their bodies by removing the same two abstraction constructors. A zero-count body is a variable, while a positive-count body is an application, so these cannot be equal. If both counts are positive, application injectivity removes the common outer function \(\#1\), giving equality of the two shorter iteration bodies. Induction on the first count, allowing the second to vary, therefore forces their counts to agree. Conversely equal counts give the same defining tree.</p></div>
+</section>
+
+<section id="nonconversion" data-formal="ttchurch-numeral-conversion ttssem-conversion-evaluation ttchurch-natural-reading" data-kind="theorem">
+  <h2>Different numeral counts cannot be beta-convertible at any carrier code</h2>
+  <div class="statement-box"><p>For every object type code \(A\) and native \(m,n\),</p>
+  <div class="math-display">\[\overline m_A\simeq_\beta\overline n_A\quad\Longleftrightarrow\quad m=n.\]</div></div>
+  <div class="proof"><p>Both numeral trees are normal by the preceding result. The <a href="complete-developments-and-beta-confluence-for-simply-typed-lambda-terms#unique-normal-forms">confluence consequence for normal terms</a> says that two such terms are convertible exactly when they are literally equal. Numeral injectivity turns this equality into \(m=n\). Conversely equal counts give equal trees, and reflexive raw conversion relates that tree to itself.</p><p>This argument works for arbitrary \(A\), including arrow codes, without choosing a native interpretation of its carrier. At the specific atomic carrier \(p_0\), beta soundness and natural-number reading supply another separation argument: convertible numerals would have equal functions, and applying them to native successor and zero forces equal counts.</p></div>
+</section>
+
+<section id="one-model-question" data-formal="ttchurch-singleton-model ttchurch-singleton-equality ttchurch-numeral-conversion native-function-extensionality" data-kind="question">
+  <h2>Can one model identify distinct numeral programs?</h2>
+  <p>Take \(A=p_0\) and interpret each atom by the singleton native type \(\mathbf1\). Are the interpreted functions of \(\overline0_{p_0}\) and \(\overline1_{p_0}\) equal? Are these raw terms beta-convertible?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>They are equal in this model. For any supplied endofunction \(f:\mathbf1\to\mathbf1\) and input \(x:\mathbf1\), both output the unique element. Native function extensionality first over \(x\), then over \(f\), gives equality of the interpreted numeral functions at every environment. In fact the same argument identifies any two numeral counts in this model.</p><p>The raw terms are not beta-convertible, because \(0\ne1\) and <a href="#nonconversion"></a> holds at this carrier too. Soundness takes raw conversion to equality in every chosen model; equality in this one model does not give the converse. The native interpretation can forget distinctions that the syntax retains.</p></div></details>
+</section>
+
+<section id="two-kinds-of-natural-numbers" data-formal="ttchurch-numeral-type ttchurch-numeral-evaluation ttsem-type-interpretation stlc-types natural-recursion sysf-types sysf-example-i-closed sysf-example-k-closed sysf-church-numeral-type sysf-church-numeral sysf-church-old-numeral-type-beta sysf-church-numeral-application sysf-church-successor-iteration relation-reflexive-transitive-closure-transitivity" data-kind="question">
+  <h2>Does an encoded numeral provide a native natural-number recursor?</h2>
+  <p>Fix \(A\). What inputs does a datum of type \(C_A\) receive under the native interpretation? Compare this with the inputs to the <a href="natural-number-types-and-primitive-recursion#ordinary-recursion">native natural-number recursor</a>. Does the numeral definition put a quantifier over all carrier types into the object syntax?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>A value interpreting \(C_A\) receives an endofunction of \(\llbracket A\rrbracket\) and an initial value of that same carrier, and returns another value of the carrier. The specified numeral \(\overline n_A\) repeats that endofunction \(n\) times. The native recursor instead takes a native count and data for its zero and successor cases, with a step that may also receive the current count. Its dependent version may change the result type with that count.</p><p>The symbol \(A\) was fixed before constructing the object code \(C_A\). It is an external parameter of this family of constructions, rather than an object-language universal type quantifier. The <a href="system-f-types-and-type-variable-scope#type-expressions">System F type grammar</a> makes such a binder explicit, and its <a href="system-f-types-and-type-variable-scope#scope-examples">closed universal expressions</a> show how their bound type-variable occurrences are supplied. The established programs implement the three stated numeralwise computations at this fixed code; no classification of all inhabitants of \(C_A\), polymorphic abstraction theorem, or additional untyped arithmetic encoding follows from those results alone. The <a href="polymorphic-church-numerals-in-system-f#fixed-carrier-bridge">polymorphic numeral bridge</a> constructs an explicit type abstraction and shows that one type-beta opening at the actual translated carrier reaches the embedded fixed-carrier numeral. Its <a href="polymorphic-church-numerals-in-system-f#impredicative-iteration">iteration at the entire numeral type</a> is a specified System F computation, without identifying the encoding with this native recursor.</p></div></details>
+</section>

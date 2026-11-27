@@ -78,11 +78,11 @@
   <p>The superscript denotes iteration, not exponentiation. Because \(T(0)=0\), repeated tails remain zero after the list has ended. Since \(H,T\) are primitive recursive, the function \((c,i)\mapsto T^i(c)\) is primitive recursive by <a href="primitive-recursion#primitive-recursion">primitive recursion with a parameter</a>.</p>
 </section>
 
-<section id="decoding-bounds" data-formal="seq-length-bound seq-entry-bound seq-tail-strict-decrease seq-tails-stop" data-kind="lemma">
+<section id="decoding-bounds" data-formal="seq-length-bound seq-entry-bound seq-tail-strict-decrease seq-tails-stop ttlist-induction" data-kind="lemma">
   <h2>A code bounds its length and every decoding loop</h2>
   <p>For every list \(s\), its length is at most \(C(s)\), and each of its entries is strictly less than \(C(s)\). In particular, \(T^c(c)=0\).</p>
   <div class="proof">
-    <p>The length estimate follows by list induction. It is true for the empty list, and</p>
+    <p>The length estimate follows by <a href="list-types-and-structural-recursion#list-induction">list induction</a>. It is true for the empty list, and</p>
     <div class="math-display">\[|a::s|=1+|s|\le1+C(s)\le1+p(a,C(s))=C(a::s).\]</div>
     <p>The first entry is bounded by <a href="#list-code"></a>. An entry in the tail is smaller than the tail code by induction, which is itself smaller than the full code. To handle the empty tail, there simply are no tail entries to bound. Each tail operation removes one entry until the sequence is empty; since \(|D(c)|\le c\), at most \(c\) removals are needed. Further removals preserve zero.</p>
 </div>

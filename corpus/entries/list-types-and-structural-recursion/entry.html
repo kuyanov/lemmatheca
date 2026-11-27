@@ -1,0 +1,125 @@
+<section id="list-constructors" data-formal="ttdata-judgmental-conventions seq-finite-sequence ttlist-nil ttlist-cons ttlist-cons-not-nil ttlist-cons-equality ttlist-repeated-lengths ttwd-decode-encode-list ttwd-encode-decode-list" data-kind="definition">
+  <h2>A list is empty or has one head and a smaller tail</h2>
+  <p>For a type \(A:\mathcal U_u\), the <strong>list type</strong> \(\operatorname{List}(A):\mathcal U_u\) has the <strong>empty-list constructor</strong> \([]:\operatorname{List}(A)\) and the <strong>cons constructor</strong></p>
+  <div class="math-display">\[({::}):A\to\operatorname{List}(A)\to\operatorname{List}(A).\]</div>
+  <p>In \(a::xs\), the supplied value \(a:A\) is the <strong>head</strong> and the supplied list \(xs\) is the <strong>tail</strong>. Write \([a,b,c]\) for \(a::(b::(c::[]))\); cons associates to the right. These are ordered finite data, with repetitions retained. Thus \([a,a]\) has two entries, while \([a]\) has one.</p>
+  <p>The constructors are distinct, and each cons retains both fields: \(a::xs\ne[]\), and \(a::xs=b::ys\) if and only if \(a=b\) and \(xs=ys\). Applying the two field projections in a cons case proves the forward implication; replacing equal fields proves the converse. Case analysis on the inductive constructors gives the distinction from empty.</p>
+  <p>As with the <a href="products-unit-and-empty-types#typed-data">native typed-data presentation</a>, this is the native inductive list type. Its constructors and elimination rule below specify the data used here; they are not additional constructors in the earlier raw simply typed lambda syntax. The <a href="natural-numbers-and-lists-as-w-types#list-round-trips">specified conversions to a list W-type</a> instead compare this native list representation with a separate native tree signature, and both round trips recover their inputs.</p>
+</section>
+
+<section id="list-induction" data-formal="ttlist-induction ttvec-family ttvec-induction" data-kind="definition">
+  <h2>The motive may depend on the entire input list</h2>
+  <p>A <strong>list motive</strong> is a family \(C:\operatorname{List}(A)\to\mathcal U_v\). Supply a <strong>nil datum</strong> \(z:C([])\) and a <strong>cons datum</strong></p>
+  <div class="math-display">\[s:\prod_{a:A}\prod_{xs:\operatorname{List}(A)}\bigl(C(xs)\to C(a::xs)\bigr).\]</div>
+  <p>The <strong>dependent list eliminator</strong> then constructs \(\operatorname{ind}_{\operatorname{List}}(C,z,s):\prod_{xs}C(xs)\), with computation equations</p>
+  <div class="math-display">\[\operatorname{ind}_{\operatorname{List}}(C,z,s,[])\equiv z,\]</div>
+  <div class="math-display">\[\operatorname{ind}_{\operatorname{List}}(C,z,s,a::xs)\equiv s(a)(xs)(\operatorname{ind}_{\operatorname{List}}(C,z,s,xs)).\]</div>
+  <p>The cons datum receives the head, the tail, and the already constructed value at that tail. Its result belongs to the fiber at the whole cons list. For a proposition-valued motive this is <strong>list induction</strong>: prove the empty case, then prove the cons case assuming the assertion for its tail. The assertion and any parameters held arbitrary must be specified before induction.</p>
+  <p>The recursion descends through the immediate tail of a finite constructor tree. At \([a,b]\), it visits \(b::[]\) and then \([]\), not a list obtained by adding another head. This explains these eliminator computations, just as the <a href="natural-number-types-and-primitive-recursion#dependent-induction">natural-number eliminator</a> descends through a predecessor. No general normalization statement for a separate program language is needed. For an <a href="inductive-families-and-length-indexed-vectors#vector-induction">indexed vector family</a>, the motive also keeps its changing length index as an argument.</p>
+</section>
+
+<section id="right-fold" data-formal="ttlist-foldr ttlist-foldr-nil ttlist-foldr-cons ttlist-foldr-two ttwd-list-fold-encode" data-kind="definition">
+  <h2>A fold replaces the two constructors by supplied operations</h2>
+  <p>For types \(A,B\), a base value \(z:B\), and a handler \(c:A\to B\to B\), the <strong>right fold</strong> \(\operatorname{foldr}(c,z):\operatorname{List}(A)\to B\) is the constant-motive eliminator whose cons datum ignores the tail itself:</p>
+  <div class="math-display">\[\operatorname{foldr}(c,z,[])\equiv z,\qquad\operatorname{foldr}(c,z,a::xs)\equiv c(a)(\operatorname{foldr}(c,z,xs)).\]</div>
+  <p>For example, \(\operatorname{foldr}(c,z,[a,b])\equiv c(a)(c(b)(z))\). The input order remains visible even when \(c\) has no associativity or commutativity property. The handler's second input has type \(B\), not type \(\operatorname{List}(A)\); it receives the recursive result rather than the original tail. The dependent eliminator retains that tail when a construction needs it.</p>
+  <p>Passing an empty input still requires an actual base value \(z:B\). A fold does not manufacture an inhabitant of an arbitrary result type. All supplied parameters remain fixed during the traversal; only the input list becomes smaller. Through the specified list-to-W conversion, the <a href="natural-numbers-and-lists-as-w-types#list-fold-transfer">list-tree fold</a> returns the same value for the same base and handler.</p>
+</section>
+
+<section id="fold-uniqueness" data-formal="ttlist-foldr-unique" data-kind="theorem">
+  <h2>The constructor equations determine every fold value</h2>
+  <div class="statement-box"><p>Let \(c:A\to B\to B\) and \(z:B\). If \(F:\operatorname{List}(A)\to B\) satisfies \(F([])=z\) and \(F(a::xs)=c(a)(F(xs))\) for every \(a,xs\), then</p><div class="math-display">\[F(xs)=\operatorname{foldr}(c,z,xs)\quad\text{for every }xs.\]</div></div>
+  <div class="proof"><p>Induct on \(xs\) with the displayed pointwise equality as assertion. At the empty list, the assumed base equation and fold computation both give \(z\). For a cons \(a::xs\), assume the assertion at \(xs\). The assumed cons equation gives \(F(a::xs)=c(a)(F(xs))\). Applying the function \(c(a):B\to B\) to the induction hypothesis changes the latter expression to \(c(a)(\operatorname{foldr}(c,z,xs))\). This is the computation of the fold at \(a::xs\), establishing the cons case.</p><p>The two constructors exhaust the induction. The result identifies values at each actual input; it does not require passing from pointwise equality to equality between whole functions. This is the list counterpart of <a href="natural-number-types-and-primitive-recursion#induction-uniqueness">pointwise recursion uniqueness</a>.</p></div>
+</section>
+
+<section id="append-rules" data-formal="ttlist-append ttlist-append-nil-left ttlist-append-cons ttlist-append-foldr ttlist-append-two-one" data-kind="definition">
+  <h2>Appending replaces the empty tail by the second list</h2>
+  <p>The <strong>append program</strong> has type \(\operatorname{List}(A)\to\operatorname{List}(A)\to\operatorname{List}(A)\). For \(xs,ys\), write \(xs\mathbin{+\!+}ys\), with defining equations</p>
+  <div class="math-display">\[[]\mathbin{+\!+}ys\equiv ys,\qquad(a::xs)\mathbin{+\!+}ys\equiv a::(xs\mathbin{+\!+}ys).\]</div>
+  <p>The recursion is on the first list, with \(ys\) held fixed. It preserves each head of \(xs\), and replaces its final empty tail by \(ys\). Equivalently, \(xs\mathbin{+\!+}ys=\operatorname{foldr}(({::}),ys,xs)\): both sides have these two equations, so <a href="#fold-uniqueness"></a> gives the equality at each \(xs\).</p>
+  <p>For example, \([a,b]\mathbin{+\!+}[c]\equiv a::(b::([]\mathbin{+\!+}[c]))\equiv[a,b,c]\). Both inputs must have the same element type; a list of numbers cannot be appended to a list of functions without first choosing a common type and explicit conversions.</p>
+</section>
+
+<section id="append-laws" data-formal="ttlist-append-nil-left ttlist-append-nil-right ttlist-append-associative" data-kind="theorem">
+  <h2>Empty is neutral and append is associative</h2>
+  <p>For all lists \(xs,ys,zs:\operatorname{List}(A)\),</p>
+  <div class="math-display">\[[]\mathbin{+\!+}xs=xs,\quad xs\mathbin{+\!+}[]=xs,\quad(xs\mathbin{+\!+}ys)\mathbin{+\!+}zs=xs\mathbin{+\!+}(ys\mathbin{+\!+}zs).\]</div>
+  <div class="proof"><p>The first law is a computation. For the second, induct on \(xs\). At empty it computes to reflexivity. At \(a::xs\), computation gives \(a::(xs\mathbin{+\!+}[])\); the tail hypothesis changes this to \(a::xs\).</p><p>For associativity, induct on \(xs\), keeping \(ys,zs\) arbitrary. At empty both sides compute to \(ys\mathbin{+\!+}zs\). At \(a::xs\), the left side computes to \(a::((xs\mathbin{+\!+}ys)\mathbin{+\!+}zs)\), while the right side computes to \(a::(xs\mathbin{+\!+}(ys\mathbin{+\!+}zs))\). Apply the cons function \(a::{-}\) to the tail induction hypothesis to identify these two expressions. This proves each law at every input.</p></div>
+</section>
+
+<section id="list-map" data-formal="ttlist-map ttlist-map-nil ttlist-map-cons ttlist-map-successor" data-kind="definition">
+  <h2>A map changes each element with one fixed function</h2>
+  <p>For \(f:A\to B\), its <strong>list map</strong> \(\operatorname{map}(f):\operatorname{List}(A)\to\operatorname{List}(B)\) is defined by</p>
+  <div class="math-display">\[\operatorname{map}(f,[])\equiv[],\qquad\operatorname{map}(f,a::xs)\equiv f(a)::\operatorname{map}(f,xs).\]</div>
+  <p>It changes the element type using the supplied function, while retaining the constructor pattern. For example, \(\operatorname{map}(S,[0,2])\equiv[1,3]\). This program is defined for every supplied \(f\), including functions that identify distinct elements; it does not test whether \(f\) is injective. Type polymorphism here means that the construction is available for arbitrary types and functions, with the indicated universe levels.</p>
+</section>
+
+<section id="map-laws" data-formal="ttlist-map-identity ttlist-map-composition ttlist-map-append" data-kind="theorem">
+  <h2>Mapping respects identity, composition and append</h2>
+  <p>For types \(A,B,C\), functions \(f:A\to B\), \(g:B\to C\), and lists \(xs,ys:\operatorname{List}(A)\),</p>
+  <div class="math-display">\[\operatorname{map}(\operatorname{id},xs)=xs,\]</div>
+  <div class="math-display">\[\operatorname{map}(g,\operatorname{map}(f,xs))=\operatorname{map}(g\circ f,xs),\]</div>
+  <div class="math-display">\[\operatorname{map}(f,xs\mathbin{+\!+}ys)=\operatorname{map}(f,xs)\mathbin{+\!+}\operatorname{map}(f,ys).\]</div>
+  <div class="proof"><p>For identity, induct on \(xs\). Empty maps to empty; at a cons, identity returns the same head and the induction hypothesis returns the same tail. For composition use assertion given by the second equation. Empty gives two empty lists. At a cons, both sides have head \(g(f(a))\), and their tails agree by the induction hypothesis.</p><p>For the append law, induct on \(xs\), keeping \(ys\) arbitrary. At empty both sides compute to \(\operatorname{map}(f,ys)\). At a cons the heads both compute to \(f(a)\). Their tails are the two sides of the append equation at \(xs,ys\), so the induction hypothesis identifies them. These are equalities of output lists at specified inputs, without an equality between mapping functions.</p></div>
+</section>
+
+<section id="list-length" data-formal="fdesc-word-length ttlist-length-nil ttlist-length-cons ttlist-length-foldr ttlist-length-three" data-kind="definition">
+  <h2>Length forgets the elements and counts cons constructors</h2>
+  <p>The <strong>length program</strong> \(\operatorname{len}:\operatorname{List}(A)\to\mathbb N\) has equations</p>
+  <div class="math-display">\[\operatorname{len}([])\equiv0,\qquad\operatorname{len}(a::xs)\equiv S(\operatorname{len}(xs)).\]</div>
+  <p>It is also the fold with base zero and handler \(c(a)(n):=S(n)\). Indeed the two equations are the same, so fold uniqueness identifies every value. Thus \(\operatorname{len}([a,b,c])\equiv3\), regardless of whether the three entries are distinct. The result is a number computed from the list, rather than a number written in its input type.</p>
+</section>
+
+<section id="length-laws" data-formal="ttlist-length-append ttlist-length-map" data-kind="theorem">
+  <h2>Append adds lengths and map preserves length</h2>
+  <p>For every \(f:A\to B\) and lists \(xs,ys:\operatorname{List}(A)\),</p>
+  <div class="math-display">\[\operatorname{len}(xs\mathbin{+\!+}ys)=\operatorname{len}(xs)+\operatorname{len}(ys),\qquad\operatorname{len}(\operatorname{map}(f,xs))=\operatorname{len}(xs).\]</div>
+  <div class="proof"><p>For the first equation induct on \(xs\), with \(ys\) arbitrary. At empty the equality is \(\operatorname{len}(ys)=0+\operatorname{len}(ys)\). At a cons, the left side is \(S(\operatorname{len}(xs\mathbin{+\!+}ys))\). The induction hypothesis changes it to \(S(\operatorname{len}(xs)+\operatorname{len}(ys))\), which equals \(S(\operatorname{len}(xs))+\operatorname{len}(ys)\) by the <a href="natural-number-types-and-primitive-recursion#ordinary-addition-bridge">ordinary-addition laws</a>. This is the required right side.</p><p>For the map equation induct on \(xs\). Both empty-list lengths are zero. At a cons, map gives \(f(a)::\operatorname{map}(f,xs)\); its length is the successor of the mapped tail's length. The induction hypothesis makes that \(S(\operatorname{len}(xs))\), the length of the original cons. No property of \(f\) beyond its type was used.</p></div>
+</section>
+
+<section id="fold-append" data-formal="ttlist-foldr-append" data-kind="theorem">
+  <h2>Fold the second list before traversing the first</h2>
+  <p>For every \(c:A\to B\to B\), \(z:B\), and \(xs,ys:\operatorname{List}(A)\),</p>
+  <div class="math-display">\[\operatorname{foldr}(c,z,xs\mathbin{+\!+}ys)=\operatorname{foldr}(c,\operatorname{foldr}(c,z,ys),xs).\]</div>
+  <div class="proof"><p>Induct on \(xs\), keeping the remaining data arbitrary. At empty, the left side computes to the fold of \(ys\), while the right side computes to its supplied base, that same fold of \(ys\). For \(a::xs\), each side applies \(c(a)\) to the corresponding side of the tail equation. Applying \(c(a)\) to the induction hypothesis proves the cons case.</p><p>The result needs no associativity assumption on \(c\). The first traversal retains the parentheses prescribed by right fold; only its final base has changed.</p></div>
+</section>
+
+<section id="fold-fusion" data-formal="ttlist-foldr-fusion ttpoly-fold-fusion" data-kind="theorem">
+  <h2>A compatible change of result representation passes through the fold</h2>
+  <div class="statement-box"><p>Let \(c:A\to B\to B\), \(d:A\to C\to C\), \(z:B\), \(w:C\), and \(h:B\to C\). Suppose</p><div class="math-display">\[h(z)=w,\qquad h(c(a)(b))=d(a)(h(b))\quad\text{for every }a:A,\ b:B.\]</div><p>Then, for every \(xs:\operatorname{List}(A)\),</p><div class="math-display">\[h(\operatorname{foldr}(c,z,xs))=\operatorname{foldr}(d,w,xs).\]</div></div>
+  <div class="proof"><p>Induct on \(xs\) with the displayed equality as assertion. At empty, the left side computes to \(h(z)\) and the right side to \(w\); the base compatibility proves their equality.</p><p>For \(a::xs\), computation makes the left side \(h(c(a)(\operatorname{foldr}(c,z,xs)))\). The step compatibility, applied to the actual recursive result in \(B\), changes this to \(d(a)(h(\operatorname{foldr}(c,z,xs)))\). The induction hypothesis changes the inner expression to \(\operatorname{foldr}(d,w,xs)\). The resulting expression is exactly the target fold's cons computation. This proves the assertion at every list.</p><p>This <strong>fold-fusion law</strong> states sufficient conditions on the supplied change of result representation. The conditions concern the base and every possible handler input, and the proof uses them at the base and the reachable recursive results. It does not assert that the conditions are necessary for every particular fold. The <a href="polynomial-type-operators-and-w-tree-algebras#fold-fusion">W-tree fusion law</a> expresses the same compatibility pattern using one algebra equation for every constructor shape and its argument positions.</p></div>
+</section>
+
+<section id="fold-map" data-formal="ttlist-foldr-map" data-kind="theorem">
+  <h2>A mapped input can be consumed in the same traversal</h2>
+  <p>For \(f:A\to B\), \(d:B\to C\to C\), \(w:C\), and every \(xs:\operatorname{List}(A)\),</p>
+  <div class="math-display">\[\operatorname{foldr}(d,w,\operatorname{map}(f,xs))=\operatorname{foldr}((\lambda a.\,d(f(a))),w,xs).\]</div>
+  <div class="proof"><p>Induct on \(xs\). At empty both sides return \(w\). At \(a::xs\), the left side computes to \(d(f(a))(\operatorname{foldr}(d,w,\operatorname{map}(f,xs)))\). The induction hypothesis identifies its recursive result with the fold on the right at the tail. Applying \(d(f(a))\) gives the right fold's cons equation. This proves the equality for every list.</p><p>The combined handler first applies \(f\) to a supplied head and then consumes that result with \(d\). Its type is \(A\to C\to C\), so its result and base both remain in \(C\). No intermediate list has to be supplied to this combined program.</p></div>
+</section>
+
+<section id="pair-valued-fold" data-formal="ttlist-statistics ttlist-statistics-specification ttlist-statistics-example" data-kind="definition">
+  <h2>One recursive result can retain two summaries</h2>
+  <p>For lists of natural numbers define the <strong>statistics program</strong> \(T:\operatorname{List}(\mathbb N)\to\mathbb N\times\mathbb N\) by</p>
+  <div class="math-display">\[T(xs):=\operatorname{foldr}((\lambda a.\,\lambda p.(S(\pi_1p),a+\pi_2p)),(0,0),xs).\]</div>
+  <p>For every \(xs\), it satisfies</p>
+  <div class="math-display">\[T(xs)=(\operatorname{len}(xs),\operatorname{foldr}(+,0,xs)).\]</div>
+  <div class="proof"><p>Induct on \(xs\). At empty both pairs are \((0,0)\). For a cons, assume the displayed pair equality at the tail. Substitute it into the handler's input. Its projections give \(\operatorname{len}(xs)\) and \(\operatorname{foldr}(+,0,xs)\), so the result is \((S(\operatorname{len}(xs)),a+\operatorname{foldr}(+,0,xs))\). The two coordinates are precisely the length and fold computations for \(a::xs\). This proves the pair equality by induction.</p><p>For example, \(T([2,5,1])\equiv(3,8)\). The output is one <a href="products-unit-and-empty-types#product-rules">product value</a>; the recursive call already supplies both coordinates needed by the next handler.</p></div>
+</section>
+
+<section id="fold-order-question" data-formal="ttlist-fold-order-counterexample" data-kind="question">
+  <h2>Can the fold handler be read in the other order?</h2>
+  <p>Take \(A=B=\mathbb N\), \(z=0\), and \(c(a)(r)=a+2r\). Compute \(\operatorname{foldr}(c,0,[1,2])\). Does first processing head one into zero and then head two give the same value?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The right fold computes to \(c(1)(c(2)(0))=1+2(2+2\cdot0)=5\). Processing head one into zero first instead gives \(c(2)(c(1)(0))=2+2(1+2\cdot0)=4\). The two values differ. In a right fold the recursive result for the tail is the handler's second input; changing the order of handler calls changes the program. The constructor equations, rather than an unstated associativity law, decide its parentheses and input order.</p></div></details>
+</section>
+
+<section id="length-does-not-recover-elements" data-formal="ttlist-length-not-recovery" data-kind="question">
+  <h2>Does preserving length recover the original list?</h2>
+  <p>Let \(f:\mathbb N\to\mathbb N\) be the constant-zero function. Compute \(\operatorname{map}(f,[1])\), and compare it with \([1]\). Does the length law imply that mapping this function preserves the list itself?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Mapping gives \([0]\). Its length is one, just as the length of \([1]\), but the lists are unequal: cons injectivity would turn their equality into \(0=1\). Thus preserving length does not recover the entries. In particular the constant-zero map identifies \([0]\) and \([1]\), so its list map is not injective. The length law asserts only preservation of the number of cons constructors.</p></div></details>
+</section>
+
+<section id="fusion-conditions-question" data-formal="ttlist-fusion-base-counterexample ttlist-fusion-step-counterexample" data-kind="question">
+  <h2>Which fusion hypothesis can be omitted?</h2>
+  <p>Can either the base compatibility or step compatibility in <a href="#fold-fusion"></a> be dropped from its general assertion? Give a counterexample for each omission, keeping the other condition.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Use the unit type \(A=\mathbf1\) with value \(\star\), and \(B=C=\mathbb N\). To omit the base condition, let \(c(a)(b)=b\), \(d(a)(r)=r\), \(h(b)=1\), and \(z=w=0\). Step compatibility holds for every input: both sides are one. But on the empty list, the proposed fusion equality is \(h(0)=0\), or \(1=0\), which is false.</p><p>To omit the step condition, take \(h=\operatorname{id}\), \(z=w=0\), \(c(a)(b)=b\), and \(d(a)(r)=S(r)\). Base compatibility holds. On the singleton \([\star]\), the left side of fusion is zero and the right side is one. Thus the conclusion again fails. These examples show that neither condition can be removed from the unrestricted theorem, while making no claim that the stated conditions are the weakest possible for a particular input family.</p></div></details>
+</section>

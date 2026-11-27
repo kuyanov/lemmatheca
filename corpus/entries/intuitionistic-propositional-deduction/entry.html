@@ -5,7 +5,7 @@
   <p>We retain the separate negation symbol of the shared language. Its rules will make \(\neg A\) interchangeable with \(A\to\bot\); an explicit expansion below removes every negation symbol. Thus using the shared syntax does not add a new constructive principle.</p>
 </section>
 
-<section id="intuitionistic-rules" data-formal="ipnd-derivability ipsq-presentation-equivalence" data-kind="definition">
+<section id="intuitionistic-rules" data-formal="ipnd-derivability ipsq-presentation-equivalence ttdata-product-type ttdata-pair-constructor ttdata-first-projection ttdata-second-projection" data-kind="definition">
   <h2>Introduce and eliminate each connective</h2>
   <p>The <strong>intuitionistic natural-deduction rules</strong> are assumption, conjunction introduction and its two eliminations, disjunction introduction on either side and disjunction elimination, implication introduction and elimination, negation introduction and elimination, and falsum elimination. Their context forms are as follows. In these displays all formulas are arbitrary and \(\Gamma,A\) means \(\Gamma\cup\{A\}\).</p>
   <div class="math-display">\[\frac{A\in\Gamma}{\Gamma\vdash_{\mathrm I}A}\qquad
@@ -22,6 +22,7 @@
     \frac{\Gamma\vdash_{\mathrm I}\bot}{\Gamma\vdash_{\mathrm I}A}.\]</div>
   <p>The last rule is <strong>falsum elimination</strong>, also called <a href="minimal-propositional-logic#explosion-extension">explosion</a>. Negation introduction assumes \(A\) to obtain \(\neg A\); it does not license deriving \(A\) by assuming \(\neg A\). That second operation is the additional <a href="propositional-proofs#deduction-rules">classical contradiction rule</a>. It is absent from this rule list.</p>
   <p>For finite allowed-assumption sets, the <a href="intuitionistic-propositional-sequents#natural-deduction-to-sequents">single-conclusion sequent presentation</a> derives exactly the same formulas. Its left rules organize the use of assumptions while its right rules build the concluding formula.</p>
+  <p>The <a href="products-unit-and-empty-types#product-rules">product rules for typed data</a> give a computational counterpart of conjunction introduction and elimination; their pairs retain the two supplied values.</p>
 </section>
 
 <section id="weakening" data-formal="ipnd-weakening" data-kind="lemma">
@@ -56,14 +57,14 @@
   <div class="proof"><p>Replace every formula labeling the proof tree by its substitution instance. An assumption remains in the image context. Every connective rule has the same outer shape because substitution commutes with its constructors. In a discharged branch the context becomes \(\Gamma[\sigma]\cup\{B[\sigma]\}\), exactly the context needed for the substituted introduction or elimination. Even if two different formulas acquire the same instance, the rule remains valid: contexts allow repeated uses and unused temporary assumptions. Induction on the original tree therefore proves the assertion.</p></div>
 </section>
 
-<section id="deduction-and-composition" data-formal="ipnd-deduction ipnd-identity ipnd-implication-composition" data-kind="lemma">
+<section id="deduction-and-composition" data-formal="ipnd-deduction ipnd-identity ipnd-implication-composition stlc-implicational-native-inclusion" data-kind="lemma">
   <h2>Implications record temporary assumptions</h2>
   <p>For arbitrary \(\Gamma,A,B\), the <strong>deduction theorem</strong> is</p>
   <div class="math-display">\[\Gamma,A\vdash_{\mathrm I}B\quad\Longleftrightarrow\quad
     \Gamma\vdash_{\mathrm I}A\to B.\]</div>
   <p>Consequently \(\vdash_{\mathrm I}A\to A\), and</p>
   <div class="math-display">\[\vdash_{\mathrm I}(A\to B)\to((B\to C)\to(A\to C)).\]</div>
-  <div class="proof"><p>Implication introduction gives the forward direction. For the reverse direction weaken a proof of \(A\to B\) to \(\Gamma,A\), use the assumption \(A\), and eliminate the implication. For \(A\to A\), discharge the one-leaf proof of \(A\). For composition, assume \(A\to B\), then \(B\to C\), then \(A\). Two implication eliminations give \(B\) and \(C\). Discharge the three assumptions in reverse order to obtain exactly the displayed parenthesized formula.</p></div>
+  <div class="proof"><p>Implication introduction gives the forward direction. For the reverse direction weaken a proof of \(A\to B\) to \(\Gamma,A\), use the assumption \(A\), and eliminate the implication. For \(A\to A\), discharge the one-leaf proof of \(A\). For composition, assume \(A\to B\), then \(B\to C\), then \(A\). Two implication eliminations give \(B\) and \(C\). Discharge the three assumptions in reverse order to obtain exactly the displayed parenthesized formula. For formula codes built only from numbered atoms and implication, <a href="propositions-as-types-for-implicational-logic#native-implication-bridge">position-sensitive three-rule proof trees</a> give a typed-term presentation that embeds in this rule system.</p></div>
 </section>
 
 <section id="negation-as-implication" data-formal="ipnd-negation-implication ipnd-negation-implication-equivalence" data-kind="lemma">

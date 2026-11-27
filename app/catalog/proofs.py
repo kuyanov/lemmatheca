@@ -49,6 +49,10 @@ def prepare_proof_results(corpus, formal):
             if result.keys() - {"verified", "signature", "module", "declaration_line"}:
                 raise ValueError(
                     f"Unexpected Lean proof result fields: {name}")
+            # Generated declarations may have no recorded source range.
+            # The optional indexed field must be absent in that case.
+            if "declaration_line" in result and result["declaration_line"] is None:
+                result.pop("declaration_line")
             results[name] = result
     if results.keys() != declarations:
         raise ValueError(

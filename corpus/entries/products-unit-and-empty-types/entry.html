@@ -1,0 +1,114 @@
+<section id="typed-data" data-formal="ttdata-judgmental-conventions ttdata-pointwise-inverse" data-kind="definition">
+  <h2>Types, values and computations</h2>
+  <p>A <strong>typing judgment</strong> \(a:A\) says that \(a\) is a value or term of type \(A\). A <strong>function type</strong> \(A\to B\) has functions that accept an input of type \(A\) and return an output of type \(B\). The <strong>function abstraction</strong> \(\lambda a.t\) specifies such a function by its output expression \(t:B\) under an input \(a:A\). Its application computes by replacing \(a\) by the supplied input. Arrows associate to the right: \(A\to B\to C\) means \(A\to(B\to C)\). We also write \(f(a,b)\) for \(f(a)(b)\) when \(f\) has this latter type.</p>
+  <p>We use native types and their constructors. The familiar types \(\mathbb N\) and \(\mathsf{Bool}\) provide numbers and the two distinct values \(\mathsf{false},\mathsf{true}\). This is a presentation of typed data in its own right. It makes no assertion about translating an enlarged syntax into a separate calculus of raw lambda terms.</p>
+  <p>A <strong>computation equation</strong>, written \(s\equiv t\), records an evaluation rule, such as \((\lambda a.a)(x)\equiv x\). An <strong>equality</strong> \(s=t\) is a proposition about two values of the same type; a computation can establish it by reducing both sides to the same expression. Equality can also be proved by case analysis, and equal inputs may be substituted into an expression. For \(f:X\to Y\) and \(g:Y\to X\), the <strong>pointwise inverse laws</strong> are \(g(f(x))=x\) for every \(x:X\) and \(f(g(y))=y\) for every \(y:Y\). They specify exactly which programs undo one another. We will prove such laws without passing from pointwise equality to equality of functions.</p>
+</section>
+
+<section id="product-rules" data-formal="ttdata-product-type ttdata-pair-constructor ttdata-first-projection ttdata-second-projection ttdata-product-elimination ttsigma-constant-product" data-kind="definition">
+  <h2>A product stores both components</h2>
+  <p>For types \(A,B\), their <strong>product type</strong> \(A\times B\) is formed with the <strong>pair constructor</strong>: from \(a:A\) and \(b:B\), form \((a,b):A\times B\). The order of the fields is part of this type. <a href="dependent-pair-types#constant-family-product">Explicit inverse programs</a> compare ordinary products with dependent pairs from a constant family. The <strong>projections</strong> \(\pi_1:A\times B\to A\) and \(\pi_2:A\times B\to B\) satisfy</p>
+  <div class="math-display">\[\pi_1(a,b)\equiv a,\qquad \pi_2(a,b)\equiv b.\]</div>
+  <p>The <strong>product recursor</strong> turns \(h:A\to B\to C\) into a function \(\operatorname{rec}_{A,B}(h):A\times B\to C\), with computation rule</p>
+  <div class="math-display">\[\operatorname{rec}_{A,B}(h)(a,b)\equiv h(a)(b).\]</div>
+  <p>Thus a program on pairs can be specified by giving its result on a pair \((a,b)\). This is <strong>pattern matching</strong> on the pair constructor. The projections are examples: take \(h=\lambda a.\lambda b.a\) or \(h=\lambda a.\lambda b.b\). Nothing is chosen from either type: both inputs are already fields of the given pair.</p>
+  <p>The corresponding <strong>product case-analysis principle</strong> for proofs says that to prove a property \(R(p)\) for every \(p:A\times B\), it suffices to prove \(R((a,b))\) for arbitrary \(a:A,b:B\). The property may mention the input pair itself. This is the part of dependent elimination needed below: the proof's target can change with the input. Formation, construction, elimination and computation together specify how this data type behaves; its name alone supplies none of these operations.</p>
+  <p>Under a propositions-as-types reading, a pair supplies evidence for both propositions, paralleling <a href="intuitionistic-propositional-deduction#intuitionistic-rules">conjunction introduction and elimination</a>. For general types, it also preserves which two values were supplied.</p>
+</section>
+
+<section id="pair-reconstruction" data-formal="ttdata-pair-reconstruction ttdata-pair-coordinate-equality sysf-pair-reconstruction-variable-distinct sysf-pair-reconstruction-variable-no-forward sysf-pair-reconstruction sysf-pair-type-scoped sysf-typing sysf-pair-first-projection-typing sysf-pair-second-projection-typing sysf-pair-constructor-typing sysf-beta-finite-type-abstraction-target" data-kind="lemma">
+  <h2>Projections determine the pair</h2>
+  <p>For every \(p:A\times B\), \((\pi_1p,\pi_2p)=p\). Consequently, for \(p,q:A\times B\),</p>
+  <div class="math-display">\[p=q\quad\Longleftrightarrow\quad(\pi_1p=\pi_1q)\ \land\ (\pi_2p=\pi_2q).\]</div>
+  <div class="proof"><p>For reconstruction use product case analysis with the property \(R(p)\) given by \((\pi_1p,\pi_2p)=p\). On an input \((a,b)\), the projections compute and the goal becomes \((a,b)=(a,b)\), proved by reflexivity. Thus reconstruction is proved for every pair; it need not be an extra computation rule.</p><p>If \(p=q\), applying each projection gives the two component equalities. Conversely those equalities allow us to replace \(\pi_1p\) by \(\pi_1q\) and \(\pi_2p\) by \(\pi_2q\) in the reconstructed pair. Reconstruction at each end then gives \(p=q\). This proves both directions.</p></div>
+  <p>This is often called the <strong>eta law for products</strong>. It concerns an individual pair. It does not identify functions merely because they agree on every input. For the separate <a href="church-pairs-in-system-f#neutral-pair-eta-limit">Church encoding in System F</a>, reconstruction of a free pair variable has the same type but is a different raw term and has no forward beta reduction to that variable; the native case-analysis argument here does not apply to that syntax.</p>
+</section>
+
+<section id="number-and-switch" data-formal="ttdata-number-switch ttdata-number-switch-four ttdata-number-switch-twice ttdata-number-switch-not-inverse" data-kind="question">
+  <h2>What does a program do with a number and a switch?</h2>
+  <p>Define \(T:\mathbb N\times\mathsf{Bool}\to\mathbb N\times\mathsf{Bool}\) by</p>
+  <div class="math-display">\[T(n,\mathsf{false})=(n,\mathsf{true}),\qquad T(n,\mathsf{true})=(n+1,\mathsf{false}).\]</div>
+  <p>Compute \(T(4,\mathsf{true})\), and show that applying \(T\) twice increments the number and restores the switch. Is \(T\) its own inverse?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>First \(T(4,\mathsf{true})=(5,\mathsf{false})\). For a false switch the two calls are</p><div class="math-display">\[(n,\mathsf{false})\longmapsto(n,\mathsf{true})\longmapsto(n+1,\mathsf{false}).\]</div><p>For a true switch they are</p><div class="math-display">\[(n,\mathsf{true})\longmapsto(n+1,\mathsf{false})\longmapsto(n+1,\mathsf{true}).\]</div><p>Pair case analysis followed by the two Boolean cases therefore proves \(T(T(n,b))=(n+1,b)\) for every \(n,b\). In particular, \(T(T(0,\mathsf{false}))=(1,\mathsf{false})\ne(0,\mathsf{false})\), since their first projections differ. Thus \(T\) is not its own inverse. A type-correct rearrangement of data does not automatically satisfy inverse laws; those laws require a calculation.</p></div></details>
+</section>
+
+<section id="functions-into-products" data-formal="ttdata-split ttdata-merge ttdata-merge-split ttdata-split-merge-first ttdata-split-merge-second ttdata-coordinate-program-uniqueness" data-kind="theorem">
+  <h2>A function into a product has two coordinate programs</h2>
+  <div class="statement-box"><p>For types \(X,A,B\), the following programs convert a function \(X\to A\times B\) into a pair of coordinate functions, and back:</p><div class="math-display">\[\operatorname{split}(F)=(\lambda x.\pi_1(Fx),\lambda x.\pi_2(Fx)),\]</div><div class="math-display">\[\operatorname{merge}(r,s)=\lambda x.(r(x),s(x)).\]</div><p>They satisfy \(\operatorname{merge}(\operatorname{split}(F))(x)=F(x)\) for every \(x:X\). Conversely, the first and second coordinates of \(\operatorname{split}(\operatorname{merge}(r,s))\), evaluated at \(x\), equal \(r(x)\) and \(s(x)\), respectively.</p></div>
+  <div class="proof"><p>For the first law, expanding the programs gives \((\pi_1(Fx),\pi_2(Fx))\), which equals \(Fx\) by <a href="#pair-reconstruction"></a>. For the two other laws, project the displayed pair of coordinate functions and apply the selected function to \(x\). The results compute to \(\pi_1(r(x),s(x))\equiv r(x)\) and \(\pi_2(r(x),s(x))\equiv s(x)\).</p><p>In particular, if \(H:X\to A\times B\) has coordinates \(r(x),s(x)\) at every \(x\), then \(H(x)=(r(x),s(x))\) at every \(x\), by pair reconstruction and substitution of the coordinate equalities. This is the uniqueness supplied by the two coordinate programs.</p></div>
+  <p>The types are essential: the input \(x\) is shared by the two coordinates. A pair \((r,s)\) of functions is data from which a new function is constructed; it is not itself a function until \(\operatorname{merge}\) is applied.</p>
+</section>
+
+<section id="product-map" data-formal="ttdata-product-map ttdata-product-map-identity ttdata-product-map-composition" data-kind="definition">
+  <h2>Apply one program to each field</h2>
+  <p>For \(f:A\to A'\) and \(g:B\to B'\), their <strong>product map</strong> is \(\operatorname{map}(f,g):A\times B\to A'\times B'\), defined by</p>
+  <div class="math-display">\[\operatorname{map}(f,g)(a,b)=(f(a),g(b)).\]</div>
+  <p>Writing \(\operatorname{id}_A(a)=a\) and \((f'\circ f)(a)=f'(f(a))\), its identity and composition equations, for every \(p:A\times B\), are</p>
+  <div class="math-display">\[\operatorname{map}(\operatorname{id}_A,\operatorname{id}_B)(p)=p,\]</div>
+  <div class="math-display">\[\operatorname{map}(f',g')(\operatorname{map}(f,g)(p))=\operatorname{map}(f'\circ f,g'\circ g)(p).\]</div>
+  <p>Here \(f':A'\to A''\) and \(g':B'\to B''\). To justify the equations, take \(p=(a,b)\). The identity expression computes to \((a,b)\). Each side of the composition equation computes to \((f'(f(a)),g'(g(b)))\). Product case analysis proves the equations at all inputs. This explains how a change of representation in each field combines into a change of representation for the whole pair.</p>
+</section>
+
+<section id="swap" data-formal="ttdata-swap ttdata-swap-twice ttdata-swap-map" data-kind="theorem">
+  <h2>Swapping twice recovers a pair</h2>
+  <p>For all types \(A,B\), define \(\operatorname{swap}_{A,B}:A\times B\to B\times A\) by \(\operatorname{swap}_{A,B}(a,b)=(b,a)\). The programs \(\operatorname{swap}_{A,B}\) and \(\operatorname{swap}_{B,A}\) satisfy both pointwise inverse laws. Moreover, for \(f:A\to A'\), \(g:B\to B'\) and \(p:A\times B\),</p>
+  <div class="math-display">\[\operatorname{swap}_{A',B'}(\operatorname{map}(f,g)(p))=\operatorname{map}(g,f)(\operatorname{swap}_{A,B}(p)).\]</div>
+  <div class="proof"><p>At \(p=(a,b)\), swapping twice computes to \((a,b)\). At an input \(q=(b,a):B\times A\), performing the swaps in the other order also computes to \((b,a)\). Product case analysis proves the two laws for arbitrary inputs, even when one of the types has no values.</p><p>For the last equation, substitute \(p=(a,b)\). Both programs compute to \((g(b),f(a))\). Thus transforming fields and exchanging their positions are compatible, provided the two field programs exchange positions too.</p></div>
+  <p>These inverse programs relate two types. They do not say that the expressions \(A\times B\) and \(B\times A\) are the same type, or that their fields can be exchanged without an explicit program.</p>
+</section>
+
+<section id="reassociation" data-formal="product-associativity" data-kind="theorem">
+  <h2>Regroup three fields without losing one</h2>
+  <p>For types \(A,B,C\), the programs</p>
+  <div class="math-display">\[\alpha:(A\times B)\times C\to A\times(B\times C),\qquad \alpha((a,b),c)=(a,(b,c)),\]</div>
+  <div class="math-display">\[\bar\alpha:A\times(B\times C)\to(A\times B)\times C,\qquad \bar\alpha(a,(b,c))=((a,b),c),\]</div>
+  <p>satisfy \(\bar\alpha(\alpha(p))=p\) for every \(p:(A\times B)\times C\), and \(\alpha(\bar\alpha(q))=q\) for every \(q:A\times(B\times C)\).</p>
+  <div class="proof"><p>Case-analyze the outer pair \(p=(u,c)\), then its first component \(u=(a,b)\). The first composite computes as</p><div class="math-display">\[((a,b),c)\longmapsto(a,(b,c))\longmapsto((a,b),c).\]</div><p>For \(q=(a,v)\), case-analyze \(v=(b,c)\). The other composite computes as</p><div class="math-display">\[(a,(b,c))\longmapsto((a,b),c)\longmapsto(a,(b,c)).\]</div><p>Each composite therefore returns its original input. The parentheses specify which pair is inspected first; the programs change that grouping while retaining the three values in the same order.</p></div>
+</section>
+
+<section id="currying" data-formal="ttdata-curry ttdata-uncurry ttdata-uncurry-curry-pointwise ttdata-curry-uncurry-pointwise ttdata-curry-addition" data-kind="theorem">
+  <h2>A pair of arguments or one argument at a time</h2>
+  <div class="statement-box"><p>For types \(A,B,C\), define the <strong>currying</strong> and <strong>uncurrying</strong> programs by</p><div class="math-display">\[\operatorname{curry}(h)=\lambda a.\lambda b.h(a,b),\qquad h:A\times B\to C,\]</div><div class="math-display">\[\operatorname{uncurry}(k)(a,b)=k(a)(b),\qquad k:A\to B\to C.\]</div><p>Then for every \(p:A\times B\) and \(a:A,b:B\),</p><div class="math-display">\[\operatorname{uncurry}(\operatorname{curry}(h))(p)=h(p),\]</div><div class="math-display">\[\operatorname{curry}(\operatorname{uncurry}(k))(a)(b)=k(a)(b).\]</div></div>
+  <div class="proof"><p>At \(p=(a,b)\), uncurrying applies \(\operatorname{curry}(h)\) first to \(a\), then to \(b\). Two function applications compute to \(h(a,b)\). Case analysis on \(p\) proves the first equation. For the second equation, the curried program sends \(a\) to the function that sends \(b\) to \(\operatorname{uncurry}(k)(a,b)\). The latter computes to \(k(a)(b)\), which proves the stated equation for arbitrary \(a,b\).</p><p>Neither argument needs an equality between whole functions. In the second law, there are two input variables: observing only the outer result would leave a function as output and would skip one of the computations.</p></div>
+  <p>For example, \(h(m,n)=m+n\) has type \(\mathbb N\times\mathbb N\to\mathbb N\), whereas \(\operatorname{curry}(h)(2)\) is a function \(\mathbb N\to\mathbb N\) that adds two. Evaluating it at \(3\) gives \(5\). The same rearrangement of inputs underlies the set-theoretic <a href="infinite-cardinal-arithmetic#power-laws">power laws for function spaces</a>; that treatment concludes cardinal equalities, while the equations here exhibit the programs' individual computations.</p>
+</section>
+
+<section id="unit-rules" data-formal="ttdata-unit-type ttdata-unit-constructor ttdata-unit-elimination ttdata-unit-value-unique" data-kind="definition">
+  <h2>A field with just one possible value</h2>
+  <p>The <strong>unit type</strong> \(\mathbf 1\) has one constructor \(\star:\mathbf 1\). For every type \(C\) and specified \(c:C\), its <strong>recursor</strong> \(\operatorname{unitrec}(c):\mathbf 1\to C\) has computation rule \(\operatorname{unitrec}(c)(\star)\equiv c\). Its <strong>case-analysis principle</strong> says that a property \(R(u)\) for every \(u:\mathbf 1\) is proved by proving \(R(\star)\). Thus \(u=\star\) for every \(u:\mathbf 1\): case analysis reduces the equality to \(\star=\star\).</p>
+  <p>The recursor requires the output \(c\) as input. A value of unit does not supply a value of an arbitrary type \(C\) on its own. Rather, it tells us there is only one input case to handle. This is why adding a unit field carries no additional choice of data. It also explains the name: like the number one in multiplication, unit will be an identity for products through explicit inverse programs.</p>
+</section>
+
+<section id="unit-laws" data-formal="ttdata-unit-left-product ttdata-unit-right-product ttdata-unit-maps-agree" data-kind="theorem">
+  <h2>Insert or discard a unit field</h2>
+  <p>For every type \(A\), define</p>
+  <div class="math-display">\[L:\mathbf1\times A\to A,\quad L(u,a)=a,\qquad \bar L:A\to\mathbf1\times A,\quad\bar L(a)=(\star,a),\]</div>
+  <div class="math-display">\[R:A\times\mathbf1\to A,\quad R(a,u)=a,\qquad \bar R:A\to A\times\mathbf1,\quad\bar R(a)=(a,\star).\]</div>
+  <p>Each displayed pair of programs satisfies both pointwise inverse laws. Also, any two functions \(f,g:X\to\mathbf1\) agree at every \(x:X\).</p>
+  <div class="proof"><p>The composites \(L(\bar L(a))\) and \(R(\bar R(a))\) compute to \(a\). For an input \((u,a):\mathbf1\times A\), the other left composite is \((\star,a)\). Unit case analysis gives \(u=\star\), so this equals \((u,a)\). For \((a,u):A\times\mathbf1\), the other right composite is \((a,\star)=(a,u)\) by the same unit equality.</p><p>Finally \(f(x)=\star\) and \(g(x)=\star\) by unit case analysis, so \(f(x)=g(x)\). This is pointwise uniqueness of maps into unit; no assumption on whether \(X\) is inhabited is needed.</p></div>
+</section>
+
+<section id="empty-rules" data-formal="ttdata-empty-type ttdata-empty-elimination ttdata-empty-dependent-elimination" data-kind="definition">
+  <h2>An impossible input has no cases</h2>
+  <p>The <strong>empty type</strong> \(\mathbf0\) has no constructors. Its <strong>empty eliminator</strong> gives a function \(\operatorname{abort}_C:\mathbf0\to C\) for every type \(C\). It is defined by case analysis with no branches. More generally, a property \(R(z)\) for every \(z:\mathbf0\) needs no constructor case in its proof. There is no constructor computation equation to list.</p>
+  <p>The input \(z:\mathbf0\) is essential. The eliminator does not supply a value of \(C\) without that input. For example, \(\operatorname{abort}_{\mathbb N}\) has function type \(\mathbf0\to\mathbb N\); it is not itself a natural number. Under a propositions-as-types reading this is the pattern of <a href="intuitionistic-propositional-deduction#intuitionistic-rules">falsum elimination</a>: from impossible evidence, obtain evidence of any conclusion. The empty case analysis is an operation on typed data, not a decision procedure for whether an arbitrary type has a value.</p>
+</section>
+
+<section id="empty-laws" data-formal="ttdata-empty-drop ttdata-empty-insert ttdata-empty-product-inverses ttdata-empty-maps-agree ttdata-reject-unit-to-empty" data-kind="theorem">
+  <h2>Empty factors and empty domains</h2>
+  <p>For every type \(A\), define \(E_A:A\times\mathbf0\to\mathbf0\) by \(E_A(a,z)=z\), and \(I_A:\mathbf0\to A\times\mathbf0\) by \(I_A(z)=\operatorname{abort}_{A\times\mathbf0}(z)\). They satisfy both pointwise inverse laws. Any two functions \(f,g:\mathbf0\to C\) agree at every input. There is no function \(h:\mathbf1\to\mathbf0\), in the precise sense that any such \(h\) would give a value of \(\mathbf0\).</p>
+  <div class="proof"><p>To prove \(E_A(I_A(z))=z\), case-analyze \(z:\mathbf0\). There are no cases, so this is a complete proof. For \(I_A(E_A(p))=p\), first case-analyze \(p=(a,z)\), and then case-analyze its second field \(z:\mathbf0\). Again there are no cases. This proves the laws even though neither composite can be tested on a constructed input.</p><p>For pointwise uniqueness, fix \(z:\mathbf0\) and use empty case analysis to prove \(f(z)=g(z)\). Finally a proposed \(h:\mathbf1\to\mathbf0\) could be applied to \(\star\), yielding \(h(\star):\mathbf0\). The refuting program is therefore \(\lambda h.h(\star):(\mathbf1\to\mathbf0)\to\mathbf0\).</p></div>
+  <p>Thus the function \(\mathbf0\to\mathbf1\) exists, but a function in the reverse direction is refuted. The existence of a one-way program between two types is far weaker than giving programs with both inverse laws.</p>
+</section>
+
+<section id="data-and-inhabitation" data-formal="ttdata-boolean-pairs-differ ttdata-reject-unit-empty-fill ttdata-reject-uniform-fill ttdata-fill-with" data-kind="question">
+  <h2>Does the existence of data determine its value?</h2>
+  <p>Both \((\mathsf{true},\mathsf{false})\) and \((\mathsf{true},\mathsf{true})\) inhabit \(\mathsf{Bool}\times\mathsf{Bool}\). Are they equal? Can a construction produce a function \(A\to A\times B\) for every choice of types \(A,B\), without any additional input?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The pairs differ. An equality between them would, after applying \(\pi_2\), give \(\mathsf{false}=\mathsf{true}\), contrary to the distinct Boolean constructors. An assertion that the product has a value forgets this difference; the pair data retains it.</p><p>The proposed construction is also impossible in the following precise sense. Its instance at \(A=\mathbf1,B=\mathbf0\) would produce \(F:\mathbf1\to\mathbf1\times\mathbf0\). Applying \(F\) to \(\star\) and projecting the second field would give \(\pi_2(F(\star)):\mathbf0\). Thus the explicit refutation at this instance is \(\lambda F.\pi_2(F(\star))\). If instead a value \(b_0:B\) is supplied, the function \(a\mapsto(a,b_0)\) does exist. The missing ingredient was a second field, not a typing trick.</p></div></details>
+</section>
+
+<section id="remove-middle-unit" data-formal="ttdata-discard-middle-unit ttdata-insert-middle-unit ttdata-middle-unit-inverses" data-kind="question">
+  <h2>Remove a unit field in the middle</h2>
+  <p>Construct programs between \((A\times\mathbf1)\times B\) and \(A\times B\) satisfying both pointwise inverse laws. Explain why simply taking one outer projection cannot be the forward program.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Use</p><div class="math-display">\[D((a,u),b)=(a,b),\qquad J(a,b)=((a,\star),b).\]</div><p>These equations define programs by nested product case analysis. At \(q=(a,b)\), \(D(J(q))\) computes to \((a,b)=q\). At \(p=((a,u),b)\), \(J(D(p))\) computes to \(((a,\star),b)\), which equals \(p\) by \(u=\star\). Case analysis proves the two identities for all inputs.</p><p>The first outer projection has type \((A\times\mathbf1)\times B\to A\times\mathbf1\); it loses the \(B\)-field. The second has type \((A\times\mathbf1)\times B\to B\); it loses the \(A\)-field. The correct program takes the first projection twice for \(a\) and the second outer projection for \(b\), then builds a new pair. The successful conversion preserves the two meaningful fields and uses the uniqueness of unit only for the field it discards.</p></div></details>
+</section>

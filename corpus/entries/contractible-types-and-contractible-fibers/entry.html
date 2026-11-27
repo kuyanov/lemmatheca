@@ -1,0 +1,107 @@
+<section id="contraction-data" data-formal="ttcontr-type ttsigma-first ttsigma-second ttid-type" data-kind="definition">
+  <h2>A contraction supplies a center and paths from it</h2>
+  <p>For a native type \(A:\mathcal U_u\), its <strong>contraction-data type</strong> is</p>
+  <div class="math-display">\[\operatorname{Contr}(A):=\sum_{c:A}\prod_{x:A}\mathrm{Id}_A(c,x).\]</div>
+  <p>A supplied \(C:\operatorname{Contr}(A)\) consists of its <strong>center</strong> \(c:=\pi_1C\) and its <strong>contraction</strong> \(h:=\pi_2C\). At each \(x:A\), the contraction returns a path \(h(x):c=_A x\). The orientation is from the selected center to the input. We call \(A\) <strong>contractible</strong> when such data are supplied.</p>
+  <p>The paths are terms of the existing <a href="identity-types-and-transport#identity-rules">Type-valued identity family</a>, and the outer package is a <a href="dependent-pair-types#sigma-rules">dependent pair</a>. In particular the first field is an actual element of \(A\). This is more data than a conditional statement about what would happen if two elements were already given. All constructions below operate on these native types and supplied witnesses.</p>
+</section>
+
+<section id="pairwise-paths-and-a-center" data-formal="ttcontr-pairwise-type ttcontr-between ttcontr-between-specification ttcontr-from-point-and-paths ttcontr-from-point-and-paths-specification" data-kind="lemma">
+  <h2>A contraction compares any two inputs</h2>
+  <p>For \(C=(c,h):\operatorname{Contr}(A)\), define its <strong>pairwise path program</strong> by</p>
+  <div class="math-display">\[\operatorname{between}_C(x,y):=h(x)^{-1}\cdot h(y):x=_A y.\]</div>
+  <p>Conversely, if \(a:A\) and a supplied family \(q:\prod_{x,y:A}(x=_A y)\) are given, then \(\langle a,\lambda x.q(a,x)\rangle\) is specified contraction data for \(A\).</p>
+  <div class="proof"><p>The inverse of \(h(x)\) starts at \(x\) and reaches \(c\); following \(h(y)\) reaches \(y\). The shared center therefore makes the first concatenation well typed. For the converse, choose the supplied \(a\) as center and apply \(q\) with that first input. The resulting family has exactly the required type \(\prod_x(a=_A x)\). Neither construction chooses an element from a merely hypothetical family of inhabited types.</p></div>
+</section>
+
+<section id="unit-contraction" data-formal="ttcontr-unit-path ttcontr-unit-path-computation ttcontr-type ttsigma-pair ttdata-unit-type ttdata-unit-constructor ttdata-unit-elimination" data-kind="lemma">
+  <h2>The unit type has specified contraction data</h2>
+  <p>The native <a href="products-unit-and-empty-types#unit-rules">unit type</a> \(\mathbf1\) has center \(\star\). Its specified contraction \(j:\prod_{u:\mathbf1}(\star=_{\mathbf1}u)\) is defined by unit elimination, with</p>
+  <div class="math-display">\[j(\star)\equiv\mathsf{refl}_\star.\]</div>
+  <div class="proof"><p>At the sole unit constructor, the proposed path has identical endpoints \(\star,\star\). Reflexivity supplies that case. Unit elimination extends this term to every \(u\), with the displayed computation, and pairing it with \(\star\) gives the required contraction data.</p></div>
+</section>
+
+<section id="empty-and-boolean-obstructions" data-formal="ttcontr-empty-obstruction ttcontr-boolean-obstruction ttid-to-ordinary-equality" data-kind="theorem">
+  <h2>The empty type and the Booleans are not contractible</h2>
+  <p>Neither \(\operatorname{Contr}(\mathbf0)\) nor \(\operatorname{Contr}(\mathbf2)\) has an inhabitant, where \(\mathbf2\) is the native Boolean type.</p>
+  <div class="proof"><p>Contraction data for \(\mathbf0\) would supply its center \(c:\mathbf0\). <a href="products-unit-and-empty-types#empty-rules">Empty-type elimination</a> rules out such an input, so the entire contraction package is impossible.</p><p>Suppose instead that \(C:\operatorname{Contr}(\mathbf2)\). The pairwise program from <a href="#pairwise-paths-and-a-center"></a> gives a path from false to true. Converting that identity witness by the established <a href="identity-types-and-transport#ambient-equality-bridge">ordinary-equality bridge</a> would identify the two distinct Boolean constructors. This contradiction rules out \(C\). Thus failure of contractibility can come either from having no center or from having distinguishable inputs.</p></div>
+</section>
+
+<section id="inverse-programs-with-unit" data-formal="ttcontr-discard-to-unit ttcontr-center-return ttcontr-unit-inverse-laws ttcontr-unit-inverse-laws-specification ttcontr-from-unit-inverse ttcontr-from-unit-inverse-specification tthom-inverse-data tthom-inverse-laws ttsigma-pair" data-kind="theorem">
+  <h2>A contraction gives inverse programs with unit</h2>
+  <p>For \(C=(c,h):\operatorname{Contr}(A)\), define the <strong>unit-discard program</strong> \(d_A:A\to\mathbf1\) and the <strong>center-return program</strong> \(s_C:\mathbf1\to A\) by</p>
+  <div class="math-display">\[d_A(a):=\star,\qquad s_C(u):=c.\]</div>
+  <p>These specified maps have <a href="pointwise-homotopies-and-inverse-programs#two-sided-inverse-data">two-sided inverse data</a>: their counit is \(u\mapsto j(u)\), and their unit is \(a\mapsto h(a)\). Conversely, any inverse data for the fixed map \(d_A\), with selected reverse map \(s\) and unit \(\beta:s\circ d_A\sim\mathsf{id}_A\), give the specified contraction</p>
+  <div class="math-display">\[\left\langle s(\star),\lambda a.\beta(a)\right\rangle:\operatorname{Contr}(A).\]</div>
+  <div class="proof"><p>The target composite satisfies \(d_A(s_C(u))\equiv\star\), so \(j(u)\) compares it with \(u\). The source composite satisfies \(s_C(d_A(a))\equiv c\), so \(h(a)\) compares it with \(a\). Both homotopies refer to the same stated reverse map \(s_C\), and packaging them with that map gives the inverse data.</p><p>Conversely, since \(d_A(a)\equiv\star\), the supplied \(\beta(a)\) has endpoints \(s(\star)\) and \(a\). The selected value \(s(\star)\) and this family therefore form contraction data. The converse retains the actual reverse program from the input package; it does not need a new choice or a claim that all such packages coincide.</p></div>
+</section>
+
+<section id="product-contraction" data-formal="ttcontr-product-paths ttcontr-product-paths-specification ttcontr-type ttsigma-pair" data-kind="theorem">
+  <h2>Contractions of the factors contract their product</h2>
+  <p>For \(C=(c,h):\operatorname{Contr}(A)\) and \(D=(d,k):\operatorname{Contr}(B)\), there is specified contraction data for \(A\times B\) with center \((c,d)\). At \((x,y)\), its path is</p>
+  <div class="math-display">\[\operatorname{ap}_{z\mapsto(z,d)}(h(x))\cdot\operatorname{ap}_{z\mapsto(x,z)}(k(y)).\]</div>
+  <div class="proof"><p>The first path changes the first coordinate from \(c\) to \(x\), retaining \(d\) in the second coordinate. Its endpoints are \((c,d)\) and \((x,d)\). The second changes the second coordinate from \(d\) to \(y\), retaining \(x\), and reaches \((x,y)\). Their concatenation starts at the selected center and ends at the supplied pair. Product elimination makes this a family over every input pair, so it gives the required contraction for that same product type.</p></div>
+</section>
+
+<section id="retraction-data" data-formal="ttcontr-retraction-data tthom-type ttsigma-pair" data-kind="definition">
+  <h2>A retraction returns each selected image to its original input</h2>
+  <p>For types \(A,B\), <strong>retraction data from \(A\) onto \(B\)</strong> consist of supplied maps \(r:A\to B\), \(s:B\to A\), and a homotopy</p>
+  <div class="math-display">\[\varepsilon:\prod_{b:B}\bigl(r(s(b))=_B b\bigr).\]</div>
+  <p>We call \(B\) a <strong>retract</strong> of \(A\) with these data. The return law compares values at every input of \(B\). A second law \(s\circ r\sim\mathsf{id}_A\) is not required; if it is also supplied, these are the two homotopies of inverse data. Here \(s\) and \(\varepsilon\) are actual inputs, rather than an assertion from which a section must somehow be selected.</p>
+</section>
+
+<section id="retract-contraction" data-formal="ttcontr-retract-paths ttcontr-retract-paths-specification ttcontr-type ttsigma-pair" data-kind="theorem">
+  <h2>A retraction transfers the center and its paths</h2>
+  <div class="statement-box"><p>Suppose \(C=(c,h):\operatorname{Contr}(A)\) and retraction data \(r:A\to B\), \(s:B\to A\), \(\varepsilon:r\circ s\sim\mathsf{id}_B\) are supplied. Then \(B\) has specified center \(r(c)\) and contraction</p>
+    <div class="math-display">\[b\longmapsto\operatorname{ap}_r(h(s(b)))\cdot\varepsilon(b).\]</div>
+  </div>
+  <div class="proof"><p>The contraction in \(A\) gives \(h(s(b)):c=_A s(b)\). Applying \(r\) gives a path from \(r(c)\) to \(r(s(b))\). Following the supplied return path \(\varepsilon(b)\) reaches \(b\). This defines a path from the stated center to every \(b\), and packaging these fields gives contraction data for \(B\).</p><p>The direction of the center paths matters: our convention is \(h(x):c=_A x\), so no reversal of \(h(s(b))\) is needed in this formula. A mere map \(r\) without its supplied section and return homotopy would not justify the last path.</p></div>
+</section>
+
+<section id="based-total-path-space" data-formal="ttcontr-based-total-type ttcontr-based-total-paths ttcontr-based-total-computation ttcontr-type ttsigma-pair ttid-path-induction" data-kind="theorem">
+  <h2>A path with one free endpoint forms a contractible package</h2>
+  <p>For \(a:A\), define the <strong>based total path space</strong></p>
+  <div class="math-display">\[T_a:=\sum_{x:A}(a=_A x).\]</div>
+  <p>It has specified center \(\langle a,\mathsf{refl}_a\rangle\) and a contraction \(J_a\) such that</p>
+  <div class="math-display">\[J_a(\langle x,p\rangle):\langle a,\mathsf{refl}_a\rangle=_{T_a}\langle x,p\rangle,\qquad J_a(\langle a,\mathsf{refl}_a\rangle)\equiv\mathsf{refl}.\]</div>
+  <div class="proof"><p>Eliminate the supplied dependent pair as \(\langle x,p\rangle\). With \(a\) fixed, use the first displayed identity type as the motive depending on both \(x\) and \(p:a=_A x\). At \(x=a,p=\mathsf{refl}_a\), the two packages are identical. Reflexivity of \(\langle a,\mathsf{refl}_a\rangle\) supplies the base term. <a href="identity-types-and-transport#based-path-induction">Based path induction</a> constructs \(J_a\) at every pair, with the stated computation.</p><p>The result identifies whole dependent packages. Its induction allows the free endpoint to vary; it does not hold two arbitrary endpoints fixed while replacing a path by reflexivity.</p></div>
+</section>
+
+<section id="path-fibers" data-formal="ttcontr-fiber-type ttcontr-fiber-contraction-family ttsigma-first ttsigma-second" data-kind="definition">
+  <h2>A fiber stores an input and a path to the requested output</h2>
+  <p>For a native map \(f:A\to B\) and a supplied \(b:B\), the <strong>path fiber</strong> over \(b\) is</p>
+  <div class="math-display">\[\operatorname{Fib}_f(b):=\sum_{a:A}\bigl(f(a)=_B b\bigr).\]</div>
+  <p>A point \(z=\langle a,p\rangle\) of this fiber contains a candidate input \(a\) and a path \(p:f(a)=_B b\). Its first projection returns that candidate; the second projection is a witness about the actual image of that same candidate. The target \(b\) remains fixed throughout the fiber.</p>
+  <p>A <strong>family of fiber contractions</strong> for \(f\) is supplied data of type</p>
+  <div class="math-display">\[\mathcal C:\prod_{b:B}\operatorname{Contr}(\operatorname{Fib}_f(b)).\]</div>
+  <p>For each \(b\), write \(z_b:=\pi_1(\mathcal C(b))\) for its fiber center and \(k_b:=\pi_2(\mathcal C(b))\) for its contraction. Thus \(z_b\) is itself a dependent pair. The family supplies all centers and all contraction paths; the displayed product is not replaced by a list of unrelated existence assertions.</p>
+</section>
+
+<section id="identity-fibers" data-formal="ttcontr-identity-fiber-paths ttcontr-identity-fiber-computation ttcontr-type ttsigma-pair" data-kind="lemma">
+  <h2>The identity map has an explicit contraction in every fiber</h2>
+  <p>For \(\mathsf{id}_A:A\to A\) and \(b:A\), its fiber \(\sum_{a:A}(a=_A b)\) has specified center \(\langle b,\mathsf{refl}_b\rangle\) and a contraction to every \(\langle a,p\rangle\).</p>
+  <div class="proof"><p>Eliminate the fiber point as \(\langle a,p\rangle\). Fix \(a\) and use path induction on \(p:a=_A b\), with \(b\) varying. The motive asks for a path from \(\langle b,\mathsf{refl}_b\rangle\) to \(\langle a,p\rangle\) in the fiber over that \(b\). At \(b=a,p=\mathsf{refl}_a\), both packages are \(\langle a,\mathsf{refl}_a\rangle\), so reflexivity gives the base term. Induction gives the contraction, whose value at the selected center is reflexivity.</p><p>This is the other orientation of the free-endpoint construction: a fiber of identity contains paths ending at \(b\), while \(T_a\) in <a href="#based-total-path-space"></a> contains paths starting at \(a\). The two constructions have been justified with their respective variable endpoints.</p></div>
+</section>
+
+<section id="inverse-selected-by-fiber-centers" data-formal="ttcontr-selected-inverse ttcontr-selected-inverse-laws ttcontr-selected-inverse-laws-specification tthom-inverse-laws tthom-inverse-data ttsigma-pair" data-kind="theorem">
+  <h2>Fiber centers select one inverse with both required paths</h2>
+  <div class="statement-box"><p>Let \(f:A\to B\) and \(\mathcal C:\prod_b\operatorname{Contr}(\operatorname{Fib}_f(b))\) be supplied. With \(z_b,k_b\) as in <a href="#path-fibers"></a>, define</p>
+    <div class="math-display">\[g(b):=\pi_1z_b,\qquad \alpha(b):=\pi_2z_b:f(g(b))=_B b.\]</div>
+    <p>The same specified \(g:B\to A\) has unit homotopy</p>
+    <div class="math-display">\[\beta(a):=\operatorname{ap}_{\pi_1}\left(k_{f(a)}(\langle a,\mathsf{refl}_{f(a)}\rangle)\right):g(f(a))=_A a.\]</div>
+    <p>Consequently \(\langle g,\alpha,\beta\rangle:\operatorname{Inv}(f)\), with exactly these reverse-map, counit and unit fields.</p>
+  </div>
+  <div class="proof"><p>The first projection of the center \(z_b:\operatorname{Fib}_f(b)\) is an element of \(A\), so it defines \(g\) without making a further choice. The center's second field is a path from the image of that first field to \(b\); it has exactly the type asserted for \(\alpha(b)\). These paths already supply the counit.</p><p>Fix \(a:A\). The pair \(\langle a,\mathsf{refl}_{f(a)}\rangle\) is an actual point of the fiber over \(f(a)\). Its contraction path \(k_{f(a)}\) starts at the selected center of that fiber and ends at this pair. Apply the fiber's first projection, which is a map from that fixed fiber to \(A\). Its source becomes the first coordinate of the center, namely \(g(f(a))\), and its target becomes \(a\). Thus its action on the contraction path is exactly the displayed \(\beta(a)\).</p><p>The counit and unit now refer to the one map selected by the centers. They have the order and types required by <a href="pointwise-homotopies-and-inverse-programs#two-sided-inverse-data">the existing inverse-data package</a>, so its constructor gives the conclusion. This proves the stated direction from supplied fiber contractions; no converse from arbitrary inverse data, nor an additional higher coherence law, is used here.</p></div>
+</section>
+
+<section id="pairwise-without-a-center-question" data-formal="ttcontr-pairwise-type ttcontr-empty-pairwise-paths ttcontr-empty-obstruction ttcontr-from-point-and-paths" data-kind="question">
+  <h2>Can pairwise paths replace the center?</h2>
+  <p>Suppose only a family \(q:\prod_{x,y:A}(x=_A y)\) is supplied. Must \(A\) be contractible? Give a type with such a family but no contraction data.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Take \(A=\mathbf0\). For an input \(x:\mathbf0\), empty elimination supplies a value of any requested result type, so it defines a program returning a path \(x=_{\mathbf0}y\) for each \(x,y:\mathbf0\). There is no possible first input, but the dependent function is well defined.</p><p>There are no contraction data, because their first field would be a center in \(\mathbf0\), as proved in <a href="#empty-and-boolean-obstructions"></a>. Thus pairwise path data alone omit the inhabitation requirement. If an element \(a:A\) is supplied as well, <a href="#pairwise-paths-and-a-center"></a> gives contraction data with that very element as center.</p></div></details>
+</section>
+
+<section id="inhabited-fibers-question" data-formal="ttcontr-discard-to-unit ttcontr-discard-fiber-point ttcontr-discard-fiber-point-computation ttcontr-discard-fiber-obstruction ttsigma-pair ttid-reflexivity" data-kind="question">
+  <h2>Can inhabited fibers replace contractible fibers?</h2>
+  <p>Consider the unit-discard map \(d_{\mathbf2}:\mathbf2\to\mathbf1\), which sends both Booleans to \(\star\). Supply a point in every fiber. Is its fiber over \(\star\) contractible?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Eliminate the target input \(u:\mathbf1\). At \(u=\star\), choose \(\langle\mathsf{false},\mathsf{refl}_\star\rangle\). Unit elimination supplies a point for every \(u\), so every fiber is inhabited by an explicitly given program.</p><p>The fiber over \(\star\) contains both \(z_0:=\langle\mathsf{false},\mathsf{refl}_\star\rangle\) and \(z_1:=\langle\mathsf{true},\mathsf{refl}_\star\rangle\). A contraction would give a path from \(z_0\) to \(z_1\) using <a href="#pairwise-paths-and-a-center"></a>. Applying the first projection to this path would identify false with true. The ordinary-equality bridge contradicts their distinct constructors. Hence that fiber is not contractible.</p><p>A point of a fiber supplies a preimage path, but it does not compare all candidate inputs. In the main theorem it is the contraction path to \(\langle a,\mathsf{refl}\rangle\), not merely the center's existence, that produces the unit law for the selected inverse.</p></div></details>
+</section>

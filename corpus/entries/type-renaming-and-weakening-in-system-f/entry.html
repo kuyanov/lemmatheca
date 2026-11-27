@@ -1,0 +1,143 @@
+<section id="type-index-maps" data-formal="stlc-renaming-map map-identity map-composition ttnat-successor sysf-renaming-bounded sysf-renaming-bounded-zero sysf-renaming-bounded-target-zero sysf-renaming-bounded-identity sysf-renaming-bounded-successor sysf-renaming-bounded-composition sysf-collapse-not-injective" data-kind="definition">
+  <h2>A type renaming moves available outer positions</h2>
+  <p>Use the <a href="system-f-types-and-type-variable-scope#type-expressions">System F type trees</a> \(\mathsf v_i\), \(A\to B\), and \(\forall.A\), with <a href="system-f-types-and-type-variable-scope#type-scope">scope arities</a> counting available outer type positions. A <strong>type-index map</strong>, or <strong>renaming map</strong>, is a total function \(\rho:\mathbb N\to\mathbb N\). It gives the new position of each old outer variable. A renaming need not be a permutation or even injective.</p>
+  <p>For source arity \(n\) and target arity \(m\), call \(\rho\) <strong>bounded from \(n\) to \(m\)</strong> when</p>
+  <div class="math-display">\[\operatorname{Bounded}(n,m,\rho)\quad:\Longleftrightarrow\quad\forall i&lt;n,\;\rho(i)&lt;m.\]</div>
+  <p>The total map makes the recursive operation available on every finite tree; the bound is the additional hypothesis ensuring scope on a particular source arity. Values at \(i\ge n\) are unrestricted. If \(n=0\), the bound holds for every map and every \(m\), including \(m=0\). If \(n&gt;0\) and \(m=0\), it cannot hold, since the source position zero would need an image less than zero.</p>
+  <p>Write \(\operatorname{id}(i)=i\), \(s(i)=i+1\), and \((\sigma\circ\rho)(i)=\sigma(\rho(i))\). The identity is bounded from \(n\) to \(n\), successor from \(n\) to \(n+1\), and a composite is bounded from \(n\) to \(k\) whenever its two factors are bounded from \(n\) to \(m\) and from \(m\) to \(k\). Indeed the two inequalities then apply in that order. All three assertions include zero source arity.</p>
+</section>
+
+<section id="lifting-type-maps" data-formal="stlc-renaming-lift stlc-renaming-lifted-shift-values sysf-lifted-shift-third" data-kind="definition">
+  <h2>Passing a universal binder reserves position zero</h2>
+  <p>The <strong>lift</strong> of a type-index map \(\rho\) is the total map \(\rho^+\) given by</p>
+  <div class="math-display">\[\rho^+(0):=0,\qquad \rho^+(i+1):=\rho(i)+1.\]</div>
+  <p>Under a universal, zero denotes the new local binder and must remain zero. Position \(i+1\) denotes old outer position \(i\): remove that offset, apply \(\rho\), and restore the offset. These are the same index-map clauses as <a href="renaming-and-weakening-for-simply-typed-lambda-terms#lifting-a-renaming">lifting a term renaming in the simple calculus</a>, but here they concern type-variable positions and the universal constructor of a different syntax.</p>
+  <figure class="proof-figure" id="lifted-map-figure">
+    <div class="figure-image"><img src="assets/lifted-map.svg" width="520" height="290" alt="Two rows show the source and target positions beneath one universal binder. Position zero maps straight to zero. Old positions one and two map to positions rho of zero plus one and rho of one plus one. The reserved binder positions are shaded green."></div>
+    <figcaption>Lifting fixes the newly bound position and applies the old map only after passing that position.</figcaption>
+  </figure>
+  <p>For example \(s^+(0)=0\), \(s^+(1)=2\), and \(s^+(2)=3\). Thus lifting successor is different from successor itself, which would send zero to one.</p>
+</section>
+
+<section id="lifting-laws" data-formal="stlc-renaming-lift-identity stlc-renaming-lift-composition renaming-lift-successor-square sysf-renaming-bounded-lift renaming-lift-injective" data-kind="lemma">
+  <h2>Lift respects identity, composition, bounds, and injectivity</h2>
+  <p>For total maps \(\rho,\sigma\), natural arities \(n,m\), and the identity map,</p>
+  <div class="math-display">\[\operatorname{id}^+=\operatorname{id},\qquad (\sigma\circ\rho)^+=\sigma^+\circ\rho^+,\qquad \rho^+\circ s=s\circ\rho.\]</div>
+  <p>If \(\rho\) is bounded from \(n\) to \(m\), then \(\rho^+\) is bounded from \(n+1\) to \(m+1\). If \(\rho\) is injective on all natural numbers, then so is \(\rho^+\).</p>
+  <div class="proof"><p>Each map equality is pointwise. For the identity, its lift sends zero to zero and \(i+1\) to \(i+1\). For composition, both sides send zero to zero. At \(i+1\), the left side is \(\sigma(\rho(i))+1\), and the right side first gives \(\rho(i)+1\), then the same value \(\sigma(\rho(i))+1\). For the third identity, both sides at \(i\) are \(\rho(i)+1\).</p><p>For boundedness, an index below \(n+1\) is either zero or \(i+1\) with \(i&lt;n\). The image of zero is below \(m+1\). In the successor case \(\rho(i)&lt;m\) gives \(\rho(i)+1&lt;m+1\). These two cases also cover \(n=m=0\).</p><p>For injectivity, suppose \(\rho^+(i)=\rho^+(j)\). If exactly one of \(i,j\) is zero, one image is zero and the other is positive, a contradiction. If both are zero, they are equal. If \(i=a+1\) and \(j=b+1\), cancellation of successors gives \(\rho(a)=\rho(b)\); injectivity of \(\rho\) gives \(a=b\), hence \(i=j\). This exhausts the possibilities.</p></div>
+</section>
+
+<section id="structural-type-renaming" data-formal="sysf-type-renaming" data-kind="definition">
+  <h2>Renaming follows the type tree and lifts at a universal</h2>
+  <p>The <strong>renaming of a type</strong> by \(\rho\), written \(R_\rho A\), is defined by</p>
+  <div class="math-display">\[\begin{aligned}
+    R_\rho(\mathsf v_i)&amp;:=\mathsf v_{\rho(i)},\\
+    R_\rho(A\to B)&amp;:=R_\rho A\to R_\rho B,\\
+    R_\rho(\forall.A)&amp;:=\forall.(R_{\rho^+}A).
+  \end{aligned}\]</div>
+  <p>Each recursive call uses an immediate subtree, so finite-tree recursion defines a total operation. The map may change at a recursive call: under two nested universals it is \((\rho^+)^+\). An arrow changes no type positions, so it uses the same map in both children. The operation preserves the root constructor and the ordered arrangement of all arrow and universal nodes; only the variable indices can change.</p>
+  <p>We use the <a href="system-f-types-and-type-variable-scope#structural-type-induction">parameterized structural induction principle</a> for its laws. The induction predicate must quantify over all maps, and over all arities when arities occur, because the universal case calls the body hypothesis with a lifted map and a larger arity.</p>
+</section>
+
+<section id="renaming-preserves-scope" data-formal="sysf-type-renaming-scoped" data-kind="theorem">
+  <h2>Bounded renaming preserves type scope</h2>
+  <div class="statement-box"><p>For natural numbers \(n,m\), a total map \(\rho\), and a type \(A\),</p>
+    <div class="math-display">\[\operatorname{Bounded}(n,m,\rho)\ \land\ \operatorname{Scoped}(n,A)\quad\Longrightarrow\quad\operatorname{Scoped}(m,R_\rho A).\]</div>
+  </div>
+  <div class="proof"><p>Induct on \(A\), with \(n,m,\rho\) arbitrary. For \(\mathsf v_i\), its scope premise is \(i&lt;n\). Boundedness gives \(\rho(i)&lt;m\), exactly the required scope of its renamed leaf.</p><p>For \(A\to B\), the scope premise gives scope of each child at \(n\). The two child induction hypotheses with the same bounded map give scope of both renamed children at \(m\). Their conjunction is the arrow's scope.</p><p>For \(\forall.A\), the original scope is body scope at \(n+1\). The lifted map is bounded from \(n+1\) to \(m+1\) by <a href="#lifting-laws"></a>. Apply the body induction hypothesis with this map and these larger arities. It gives \(\operatorname{Scoped}(m+1,R_{\rho^+}A)\), which is precisely the scope clause for the renamed universal at \(m\). Thus every constructor preserves the stated bound.</p></div>
+</section>
+
+<section id="renaming-agreement" data-formal="sysf-type-renaming-agreement sysf-type-renaming-congr" data-kind="theorem">
+  <h2>A scoped type only observes its available outer positions</h2>
+  <p>For arity \(n\), maps \(\rho,\sigma\), and a type \(A\), suppose \(\operatorname{Scoped}(n,A)\) and \(\rho(i)=\sigma(i)\) for every \(i&lt;n\). Then</p>
+  <div class="math-display">\[R_\rho A=R_\sigma A.\]</div>
+  <p>In particular, pointwise equal maps give equal renamings of every type, without a scope assumption.</p>
+  <div class="proof"><p>For the scoped assertion, induct on the tree with \(n,\rho,\sigma\) arbitrary. At \(\mathsf v_i\), scope supplies \(i&lt;n\), so the two image indices agree. For an arrow, both children are scoped at \(n\); their induction hypotheses make the corresponding renamed children equal, hence the renamed arrows equal.</p><p>For a universal body, scope is at \(n+1\). The lifted maps agree on all indices below \(n+1\): at zero they both give zero; at \(i+1&lt;n+1\), one has \(i&lt;n\), so \(\rho(i)+1=\sigma(i)+1\). The body induction hypothesis gives equal renamed bodies, and adding the universal constructor preserves that equality.</p><p>For pointwise equal maps, the scoped agreement hypothesis holds at every arity. Every finite type is scoped at its <a href="system-f-types-and-type-variable-scope#minimality-and-closedness">computed least bound</a>, so the first assertion applies to every type. No bound on the maps' target values is needed for either equality.</p></div>
+</section>
+
+<section id="identity-and-composition" data-formal="sysf-type-renaming-identity sysf-type-renaming-composition" data-kind="theorem">
+  <h2>Renaming acts by identity and composition</h2>
+  <div class="statement-box"><p>For every type \(A\) and total maps \(\rho,\sigma\),</p>
+    <div class="math-display">\[R_{\operatorname{id}}A=A,\qquad R_\sigma(R_\rho A)=R_{\sigma\circ\rho}A.\]</div>
+  </div>
+  <p>These are literal tree equalities, even for unscoped trees and maps which merge indices.</p>
+  <div class="proof"><p>For identity, induct on \(A\). At a variable the image index is unchanged. At an arrow, the two child identities give the original arrow. At a universal, the operation uses \(\operatorname{id}^+=\operatorname{id}\); the body induction hypothesis therefore gives the original body, and the enclosing universal is unchanged.</p><p>For composition, induct on \(A\) with both maps arbitrary. At \(\mathsf v_i\), each side is \(\mathsf v_{\sigma(\rho(i))}\). At an arrow, apply the child composition identities and reconstruct the arrow. At a universal, the left side is \(\forall.(R_{\sigma^+}(R_{\rho^+}A))\). The body induction hypothesis turns its body into \(R_{\sigma^+\circ\rho^+}A\). The lift-composition equality in <a href="#lifting-laws"></a> identifies this map with \((\sigma\circ\rho)^+\); agreement for equal maps then identifies the body with the right side's body. The universal constructors now agree as well.</p></div>
+</section>
+
+<section id="closed-types-fixed" data-formal="sysf-type-renaming-closed sysf-example-i sysf-example-i-closed sysf-example-k sysf-example-k-closed" data-kind="lemma">
+  <h2>Every outer renaming fixes a closed type</h2>
+  <p>If \(\operatorname{Closed}(A)\), then \(R_\rho A=A\) for every total map \(\rho\). In particular the closed types \(I=\forall.(\mathsf v_0\to\mathsf v_0)\) and \(K=\forall.\forall.(\mathsf v_1\to\mathsf v_0\to\mathsf v_1)\) are fixed.</p>
+  <div class="proof"><p>Closedness is scope at zero. There is no index \(i&lt;0\), so \(\rho\) and the identity agree at every available outer position, regardless of their values elsewhere. Scoped agreement gives \(R_\rho A=R_{\operatorname{id}}A\), and the identity law gives \(R_{\operatorname{id}}A=A\). The two named examples are closed by the <a href="system-f-types-and-type-variable-scope#scope-examples">earlier scope calculations</a>, so they satisfy the result.</p></div>
+  <p>This statement does not say that a closed tree has no indices. Its bound occurrences remain unchanged because each intervening lift protects the appropriate local binder.</p>
+</section>
+
+<section id="type-weakening" data-formal="sysf-type-weakening sysf-weaken-open-universal sysf-example-o" data-kind="definition">
+  <h2>Weakening inserts a fresh newest outer type variable</h2>
+  <p>The <strong>weakening</strong> of a type \(A\) is \(W A:=R_s A\), where \(s(i)=i+1\). It inserts one new available position before all old outer positions. Its first equations are</p>
+  <div class="math-display">\[W\mathsf v_i=\mathsf v_{i+1},\qquad W(A\to B)=W A\to W B,\qquad W(\forall.A)=\forall.(R_{s^+}A).\]</div>
+  <p>The last body is not generally \(W A\). The universal's own bound position stays zero, while the old outer positions move past the newly inserted position. For example,</p>
+  <div class="math-display">\[W\bigl(\forall.(\mathsf v_0\to\mathsf v_1)\bigr)=\forall.(\mathsf v_0\to\mathsf v_2).\]</div>
+  <p>Its bound leaf stays zero and its free leaf moves from one to two. In particular the result uses no outer position zero, though it still requires enough positions to reach the moved old variable. This operation changes indices, whereas <a href="system-f-types-and-type-variable-scope#scope-monotonicity">scope monotonicity</a> increases the available arity without changing a tree.</p>
+</section>
+
+<section id="weakening-renaming-square" data-formal="sysf-type-renaming-weakening-square sysf-type-renaming-scoped sysf-renaming-bounded-lift sysf-renaming-bounded-successor" data-kind="lemma">
+  <h2>Renaming after insertion uses the lifted map</h2>
+  <p>For every total map \(\rho\) and type \(A\),</p>
+  <div class="math-display">\[R_{\rho^+}(W A)=W(R_\rho A).\]</div>
+  <p>When \(\rho\) is bounded from \(n\) to \(m\) and \(A\) is scoped at \(n\), both sides are scoped at \(m+1\). This includes \(n=m=0\).</p>
+  <div class="proof"><p>By composition the left side is \(R_{\rho^+\circ s}A\), and the right side is \(R_{s\circ\rho}A\). The two index maps are equal because both send \(i\) to \(\rho(i)+1\), as proved in <a href="#lifting-laws"></a>. Map agreement therefore gives the displayed tree equality.</p><p>For the scope assertion, successor takes arity \(n\) to \(n+1\), and \(\rho^+\) takes \(n+1\) to \(m+1\). Scope preservation twice checks the left side. Alternatively \(\rho\) first takes \(n\) to \(m\), then successor takes \(m\) to \(m+1\), checking the right side. The inserted positions supply the one position required when either old arity is zero.</p></div>
+</section>
+
+<section id="scope-reflection" data-formal="sysf-type-renaming-scope-reflection" data-kind="lemma">
+  <h2>A map reflecting bounds also reflects type scope</h2>
+  <p>Let \(n,m\) be natural numbers and \(\rho\) a total map satisfying \(\rho(i)&lt;m\Longrightarrow i&lt;n\) for every natural number \(i\). Then for every type \(A\),</p>
+  <div class="math-display">\[\operatorname{Scoped}(m,R_\rho A)\quad\Longrightarrow\quad\operatorname{Scoped}(n,A).\]</div>
+  <p>The hypothesis is about every index, not only those already known below \(n\). It asks for no injectivity.</p>
+  <div class="proof"><p>Induct on \(A\), keeping the map and arities arbitrary. At a variable, the renamed scope says \(\rho(i)&lt;m\), so reflection gives \(i&lt;n\). For an arrow, invert the two target scope premises, apply the two child induction hypotheses with the same reflection condition, and reconstruct the original arrow scope.</p><p>For a universal, the renamed body's scope is at \(m+1\). Its map \(\rho^+\) reflects that bound into \(n+1\). Indeed zero is below \(n+1\). For a successor \(i+1\), the hypothesis \(\rho(i)+1&lt;m+1\) cancels to \(\rho(i)&lt;m\); reflection gives \(i&lt;n\), hence \(i+1&lt;n+1\). Apply the body induction hypothesis with this lifted condition, obtaining original body scope at \(n+1\). This is the original universal's scope at \(n\), completing the induction.</p></div>
+</section>
+
+<section id="weakening-scope-iff" data-formal="sysf-type-weakening-scope-iff sysf-type-renaming-closed sysf-type-scope-monotone" data-kind="theorem">
+  <h2>Weakening preserves and reflects the exact available arity</h2>
+  <div class="statement-box"><p>For every type \(A\) and every natural arity \(n\), including zero,</p>
+    <div class="math-display">\[\operatorname{Scoped}(n+1,W A)\quad\Longleftrightarrow\quad\operatorname{Scoped}(n,A).\]</div>
+  </div>
+  <div class="proof"><p>Successor is bounded from \(n\) to \(n+1\), so scope preservation proves the implication from right to left. Conversely, \(s(i)&lt;n+1\) says \(i+1&lt;n+1\), equivalent to \(i&lt;n\). Thus successor satisfies the reflection hypothesis from \(n+1\) back to \(n\), and <a href="#scope-reflection"></a> proves the implication from left to right. Both elementary comparisons remain valid at \(n=0\).</p></div>
+  <p>For a closed \(A\), weakening gives the same tree by <a href="#closed-types-fixed"></a>, and that tree is scoped at both zero and one. The equivalence does not claim that the least sufficient arity always increases: unused new positions need not increase a closed type's least bound.</p>
+</section>
+
+<section id="renaming-injective" data-formal="sysf-type-renaming-injective sysf-type-weakening-injective" data-kind="theorem">
+  <h2>An injective index map cannot collapse type trees</h2>
+  <p>If \(\rho:\mathbb N\to\mathbb N\) is injective, then \(R_\rho A=R_\rho B\) implies \(A=B\) for all types \(A,B\). In particular,</p>
+  <div class="math-display">\[W A=W B\quad\Longleftrightarrow\quad A=B.\]</div>
+  <div class="proof"><p>Induct on \(A\), with the injective map and comparison tree \(B\) arbitrary. Renaming retains every root constructor. If \(A\) and \(B\) have different root constructors, their renamed trees therefore have different roots and cannot be equal.</p><p>If both roots are variables, their equality gives \(\rho(i)=\rho(j)\); map injectivity gives \(i=j\), so the original leaves are equal. If both are arrows, constructor inversion gives equality of their renamed input children and of their renamed output children. Apply the two child induction hypotheses to recover equality of both original children, and reconstruct the original arrows.</p><p>If both are universals, constructor inversion gives \(R_{\rho^+}A=R_{\rho^+}B\) for their bodies. The lifted map is injective by <a href="#lifting-laws"></a>, so the body induction hypothesis recovers equality of the original bodies. Reattaching the universal gives equality of the original trees. This treats all equal-root cases as well as all different-root cases.</p><p>Successor is injective because equality of successors cancels. Hence weakening is injective. Equality of original trees also gives equality after applying any function, proving the reverse implication of the displayed equivalence.</p></div>
+</section>
+
+<section id="weakened-list-lookup" data-formal="ttlist-map stlc-optional-context-lookup list-optional-lookup-map option-map-injective-equality sysf-type-weakening-injective ttlist-length-map list-map-injective-equality" data-kind="lemma">
+  <h2>Lookup in a weakened list reflects the original type</h2>
+  <p>Let \(\Gamma=[A_0,\ldots,A_{r-1}]\) be any finite list of types, and let \(\Gamma[i]?\) mean \(\operatorname{some}(A_i)\) when \(i&lt;r\), and \(\operatorname{none}\) otherwise. Write \(\operatorname{map}(W,\Gamma)\) for the list obtained by weakening each type. For every natural \(i\) and every type \(A\),</p>
+  <div class="math-display">\[\operatorname{map}(W,\Gamma)[i]?=\operatorname{some}(W A)\quad\Longleftrightarrow\quad\Gamma[i]?=\operatorname{some}(A).\]</div>
+  <p>The transformed list has the same length as \(\Gamma\). Its lookup at \(i\) is obtained by applying \(W\) to a present value, or retaining an absent value. Also \(\operatorname{map}(W,\Gamma)=\operatorname{map}(W,\Delta)\) implies \(\Gamma=\Delta\).</p>
+  <div class="proof"><p>Mapping retains one list node per original list node, so induction on the list gives equality of lengths. For the lookup assertion, induction on the list with \(i\) arbitrary gives the stronger formula that mapped lookup is \(\operatorname{none}\) when original lookup is \(\operatorname{none}\), and \(\operatorname{some}(W B)\) when original lookup is \(\operatorname{some}(B)\). For an empty list every lookup is absent. For a nonempty list and \(i=0\), lookup selects the respective original and weakened heads. For \(i=j+1\), lookup passes both heads and the tail induction hypothesis applies at \(j\). These are all cases.</p><p>If original lookup is absent, mapped lookup is absent and neither side of the displayed equivalence holds. If it is \(\operatorname{some}(B)\), the left side says \(W B=W A\), equivalent by injectivity to \(B=A\); this is exactly the right side. For equality of two mapped lists, distinct empty/nonempty shapes cannot agree. Two nonempty mapped lists have equal weakened heads and equal mapped tails; injectivity recovers equal heads and induction recovers equal tails. Thus the original lists are equal, including when both are empty.</p></div>
+  <p>This list operation adds no term assumption and shifts no list index. It adjusts each stored type when a new type variable becomes available; the stored types and the positions at which they are looked up are different data.</p>
+</section>
+
+<section id="bounded-exchange" data-formal="stlc-exchange-map stlc-exchange-map-involutive sysf-exchange-bounded sysf-exchange-not-bounded-one sysf-type-exchange-involutive sysf-exchange-type sysf-exchange-type-scoped sysf-exchange-type-renamed sysf-type-renaming-scoped" data-kind="lemma">
+  <h2>Exchanging two outer positions leaves local binders alone</h2>
+  <p>Define the total <strong>exchange map</strong> \(e\) by \(e(0)=1\), \(e(1)=0\), and \(e(i+2)=i+2\). For every \(n\ge2\), it is bounded from \(n\) to \(n\), and \(e\circ e=\operatorname{id}\). Consequently \(R_e(R_e A)=A\) for every type \(A\), and \(R_e\) preserves scope at every arity \(n\ge2\).</p>
+  <p>For the exact tree \(E:=\forall.(\mathsf v_0\to(\mathsf v_1\to\mathsf v_2))\), scoped at outer arity two,</p>
+  <div class="math-display">\[R_e E=\forall.(\mathsf v_0\to(\mathsf v_2\to\mathsf v_1)).\]</div>
+  <div class="proof"><p>For boundedness, an input zero maps to one, which is below \(n\) when \(n\ge2\). Input one maps to zero, also below \(n\). Every remaining input is unchanged and therefore stays below \(n\). Applying \(e\) twice sends zero back to zero, one back to one, and each other input to itself, proving the involution. Composition and identity of renaming now give \(R_e(R_e A)=R_{e\circ e}A=A\). Scope preservation applies to the stated bound.</p><p>The body of \(E\) is checked at arity three and its indices zero, one, two all lie below three. Its renaming uses \(e^+\): zero stays zero, one goes to \(e(0)+1=2\), and two goes to \(e(1)+1=1\). The displayed arrow tree follows from these three leaf calculations. The local universal binder has not moved; the two free outer positions have exchanged.</p></div>
+  <p>The exchange is not bounded from arity one to itself: it sends the available zero to the unavailable one. Thus an involution on all indices is not automatically a scope-preserving map at every finite arity.</p>
+</section>
+
+<section id="capture-without-lift" data-formal="sysf-weaken-open-universal sysf-unlifted-successor-body sysf-unlifted-successor-distinct sysf-collapse-index-map sysf-collapse-bounded-one sysf-collapse-open-renaming sysf-unlifted-collapse-body sysf-unlifted-collapse-distinct sysf-example-o-scoped sysf-example-o-not-closed sysf-example-i-closed sysf-substitution-example-capture-correct sysf-substitution-example-capture-faulty sysf-substitution-example-capture-distinct" data-kind="question">
+  <h2>What fails if a map is reused unchanged under a binder?</h2>
+  <p>For \(O:=\forall.(\mathsf v_0\to\mathsf v_1)\), compare its correct weakening with the proposed calculation \(\forall.(R_s(\mathsf v_0\to\mathsf v_1))\). Next use the map \(c(i)=0\) for every \(i\), and compare \(R_c O\) with \(\forall.(R_c(\mathsf v_0\to\mathsf v_1))\). Which occurrences have changed their binders?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Correct weakening uses \(s^+\) in the body and gives \(\forall.(\mathsf v_0\to\mathsf v_2)\). The proposed unlifted use of \(s\) gives \(\forall.(\mathsf v_1\to\mathsf v_2)\). Its first leaf now refers to an outer position instead of to the universal's binder. The distinct zero and one leaves show these trees are unequal by literal constructor inversion.</p><p>For the constant map, \(c^+(0)=0\) and \(c^+(1)=1\), so correct renaming gives \(R_c O=\forall.(\mathsf v_0\to\mathsf v_1)=O\). Both old outer position zero and its image zero refer to an outer variable. Reusing \(c\) unchanged inside gives \(\forall.(\mathsf v_0\to\mathsf v_0)\): the original free occurrence has become bound by the universal. This is capture, and the unequal second leaves again prove literal inequality. The correct operation has kept the old outer occurrence outside the binder, even though the same digit zero names its outer position before entering the body.</p><p>Here \(c\) is bounded from arity one to arity one, and \(O\) is scoped at one but not zero. Correct renaming preserves that outer reference; the erroneous result in the second calculation is closed. Merely obtaining a well-scoped result would therefore not detect the mistake. A <a href="capture-avoiding-type-substitution-in-system-f#capture-without-image-weakening">substitution counterexample</a> shows why inserting a larger type image also requires weakening every old image.</p></div></details>
+</section>
+
+<section id="agreement-beyond-arity" data-formal="map-identity sysf-skip-after-zero-map sysf-skip-after-zero-not-identity sysf-skip-after-zero-open-renaming sysf-skip-after-zero-variable sysf-var-one-not-scoped-one sysf-var-one-scoped-two sysf-type-renaming-identity sysf-type-renaming-agreement sysf-example-o" data-kind="question">
+  <h2>Can different total maps give the same renamed open type?</h2>
+  <p>Let \(p(i)=i\), and let \(q(0)=0\), \(q(i+1)=i+2\). For \(O:=\forall.(\mathsf v_0\to\mathsf v_1)\), calculate \(R_p O\) and \(R_q O\). Does their equality imply \(p=q\)? What happens for the type \(\mathsf v_1\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The type \(O\) is scoped at arity one, so it can only observe the outer position zero. The maps agree at zero: both return zero. Scoped agreement gives \(R_p O=R_q O\), and identity gives \(R_p O=O\). Directly, both lifts send zero to zero and one to one, reproducing the two leaves of \(O\).</p><p>The maps nevertheless differ at one: \(p(1)=1\), while \(q(1)=2\). Accordingly \(R_p\mathsf v_1=\mathsf v_1\) and \(R_q\mathsf v_1=\mathsf v_2\), which are unequal. This variable is not scoped at arity one; it is scoped at two, where the two maps no longer agree throughout the available prefix. Agreement on a given scoped tree's available positions suffices for its renaming equality, but equality for that one tree cannot reconstruct values it never observes.</p></div></details>
+</section>

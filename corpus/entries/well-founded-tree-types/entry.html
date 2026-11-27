@@ -1,0 +1,119 @@
+<section id="w-signature" data-formal="ttw-type ttw-sup ttwd-decode-encode-natural ttwd-encode-decode-natural ttwd-decode-encode-list ttwd-encode-decode-list" data-kind="definition">
+  <h2>A label determines the type of its branch positions</h2>
+  <p>Let \(A:\mathcal U_u\) and \(B:A\to\mathcal U_v\). A <strong>tree signature</strong> consists of the label type \(A\) and the <strong>arity family</strong> \(B\). A position \(b:B(a)\) names one child of a node labeled \(a\); the arity need not be a natural number. The <strong>well-founded tree type</strong></p>
+  <div class="math-display">\[W(A,B):\mathcal U_{\max(u,v)}\]</div>
+  <p>is the native inductive type with constructor</p>
+  <div class="math-display">\[\mathsf{sup}:\prod_{a:A}\bigl(B(a)\to W(A,B)\bigr)\to W(A,B).\]</div>
+  <p>Thus \(\mathsf{sup}(a,f)\) has root label \(a\) and child \(f(b)\) at position \(b\). Both the type of positions and the function supplying children matter: specifying only the root label does not specify a tree. We use the existing native type \(\mathrm{WType}\,B\), whose constructor is \(\mathrm{WType.mk}\); \(W(A,B)\) and \(\mathsf{sup}\) are mathematical notation for these objects. Universes and <a href="dependent-function-types#pi-rules">dependent products</a> have the same meaning as for native dependent functions. Equality below is native equality, and \(\equiv\) denotes definitional computation. The <a href="natural-numbers-and-lists-as-w-types#natural-round-trips">natural-number</a> and <a href="natural-numbers-and-lists-as-w-types#list-round-trips">list</a> signatures admit explicit mutually inverse conversions to their native data types.</p>
+</section>
+
+<section id="dependent-elimination" data-formal="ttw-dependent-eliminator ttw-eliminator-computation" data-kind="definition">
+  <h2>The eliminator receives a result at every child</h2>
+  <p>Write \(W=W(A,B)\). Given a family \(E:W\to\mathcal U_w\), a <strong>dependent tree step</strong> has type</p>
+  <div class="math-display">\[e:\prod_{a:A}\prod_{f:B(a)\to W}\left(\prod_{b:B(a)}E(f(b))\right)\to E(\mathsf{sup}(a,f)).\]</div>
+  <p>The <strong>dependent tree eliminator</strong> returns \(\mathsf{ind}_E(e):\prod_{t:W}E(t)\). Its constructor computation is</p>
+  <div class="math-display">\[\mathsf{ind}_E(e)(\mathsf{sup}(a,f))\equiv e\left(a,f,\lambda b.\mathsf{ind}_E(e)(f(b))\right).\]</div>
+  <p>The native recursor also permits proposition-valued motives. To obtain structural induction, let \(E(t)\) be the assertion to prove. Its step is supplied simultaneously with \(E(f(b))\) for every \(b:B(a)\), including infinitely many positions when the arity is infinite. To obtain a program with varying output type, retain the full type-valued family. The input \(f\) contains the actual children, while the last input contains the recursively computed results; these have different types and cannot be interchanged.</p>
+</section>
+
+<section id="root-and-children" data-formal="ttw-destructor ttw-constructor-from-package" data-kind="definition">
+  <h2>The destructor packages a root with its dependent child function</h2>
+  <p>The <strong>tree destructor</strong> is the map</p>
+  <div class="math-display">\[D:W\to\sum_{a:A}(B(a)\to W),\qquad D(\mathsf{sup}(a,f))\equiv\langle a,f\rangle.\]</div>
+  <p>It is defined by one constructor case, using the <a href="dependent-pair-types#sigma-rules">dependent pair type</a>. The <strong>root</strong> of \(t\) is \(D(t).1\), and its <strong>child function</strong> is \(D(t).2:B(D(t).1)\to W\). The function's domain therefore depends on the root returned by the same package. Conversely define \(S(\langle a,f\rangle)=\mathsf{sup}(a,f)\). These maps are the native \(\mathrm{WType.toSigma}\) and \(\mathrm{WType.ofSigma}\).</p>
+</section>
+
+<section id="tree-reconstruction" data-formal="ttw-tree-reconstruction ttw-package-reconstruction" data-kind="lemma">
+  <h2>Reassembling the returned root and children recovers the tree</h2>
+  <p>For every \(t:W\) and every \(p:\sum_{a:A}(B(a)\to W)\),</p>
+  <div class="math-display">\[S(D(t))=t,\qquad D(S(p))=p.\]</div>
+  <div class="proof"><p>Eliminate \(t\). In its sole case \(t=\mathsf{sup}(a,f)\), the first expression computes to \(\mathsf{sup}(a,f)\). For the second law, eliminate the dependent pair as \(\langle a,f\rangle\); the expression computes to that same pair. Both equalities are reflexivity after these case splits. No comparison between child functions in different fibers is required: each reconstruction uses the root and children from one package.</p></div>
+</section>
+
+<section id="nullary-leaves" data-formal="ttw-leaf-predicate ttw-specified-leaf ttw-specified-leaf-is-leaf" data-kind="definition">
+  <h2>An empty arity constructs a leaf</h2>
+  <p>A <strong>leaf</strong> is a node whose arity type is empty. More precisely, given \(a:A\) and an emptiness function \(z:B(a)\to\mathbf0\), define the <strong>specified leaf</strong></p>
+  <div class="math-display">\[\mathsf{leaf}(a,z):=\mathsf{sup}(a,\lambda b.\mathsf{elim}_{\mathbf0}(z(b))).\]</div>
+  <p><a href="products-unit-and-empty-types#empty-rules">Empty-type elimination</a> supplies the required result in \(W\) at the impossible input \(b\); there is no recursively required tree to construct. In particular, an available label with empty arity makes \(W\) inhabited. Merely having a label does not suffice when its arity has positions.</p>
+</section>
+
+<section id="inhabited-arities" data-formal="ttw-inhabited-arities-empty" data-kind="theorem">
+  <h2>A supplied position at every label rules out every tree</h2>
+  <p>If \(c:\prod_{a:A}B(a)\) is supplied, then \(W(A,B)\) is empty.</p>
+  <div class="proof"><p>Use tree induction with the constant assertion \(\bot\). At \(\mathsf{sup}(a,f)\), the induction hypotheses are \(h:\prod_{b:B(a)}\bot\). Apply \(h\) to the supplied position \(c(a)\). This produces \(\bot\), completing the step and hence an impossibility proof for every tree. The data \(c\) select a position uniformly; this argument uses that data directly and needs no additional choice of a child.</p></div>
+  <p>For example, if there is one label and its arity is the unit type, the only proposed nodes would require another tree as a child. The inductive type contains no such endless spine. This conclusion is stronger than saying that it has no leaves: it has no elements at all under the stated supplied-position hypothesis.</p>
+</section>
+
+<section id="fold-algebra" data-formal="ttw-fold ttw-fold-computation ttpoly-fold-homomorphism ttpoly-fold-fusion ttw-fold-uniqueness ttpoly-hom-clauses" data-kind="definition">
+  <h2>An algebra combines the recursive results into one value</h2>
+  <p>For a type \(C:\mathcal U_w\), a <strong>tree algebra on \(C\)</strong> is a map</p>
+  <div class="math-display">\[\alpha:\left(\sum_{a:A}(B(a)\to C)\right)\to C.\]</div>
+  <p>Its <strong>fold</strong> \(F_\alpha:W\to C\) is the native function \(\mathrm{WType.elim}\,C\,\alpha\), with defining equation</p>
+  <div class="math-display">\[F_\alpha(\mathsf{sup}(a,f))\equiv\alpha\langle a,\lambda b.F_\alpha(f(b))\rangle.\]</div>
+  <p>This is dependent elimination with constant motive \(C\) and step \(e(a,f,g)=\alpha\langle a,g\rangle\). The fold step sees the label and all computed child values; it need not inspect the original children. By contrast, the general dependent eliminator may use both \(f\) and its recursively obtained results. At a nullary label the function of results has empty domain, so the algebra must supply a value without any child result. The <a href="polynomial-type-operators-and-w-tree-algebras#ordinary-initial-property">ordinary initial algebra property</a> restates fold uniqueness as preservation of the constructor algebra; a preserving map between result algebras then gives <a href="polynomial-type-operators-and-w-tree-algebras#fold-fusion">W-fold fusion</a>.</p>
+</section>
+
+<section id="recursion-uniqueness" data-formal="ttw-dependent-uniqueness ttw-fold-uniqueness native-function-extensionality function-application-preserves-equality" data-kind="theorem">
+  <h2>The dependent recurrence determines its section uniquely</h2>
+  <div class="statement-box"><p>Let \(E\) and \(e\) be as in <a href="#dependent-elimination"></a>. Suppose \(g,h:\prod_{t:W}E(t)\) satisfy, for every \(a,f\),</p>
+    <div class="math-display">\[g(\mathsf{sup}(a,f))=e(a,f,\lambda b.g(f(b))),\]</div>
+    <div class="math-display">\[h(\mathsf{sup}(a,f))=e(a,f,\lambda b.h(f(b))).\]</div>
+    <p>Then \(g=h\), using native dependent function extensionality. In particular, any \(q:W\to C\) satisfying the fold equation for \(\alpha\) equals \(F_\alpha\).</p>
+  </div>
+  <div class="proof"><p>First prove \(g(t)=h(t)\) by tree induction. At \(t=\mathsf{sup}(a,f)\), the hypotheses give \(g(f(b))=h(f(b))\) for every \(b\). Native dependent function extensionality turns these pointwise equalities into equality of the two functions supplied as the last argument of \(e(a,f,-)\). Applying that function preserves equality. The two assumed recurrence equations now identify \(g(t)\) and \(h(t)\) with these equal outputs. This completes the induction. A second application of dependent function extensionality gives \(g=h\). For the fold, specialize to constant \(E=C\); its defining computation supplies the recurrence for \(F_\alpha\).</p></div>
+  <p>The extensionality used here concerns actual native functions and ordinary equality. This is the native adaptation of the W-type uniqueness argument; it does not assert derivability of function extensionality in a separately encoded intensional calculus.</p>
+</section>
+
+<section id="immediate-child" data-formal="ttw-immediate-child ttw-constructor-child" data-kind="definition">
+  <h2>The child relation points from a child to its parent</h2>
+  <p>The <strong>immediate-child relation</strong> on \(W\) is</p>
+  <div class="math-display">\[s\prec t\quad:\!\Longleftrightarrow\quad\exists b:B(D(t).1)\; D(t).2(b)=s.\]</div>
+  <p>Thus \(f(b)\prec\mathsf{sup}(a,f)\) for every position \(b:B(a)\). This is the predecessor convention of <a href="well-founded-recursion-and-accessibility#accessible-elements">accessibility</a>: the first argument is the smaller tree at which a recursive call is permitted. Different positions may contain the same child, and the relation records only that some position contains it.</p>
+</section>
+
+<section id="children-well-founded" data-formal="ttw-child-accessibility ttw-child-well-founded ttwf-no-infinite-descent" data-kind="theorem">
+  <h2>Every tree is accessible for its immediate-child relation</h2>
+  <div class="statement-box"><p>The relation \(\prec\) is well founded: for every \(t:W\), \(\operatorname{Acc}_{\prec}(t)\). In particular it has no infinite descending chain starting at any tree.</p></div>
+  <div class="proof"><p>Induct on the tree. At \(\mathsf{sup}(a,f)\), the simultaneous induction hypotheses assert that every \(f(b)\) is accessible. The accessibility constructor asks for accessibility of any \(s\prec\mathsf{sup}(a,f)\). Such a relation proof supplies \(b\) and an equality \(f(b)=s\); transport the induction hypothesis along that equality. This constructs accessibility of the parent, and induction covers every tree. The <a href="well-founded-recursion-and-accessibility#no-infinite-descent">absence of infinite descent from an accessible element</a> gives the last assertion.</p></div>
+  <p>This proof allows arbitrary arity types. It does not produce a single natural-number bound on the lengths of all branches below one tree.</p>
+</section>
+
+<section id="binary-signature" data-formal="ttw-binary-labels ttw-binary-arities ttw-binary-tip ttw-binary-fork ttw-leaf-count-algebra ttw-leaf-count" data-kind="definition">
+  <h2>A genuinely branching signature gives binary trees</h2>
+  <p>Take labels \(A=\{\mathsf{tip},\mathsf{fork}\}\), with \(B(\mathsf{tip})=\mathbf0\) and \(B(\mathsf{fork})=\mathbf2\). Let \(T=W(A,B)\). Define the <strong>binary leaf</strong> \(L\) by the nullary construction at \(\mathsf{tip}\), and the <strong>binary fork</strong></p>
+  <div class="math-display">\[\mathsf{fork}(s,t):=\mathsf{sup}(\mathsf{fork},\lambda b.\;\text{if }b=\mathsf{false}\text{ then }s\text{ else }t).\]</div>
+  <p>Both inputs are recursive children: the false position contains \(s\), and the true position contains \(t\). Define the <strong>leaf-count algebra</strong> on \(\mathbb N\) by</p>
+  <div class="math-display">\[\alpha\langle\mathsf{tip},r\rangle=1,\qquad \alpha\langle\mathsf{fork},r\rangle=r(\mathsf{false})+r(\mathsf{true}).\]</div>
+  <p>The <strong>leaf-count program</strong> is \(\ell=F_\alpha:T\to\mathbb N\). The dependent type of \(r\) ensures that the second clause may use the two positions and the first clause cannot call a child. This is recursion on a branching W-type, rather than a list or a unary function representation.</p>
+</section>
+
+<section id="binary-computations" data-formal="ttw-three-leaf-tree ttw-leaf-count-tip ttw-leaf-count-fork ttw-leaf-count-three ttw-leaf-count-positive" data-kind="lemma">
+  <h2>The specified fold counts both branches</h2>
+  <p>For all \(s,t:T\),</p>
+  <div class="math-display">\[\ell(L)=1,\qquad \ell(\mathsf{fork}(s,t))=\ell(s)+\ell(t).\]</div>
+  <p>For the specified tree \(t_3=\mathsf{fork}(L,\mathsf{fork}(L,L))\), one has \(\ell(t_3)=3\). Moreover, \(1\le\ell(t)\) for every \(t:T\).</p>
+  <div class="proof"><p>The first two equations unfold the fold at its constructor. The fork algebra receives exactly \(\ell(s)\) and \(\ell(t)\) at the two positions, so the concrete computation is \(1+(1+1)=3\). For positivity, induct on an arbitrary tree. At a tip the result is one. At a fork the induction hypotheses at false and true give positive values for both summands; their sum is at least one. These cases exhaust the label type, proving the invariant for the same defined fold.</p></div>
+</section>
+
+<section id="dependent-leaf-address" data-formal="ttw-leaf-address ttw-leftmost-address ttw-leaf-address-tip ttw-leaf-address-fork" data-kind="definition">
+  <h2>A dependent program returns an address valid in its input tree</h2>
+  <p>For \(t:T\), define its <strong>leaf-address type</strong> \(\operatorname{Addr}(t)\) by tree elimination into a universe, with constructor rules</p>
+  <div class="math-display">\[\operatorname{Addr}(L)=\mathbf1,\qquad \operatorname{Addr}(\mathsf{fork}(s,t))=\operatorname{Addr}(s)+\operatorname{Addr}(t).\]</div>
+  <p>At an arbitrary tip constructor use \(\mathbf1\), and at an arbitrary fork with child function \(f\) use \(\operatorname{Addr}(f(\mathsf{false}))+\operatorname{Addr}(f(\mathsf{true}))\). Thus the type is defined on every constructor, not only the displayed abbreviations. The unit value is the empty address at a leaf. A left injection records a first step to the false child, and a right injection a first step to the true child, followed in either case by an address valid in that child.</p>
+  <p>The <strong>leftmost-address program</strong> \(m:\prod_{t:T}\operatorname{Addr}(t)\) uses the dependent eliminator: at a tip return the unit value, and at a fork return the left injection of the recursive result at false. Both branches supply hypotheses, but this step chooses one of them. Its output type depends on the whole input tree.</p>
+</section>
+
+<section id="address-computations" data-formal="ttw-leftmost-tip ttw-leftmost-fork ttw-leftmost-three" data-kind="lemma">
+  <h2>The address program follows the specified left branch</h2>
+  <p>One has \(m(L)\equiv\star\) and \(m(\mathsf{fork}(s,t))\equiv\mathsf{inl}(m(s))\). In particular, \(m(t_3)=\mathsf{inl}(\star)\) in \(\operatorname{Addr}(t_3)=\mathbf1+(\mathbf1+\mathbf1)\).</p>
+  <div class="proof"><p>The tip equation is the unit-valued clause of the dependent step. At a fork, the false child is exactly \(s\), so the step returns the left injection of \(m(s)\). Substitute the definition of \(t_3\) and the tip equation to obtain the displayed value. The two unused right leaves still appear in the address type, through its right summand. This computation identifies a value in the dependent output type rather than merely asserting the existence of some leaf.</p></div>
+</section>
+
+<section id="unbounded-branch-depths" data-formal="ttw-infinitary-labels ttw-infinitary-arities ttw-zero-spine ttw-next-spine ttw-finite-spines ttw-unbounded-tree ttw-finite-child-chain ttw-spine-chain ttw-unbounded-chain ttw-spine-rank-bound ttw-no-natural-rank ttw-child-well-founded" data-kind="question">
+  <h2>Must every tree have a finite height bound?</h2>
+  <p>Does well-foundedness imply a natural-number rank that strictly decreases from each parent to every child? Consider a signature with labels \(\mathsf{end},\mathsf{next},\mathsf{many}\) of respective arities \(\mathbf0,\mathbf1,\mathbb N\). Construct a tree showing the obstruction.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>Let \(Z\) be the nullary tree at \(\mathsf{end}\), and let \(N(t)=\mathsf{sup}(\mathsf{next},\lambda\_.t)\). Define \(p_0=Z\) and \(p_{n+1}=N(p_n)\) by natural-number recursion. Finally put \(U=\mathsf{sup}(\mathsf{many},\lambda n.p_n)\). Each of its numbered children is an already constructed finite spine. For every \(n\), following child \(p_n\) and then its \(n\) unary links gives a path of length \(n+1\) from \(U\). Thus these finite path lengths are unbounded.</p>
+    <p>More algebraically, suppose \(H:W\to\mathbb N\) satisfied \(H(s)&lt;H(t)\) whenever \(s\prec t\). Induction gives \(n\le H(p_n)\): the base is nonnegativity, and the unary child step gives \(H(p_n)+1\le H(p_{n+1})\). Since \(p_n\prec U\), we obtain \(n\le H(p_n)&lt;H(U)\) for every \(n\). Taking \(n=H(U)\) is impossible. Hence no such rank exists for this signature, although its child relation is well founded by <a href="#children-well-founded"></a>. A path through \(U\) first selects one natural number and then follows its finite spine; arbitrarily long finite choices do not constitute an infinite branch.</p>
+  </div></details>
+</section>

@@ -1,0 +1,148 @@
+<section id="sigma-rules" data-formal="ttdata-judgmental-conventions ttsigma-type ttsigma-pair ttsigma-index-package finite-initial-segment ttuniv-number-package" data-kind="definition">
+  <h2>A pair whose second field has an input-dependent type</h2>
+  <p>Let \(A:\mathcal U_u\) and \(B:A\to\mathcal U_v\) be a <a href="dependent-function-types#typed-families">family of types</a>. The <strong>dependent pair type</strong>, or <strong>Sigma type</strong>, is</p>
+  <div class="math-display">\[\sum_{a:A}B(a):\mathcal U_{\max(u,v)}.\]</div>
+  <p>Its <strong>pair constructor</strong> takes \(a:A\) and \(b:B(a)\) and forms \(\langle a,b\rangle:\sum_{a:A}B(a)\). The name \(a\) is bound in \(B(a)\); changing that bound name consistently leaves the meaning unchanged. The first field specifies which fiber contains the second. Thus this type stores one index together with one value at that index. It does not ask for a value in every fiber.</p>
+  <p>For example, \(\sum_{n:\mathbb N}\mathrm{Fin}(n+1)\) packages a number \(n\) with an index below its successor. The finite index type and its underlying value were defined in <a href="dependent-function-types#finite-index-family">the finite-index example</a>. The package \(\langle 2,i\rangle\) must contain \(i:\mathrm{Fin}(3)\), whereas \(\langle 4,j\rangle\) must contain \(j:\mathrm{Fin}(5)\). Their second fields have different permitted bounds.</p>
+  <p>We use native types, functions and ordinary equality, with the <a href="dependent-function-types#dependent-contexts">dependency order for assumptions</a> and universe levels already specified. The computation symbol \(\equiv\) means definitional equality. A <a href="universe-levels-and-type-codes#code-with-value">code paired with a value of its decoded type</a> gives a further small dependent-pair example. The rules here describe the native Sigma construction; they are not a claim about the metatheory of a separate raw dependent calculus.</p>
+</section>
+
+<section id="dependent-projections" data-formal="ttsigma-first ttsigma-second dft-finite-index-value" data-kind="definition">
+  <h2>The type of the second projection mentions the first</h2>
+  <p>The <strong>first projection</strong> and <strong>dependent second projection</strong> have types</p>
+  <div class="math-display">\[\pi_1:\Bigl(\sum_{a:A}B(a)\Bigr)\to A,\qquad
+    \pi_2:\prod_{p:\sum_{a:A}B(a)}B(\pi_1p).\]</div>
+  <p>Their computation equations are \(\pi_1\langle a,b\rangle\equiv a\) and \(\pi_2\langle a,b\rangle\equiv b\). The first result is an ordinary value of \(A\). The second result lies in the fiber selected by that very first result. In particular, one cannot replace its result type by \(B(a_0)\) for a fixed unrelated \(a_0:A\).</p>
+  <p>For a package \(p:\sum_n\mathrm{Fin}(n+1)\), one has \(\pi_1p:\mathbb N\) and \(\pi_2p:\mathrm{Fin}(\pi_1p+1)\). Extracting the second field retains its bound information. Applying the underlying-value map then gives a natural number below \(\pi_1p+1\). This illustrates the dependent application rule: the package supplied as input also occurs in the result type.</p>
+</section>
+
+<section id="dependent-elimination" data-formal="ttsigma-dependent-elimination ttsigma-first ttsigma-second" data-kind="definition">
+  <h2>Specify the result on a constructed package</h2>
+  <p>For \(P:=\sum_{a:A}B(a)\), let \(C:P\to\mathcal U_w\) be a family. The <strong>dependent eliminator</strong> for Sigma types constructs</p>
+  <div class="math-display">\[\operatorname{ind}_\Sigma(d):\prod_{p:P}C(p)\quad\text{from}\quad
+    d:\prod_{a:A}\prod_{b:B(a)}C(\langle a,b\rangle).\]</div>
+  <p>Its computation equation is \(\operatorname{ind}_\Sigma(d)(\langle a,b\rangle)\equiv d(a)(b)\). This is dependent pattern matching: after exposing the fields \(a,b\), the required output type becomes \(C(\langle a,b\rangle)\). It is exactly the type of the supplied branch. The family \(C\) may mention both fields, so the principle is stronger than a rule whose output type is fixed.</p>
+  <p>The <strong>nondependent recursor</strong> is the special case \(C(p)\equiv D\): a branch \(d:\prod_a(B(a)\to D)\) gives a function \(P\to D\). To obtain the dependent second projection instead, take \(C(p):=B(\pi_1p)\) and \(d(a)(b):=b\). This branch is well typed because \(B(\pi_1\langle a,b\rangle)\equiv B(a)\). Thus the computation of the first projection makes the second projection's output type agree with the field's type.</p>
+  <p>When \(C(p)\) is a property expressed as an equality or another proposition, this same principle justifies proving it by considering an arbitrary constructed package \(\langle a,b\rangle\). A property of every package must cover every possible index and every permitted second field at that index.</p>
+</section>
+
+<section id="sigma-reconstruction" data-formal="ttsigma-reconstruction ttid-dependent-pair-path ttid-pair-path-first-projection" data-kind="lemma">
+  <h2>The two projections reconstruct their package</h2>
+  <p>For every \(p:\sum_{a:A}B(a)\),</p>
+  <div class="math-display">\[\langle\pi_1p,\pi_2p\rangle=p.\]</div>
+  <div class="proof"><p>The left side is well typed: its first field is \(\pi_1p:A\), and the second projection has precisely the required type \(B(\pi_1p)\). Use dependent elimination with the property \(\langle\pi_1p,\pi_2p\rangle=p\). At \(p=\langle a,b\rangle\), both projections compute and the assertion becomes \(\langle a,b\rangle=\langle a,b\rangle\). Reflexivity supplies that branch, and elimination proves the result at every package.</p></div>
+  <p>This is an <strong>eta law for dependent pairs</strong>. Unlike ordinary <a href="products-unit-and-empty-types#pair-reconstruction">product coordinate equality</a>, a comparison between second fields of two arbitrary dependent pairs must first account for their potentially different fibers. Reconstruction avoids that issue by keeping the two fields from the same package. We do not use a general comparison rule for different fibers here. Given an identification of the indices and a comparison after transport, <a href="identity-types-and-transport#dependent-pair-paths">a dependent-pair path</a> constructs the corresponding identification of packages.</p>
+</section>
+
+<section id="constant-family-product" data-formal="ttsigma-constant-product" data-kind="theorem">
+  <h2>A constant family gives the ordinary pair programs</h2>
+  <p>For types \(A,D\), set \(B(a)\equiv D\). Define the specified programs</p>
+  <div class="math-display">\[K:\Bigl(\sum_{a:A}D\Bigr)\to A\times D,\quad K(\langle a,d\rangle)=(a,d),\]</div>
+  <div class="math-display">\[L:A\times D\to\sum_{a:A}D,\quad L(a,d)=\langle a,d\rangle.\]</div>
+  <p>Then \(L(K(p))=p\) for every \(p:\sum_a D\), and \(K(L(q))=q\) for every \(q:A\times D\).</p>
+  <div class="proof"><p>For \(p=\langle a,d\rangle\), the first composite computes to \(\langle a,d\rangle\). For \(q=(a,d)\), the second computes to \((a,d)\). Sigma elimination proves the first identity at all packages, and product case analysis proves the second at all ordinary pairs. Each direction retains both original fields.</p></div>
+  <p>One may define ordinary products as constant-family Sigma types. Our native presentation has separate Sigma and product constructors, so \(K\) and \(L\) give the explicit comparison with the <a href="products-unit-and-empty-types#product-rules">earlier product type</a>. No equality of the two type expressions is required. Dependence changes the allowable type of the second field; removing that dependence recovers the same data behavior through these programs.</p>
+</section>
+
+<section id="package-calculation" data-formal="ttsigma-index-package ttsigma-index-observation ttsigma-first-example ttsigma-second-example ttsigma-example-fields ttsigma-examples-distinct" data-kind="question">
+  <h2>What information survives forgetting one field?</h2>
+  <p>Let \(P:=\sum_{n:\mathbb N}\mathrm{Fin}(n+1)\). Let \(i_0,i_1:\mathrm{Fin}(2)\) have underlying values \(0,1\), respectively. Are \(p:=\langle1,i_0\rangle\) and \(q:=\langle1,i_1\rangle\) equal? Can the first projection alone distinguish them?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Both packages are well typed because their second fields lie below \(1+1=2\). Their first projections are both \(1\), so that projection does not distinguish them. Define an ordinary observation \(v:P\to\mathbb N\) by \(v(r):=\operatorname{val}(\pi_2r)\). This is well typed even though the finite bound depends on \(r\): the underlying-value map returns a natural number for every bound.</p><p>Then \(v(p)=0\) and \(v(q)=1\), by the projection and underlying-value computations. If \(p=q\), applying \(v\) would give \(0=1\), which is false. Thus \(p\ne q\). A package stores the chosen field, not merely the fact that the fiber has an element. The first projection can lose information even when the second field's type is completely determined by it.</p></div></details>
+</section>
+
+<section id="dependent-currying" data-formal="ttsigma-curry ttsigma-uncurry ttsigma-constant-product" data-kind="definition">
+  <h2>Dependent currying changes how the fields are supplied</h2>
+  <p>Let \(P:=\sum_{a:A}B(a)\) and \(C:P\to\mathcal U_w\). The <strong>dependent currying program</strong> and <strong>dependent uncurrying program</strong> are</p>
+  <div class="math-display">\[\operatorname{dcurry}(h)(a)(b):=h(\langle a,b\rangle),
+    \qquad h:\prod_{p:P}C(p),\]</div>
+  <div class="math-display">\[\operatorname{duncurry}(k)(\langle a,b\rangle):=k(a)(b),
+    \qquad k:\prod_{a:A}\prod_{b:B(a)}C(\langle a,b\rangle).\]</div>
+  <p>Thus \(\operatorname{dcurry}(h)\) has the displayed type of \(k\), while \(\operatorname{duncurry}(k)\) has the displayed type of \(h\). Currying constructs two nested functions. The first input fixes the domain \(B(a)\) of the second input. Uncurrying uses dependent elimination on the package, so its output is in \(C(p)\), even when that type depends on both fields.</p>
+  <p>This extends <a href="products-unit-and-empty-types#currying">ordinary currying</a> in two ways: the second argument type may depend on the first, and the result type may depend on the entire pair. If both dependencies are constant, the displayed formulas are the ordinary pair formulas under the conversion in <a href="#constant-family-product"></a>.</p>
+</section>
+
+<section id="dependent-curry-laws" data-formal="ttsigma-uncurry-curry ttsigma-curry-uncurry" data-kind="theorem">
+  <h2>Both input presentations recover every value</h2>
+  <div class="statement-box"><p>For \(A,B,P,C,h,k\) as in <a href="#dependent-currying"></a>, the specified programs satisfy</p>
+    <div class="math-display">\[\operatorname{duncurry}(\operatorname{dcurry}(h))(p)=h(p)
+      \quad(p:P),\]</div>
+    <div class="math-display">\[\operatorname{dcurry}(\operatorname{duncurry}(k))(a)(b)=k(a)(b)
+      \quad(a:A,\ b:B(a)).\]</div>
+  </div>
+  <div class="proof"><p>For the first equation, dependent elimination lets us take \(p=\langle a,b\rangle\). Uncurrying exposes these fields, and currying feeds their package to \(h\). The expression computes to \(h(\langle a,b\rangle)\), exactly the original output in \(C(\langle a,b\rangle)\). This proves the equality for every \(p\).</p><p>For the second, supply \(a\), then \(b:B(a)\). Currying first builds \(\langle a,b\rangle\); uncurrying immediately exposes its fields and evaluates \(k(a)(b)\). Both sides are in \(C(\langle a,b\rangle)\) and agree by computation. These are equalities at all displayed inputs. We have not passed from arbitrary pointwise equality to equality of whole functions.</p></div>
+</section>
+
+<section id="sigma-map" data-formal="ttsigma-map ttsigma-map-pair ttsigma-map-product" data-kind="definition">
+  <h2>Changing the index also changes the target fiber</h2>
+  <p>Let \(B:A\to\mathcal U_v\), \(B':A'\to\mathcal U_{v'}\), and suppose</p>
+  <div class="math-display">\[f:A\to A',\qquad g:\prod_{a:A}\bigl(B(a)\to B'(f(a))\bigr).\]</div>
+  <p>The <strong>map on dependent pairs</strong> specified by these inputs is</p>
+  <div class="math-display">\[M_{f,g}:\Bigl(\sum_{a:A}B(a)\Bigr)\to\sum_{a':A'}B'(a'),
+    \qquad M_{f,g}(\langle a,b\rangle):=\langle f(a),g(a)(b)\rangle.\]</div>
+  <p>The first output field is \(f(a)\), so the required second field type is \(B'(f(a))\). That is exactly what \(g(a)\) returns. Merely retaining \(b:B(a)\) after changing the first field need not give a well-typed pair. The type of \(g\) makes the necessary conversion explicit.</p>
+  <p>For \(A'=A\), \(f=\mathsf{id}_A\), this specializes to a <a href="dependent-function-types#fiberwise-maps">fiberwise map</a>: it leaves the index unchanged and applies a supplied program in the selected fiber. For constant families it is the <a href="products-unit-and-empty-types#product-map">ordinary product map</a> under \(K,L\). The same specified input-output equation establishes these interpretations.</p>
+</section>
+
+<section id="sigma-map-laws" data-formal="ttsigma-map-identity ttsigma-map-composition" data-kind="theorem">
+  <h2>Successive pair maps compose with the correct fiber index</h2>
+  <p>For every \(p:\sum_aB(a)\), one has \(M_{\mathsf{id},\,\lambda a.\mathsf{id}}(p)=p\). More generally, let \(f:A\to A'\), \(g:\prod_a(B(a)\to B'(f(a)))\), and let</p>
+  <div class="math-display">\[f':A'\to A'',\qquad
+    g':\prod_{a':A'}\bigl(B'(a')\to B''(f'(a'))\bigr).\]</div>
+  <p>Then, putting \(G(a)(b):=g'(f(a))(g(a)(b))\),</p>
+  <div class="math-display">\[M_{f',g'}(M_{f,g}(p))=M_{f'\circ f,G}(p).\]</div>
+  <div class="proof"><p>Use Sigma elimination to take \(p=\langle a,b\rangle\). The identity pair map returns \(\langle a,b\rangle\), so its equality is reflexivity. The first map in the composite returns \(\langle f(a),g(a)(b)\rangle\). The second therefore returns \(\langle f'(f(a)),g'(f(a))(g(a)(b))\rangle\). The map on the right computes to that same package. Its second field lies in \(B''(f'(f(a)))\), as required.</p><p>The occurrence \(g'(f(a))\) is forced by the types: after the first step, the intermediate field is in \(B'(f(a))\). Applying \(g'\) at an unrelated index would not have that domain. The computation proves the composite law for every package and makes the order of the two index changes explicit.</p></div>
+</section>
+
+<section id="dependent-reassociation" data-formal="ttsigma-reassociation" data-kind="theorem">
+  <h2>Regroup a sequence of dependent fields</h2>
+  <p>For \(B:A\to\mathcal U_v\) and \(C:\prod_{a:A}(B(a)\to\mathcal U_w)\), the programs</p>
+  <div class="math-display">\[R:\Bigl(\sum_{a:A}\sum_{b:B(a)}C(a)(b)\Bigr)
+       \to\sum_{p:\sum_{a:A}B(a)}C(\pi_1p)(\pi_2p),
+       \quad R(\langle a,\langle b,c\rangle\rangle)=\langle\langle a,b\rangle,c\rangle,\]</div>
+  <div class="math-display">\[S(\langle\langle a,b\rangle,c\rangle)
+       =\langle a,\langle b,c\rangle\rangle\]</div>
+  <p>have opposite domains and satisfy \(S(R(x))=x\) and \(R(S(y))=y\) at every input of their respective domains.</p>
+  <div class="proof"><p>For \(R\), the first output field \(p=\langle a,b\rangle\) determines the required last type \(C(\pi_1p)(\pi_2p)\equiv C(a)(b)\), in which the supplied \(c\) lies. For \(S\), expose the first package to obtain \(a:A,b:B(a)\); the remaining field already has type \(C(a)(b)\). Thus both definitions are well typed by successive Sigma elimination.</p><p>For \(x=\langle a,\langle b,c\rangle\rangle\), \(R\) groups the first two fields, and \(S\) restores the original grouping, returning \(x\). For \(y=\langle\langle a,b\rangle,c\rangle\), \(S\) exposes the three fields, and \(R\) returns precisely \(y\). Nested Sigma elimination reduces the two general equalities to these reflexive calculations. The order \(a,b,c\) is retained throughout; no field is moved before an input used by its type.</p></div>
+</section>
+
+<section id="section-packages" data-formal="ttsigma-package-section ttsigma-package-section-first ttsigma-package-section-second ttsigma-map-section-package dft-section-map" data-kind="lemma">
+  <h2>A section gives an indexed family of packages</h2>
+  <p>For a section \(s:\prod_{a:A}B(a)\), define its <strong>package function</strong> \(\operatorname{pack}(s):A\to\sum_aB(a)\) by \(\operatorname{pack}(s)(a):=\langle a,s(a)\rangle\). It satisfies \(\pi_1(\operatorname{pack}(s)(a))\equiv a\) and \(\pi_2(\operatorname{pack}(s)(a))\equiv s(a)\). For a fiberwise map \(h:\prod_a(B(a)\to D(a))\),</p>
+  <div class="math-display">\[M_{\mathsf{id},h}(\operatorname{pack}(s)(a))
+       =\operatorname{pack}(h_*s)(a),\]</div>
+  <p>where \(h_*s(a):=h(a)(s(a))\) is the <a href="dependent-function-types#fiberwise-maps">action on sections</a>.</p>
+  <div class="proof"><p>The package function is well typed because its second field belongs to the fiber selected by its first. The two projection equations follow immediately from the pair computation rules. Expanding the pair map gives \(\langle a,h(a)(s(a))\rangle\); expanding the right side gives the same package. Reflexivity therefore proves the compatibility equation for every \(a\). All second fields in this calculation lie over the same index.</p></div>
+</section>
+
+<section id="supplied-pair-splitting" data-formal="ttsigma-split-witnesses ttsigma-join-witnesses" data-kind="theorem">
+  <h2>Separate an already supplied witness and its accompanying data</h2>
+  <div class="statement-box"><p>Let \(B:A\to\mathcal U_v\) and \(R:\prod_{a:A}(B(a)\to\mathcal U_w)\). There is a specified program</p>
+    <div class="math-display">\[\operatorname{split}_\Sigma:
+      \Bigl(\prod_{a:A}\sum_{b:B(a)}R(a)(b)\Bigr)
+      \to\sum_{f:\prod_{a:A}B(a)}\prod_{a:A}R(a)(f(a)),\]</div>
+    <p>given by \(\operatorname{split}_\Sigma(g):=\langle\lambda a.\pi_1(g(a)),\,\lambda a.\pi_2(g(a))\rangle\). The reverse program is</p>
+    <div class="math-display">\[\operatorname{join}_\Sigma(\langle f,r\rangle)(a):=\langle f(a),r(a)\rangle.\]</div>
+  </div>
+  <div class="proof"><p>Fix \(g\) of the displayed input type. At each \(a\), the first projection of \(g(a)\) has type \(B(a)\). Thus \(f:=\lambda a.\pi_1(g(a))\) is a section of \(B\). The second projection has type \(R(a)(\pi_1(g(a)))\), which is definitionally \(R(a)(f(a))\). Abstracting over \(a\) therefore gives a term of the second field's required type. The pair constructor supplies exactly the displayed output.</p><p>Conversely, an input pair gives \(f:\prod_aB(a)\) and \(r:\prod_aR(a)(f(a))\). At \(a\), pairing their values gives \(\langle f(a),r(a)\rangle:\sum_{b:B(a)}R(a)(b)\). Abstraction over \(a\) gives the reverse program. Both constructions use only the data present in their inputs.</p></div>
+  <p>The forward construction is traditionally called <strong>type-theoretic choice</strong>. Its input already provides a witness \(b\) with accompanying data at every \(a\). Splitting extracts those witnesses; it does not select from bare assertions of nonemptiness. In particular, no equivalence with a set-theoretic or truncated choice principle is asserted.</p>
+</section>
+
+<section id="splitting-calculations" data-formal="ttsigma-join-split ttsigma-split-join-first ttsigma-split-join-second" data-kind="lemma">
+  <h2>Splitting and joining preserve the supplied fields</h2>
+  <p>For every \(g:\prod_a\sum_{b:B(a)}R(a)(b)\) and \(a:A\),</p>
+  <div class="math-display">\[\operatorname{join}_\Sigma(\operatorname{split}_\Sigma(g))(a)=g(a).\]</div>
+  <p>For every \(f:\prod_aB(a)\), \(r:\prod_aR(a)(f(a))\), and \(a:A\), the first coordinate of \(\operatorname{split}_\Sigma(\operatorname{join}_\Sigma(\langle f,r\rangle))\), evaluated at \(a\), is \(f(a)\); its second coordinate, evaluated at \(a\), is \(r(a)\).</p>
+  <div class="proof"><p>The first expression expands to \(\langle\pi_1(g(a)),\pi_2(g(a))\rangle\), equal to \(g(a)\) by <a href="#sigma-reconstruction"></a>. For the other two equations, joining gives \(a\mapsto\langle f(a),r(a)\rangle\). Splitting projects those packages. The first resulting coordinate is \(a\mapsto f(a)\), and the second is \(a\mapsto r(a)\), by the projection computation rules. At the supplied input these compute to the stated values.</p><p>The type of the last equality deserves attention. The first extracted function is definitionally \(\lambda a.f(a)\); native function eta identifies that expression with \(f\). Consequently the extracted accompanying value at \(a\) is in \(R(a)(f(a))\), the same type as \(r(a)\). No transport between unrelated fibers, and no inference from arbitrary pointwise equal functions, is hidden in the coordinate calculation.</p></div>
+</section>
+
+<section id="changing-the-bound" data-formal="ttsigma-enlarge-finite-bound ttsigma-enlargement-value ttsigma-advance-package ttsigma-zero-package ttsigma-advance-observation ttsigma-advance-two ttsigma-zero-no-preimage ttsigma-advance-no-right-inverse" data-kind="question">
+  <h2>Can the first field be increased while retaining the selected index?</h2>
+  <p>Let \(P:=\sum_n\mathrm{Fin}(n+1)\). For \(i:\mathrm{Fin}(n+1)\), let \(\iota_n(i):\mathrm{Fin}(n+2)\) have the same underlying value: its old bound implies the larger bound. Define \(T:P\to P\) by \(T(\langle n,i\rangle):=\langle n+1,\iota_n(i)\rangle\). Compute \(T\) at the package whose first field is \(2\) and whose selected index has value \(2\). Does \(T\) have a right inverse?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The output is the package with first field \(3\) and selected index of value \(2\) below \(4\). This is well typed: \(2&lt;3\) implies \(2&lt;4\). It is not the package whose selected index is \(3\); that would replace the original selection by the largest new index. The field conversion \(\iota_n\) retains the value and only enlarges its permitted bound.</p><p>The program \(T\) has no preimage of \(p_0:=\langle0,0_{\mathrm{Fin}(1)}\rangle\). Any input \(\langle n,i\rangle\) has output first field \(n+1\). An equality \(T(\langle n,i\rangle)=p_0\), after applying the first projection, would imply \(n+1=0\), impossible. Hence there is no function \(U:P\to P\) satisfying \(T(U(p))=p\) for every \(p:P\): at \(p_0\) that law would give a forbidden preimage. Enlarging the bound defines a valid pair map, but validity alone does not supply an inverse.</p></div></details>
+</section>
+
+<section id="one-package-or-a-section" data-formal="ttsigma-unshifted-package dft-no-unshifted-section" data-kind="question">
+  <h2>Does one package provide a value at every index?</h2>
+  <p>Compare \(\sum_{n:\mathbb N}\mathrm{Fin}(n)\) with \(\prod_{n:\mathbb N}\mathrm{Fin}(n)\). Can either type have a term? Why does the supplied-pair splitting theorem not turn the first into a section?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The Sigma type does have a term: take \(\langle1,0_{\mathrm{Fin}(1)}\rangle\). It supplies one natural index and a value in its fiber. The Pi type has no term, because application at \(0\) would give a term of \(\mathrm{Fin}(0)\). That contradiction was proved in <a href="dependent-function-types#section-boundary">the section boundary case</a>.</p><p>The input to <a href="#supplied-pair-splitting"></a> is a dependent function which returns a pair at every input \(a\). A single pair is a different input type. In particular, the package at index \(1\) supplies no element of the empty fiber at index \(0\). Sigma formation permits choosing one index; Pi formation requires a result in the right fiber for every index. The two binders express different requirements even when they are written over the same family.</p></div></details>
+</section>

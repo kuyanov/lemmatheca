@@ -1,0 +1,145 @@
+<section id="identity-rules" data-formal="ttid-type ttid-reflexivity ttdata-judgmental-conventions" data-kind="definition">
+  <h2>An identification is a typed input</h2>
+  <p>For a type \(A:\mathcal U_u\) and terms \(a,b:A\), the <strong>identity type</strong> \(\mathrm{Id}_A(a,b):\mathcal U_u\), also written \(a=_A b\), is a family indexed by both endpoints. A term \(p:a=_A b\) is an <strong>identification</strong>, or <strong>path</strong>, from \(a\) to \(b\). The terminology records a typed witness; no topological space is assumed.</p>
+  <p>The <strong>reflexivity constructor</strong> supplies \(\mathsf{refl}_a:a=_A a\). If \(a\equiv b\) by computation, the same constructor can be given type \(a=_A b\), because the two endpoint expressions compute to the same term. Conversely, receiving a variable \(p:a=_A b\) does not itself make the expressions \(a,b\) compute to one another.</p>
+  <p>We retain the <a href="dependent-function-types#typed-families">universe and family conventions</a>. The notation \(\equiv\) denotes computation. The subscripted expression \(a=_A b\) denotes a type, which can itself occur as the input or result of a dependent function. Ordinary equality \(a=b\), used in earlier native constructions, will be related explicitly to this family in <a href="#ambient-equality-bridge"></a>. We develop the displayed constructors and programs directly, without postulating a separate raw dependent calculus or a higher-path interpretation.</p>
+</section>
+
+<section id="based-path-induction" data-formal="ttid-path-induction ttcontr-based-total-type ttcontr-based-total-paths ttcontr-based-total-computation" data-kind="definition">
+  <h2>The result may depend on the endpoint and the witness</h2>
+  <p>Fix \(a:A\). The <strong>based path-induction operator</strong> \(J\) takes a family and a reflexive starting term</p>
+  <div class="math-display">\[C:\prod_{b:A}(a=_A b)\to\mathcal U_v,\qquad d:C(a,\mathsf{refl}_a),\]</div>
+  <p>and constructs \(J(C,d,b,p):C(b,p)\) for every \(b:A\) and \(p:a=_A b\). Its <strong>computation rule</strong> is</p>
+  <div class="math-display">\[J(C,d,a,\mathsf{refl}_a)\equiv d.\]</div>
+  <p>Both the variable endpoint \(b\) and its witness \(p\) are arguments of the motive \(C\). To use the rule, state a family over these arguments and provide the required term at the reflexive input. The output is a specified dependent program, rather than an assertion that some output exists.</p>
+  <p>A motive that also depends on the starting point is handled by first treating \(a\) as arbitrary and then abstracting over it. In particular, saying “induct on \(p\)” below keeps its variable endpoint available to the motive. It does not replace a path with reflexivity while holding two arbitrary, unrelated endpoints fixed. The <a href="contractible-types-and-contractible-fibers#based-total-path-space">contraction of the based total path space</a> is an explicit application whose motive retains both the varying endpoint and its path.</p>
+</section>
+
+<section id="transport" data-formal="ttid-transport" data-kind="theorem">
+  <h2>An identification moves a value to the matching fiber</h2>
+  <div class="statement-box"><p>For every family \(B:A\to\mathcal U_v\), there is a specified <strong>transport program</strong></p>
+    <div class="math-display">\[\operatorname{tr}_B(p):B(a)\to B(b)\qquad(p:a=_A b),\]</div>
+    <p>with \(\operatorname{tr}_B(\mathsf{refl}_a)(u)\equiv u\) for every \(u:B(a)\).</p>
+  </div>
+  <div class="proof"><p>With \(a\) fixed, choose \(C(b,p):=B(a)\to B(b)\). At \((a,\mathsf{refl}_a)\), the identity function \(\lambda u.u\) has the required type \(B(a)\to B(a)\). Apply <a href="#based-path-induction"></a> to this term and motive, defining \(\operatorname{tr}_B(p):=J(C,\lambda u.u,b,p)\). The computation rule reduces transport at reflexivity to that identity function, proving the displayed equation.</p><p>The family is part of the input. The same path can transport values in several different families, and its endpoints determine the domain and codomain each time. This supplies the missing comparison between the <a href="dependent-function-types#fiberwise-maps">different fibers</a> mentioned earlier.</p></div>
+</section>
+
+<section id="finite-index-transport" data-formal="ttid-finite-index-cast ttid-finite-index-value finite-initial-segment dft-finite-index-value ttvec-length-cast" data-kind="lemma">
+  <h2>Transport can change a finite index's displayed bound</h2>
+  <p>For \(p:n=_{\mathbb N}m\), define the <strong>finite-index cast</strong> \(\operatorname{castFin}(p):\mathrm{Fin}(n)\to\mathrm{Fin}(m)\) by transporting in the family \(k\mapsto\mathrm{Fin}(k)\). For every \(i:\mathrm{Fin}(n)\), there is a specified witness</p>
+  <div class="math-display">\[\operatorname{val}(\operatorname{castFin}(p)(i))=_{\mathbb N}\operatorname{val}(i).\]</div>
+  <div class="proof"><p>Use path induction on \(p\), allowing \(m\) to vary. The motive is the displayed identity type, with \(i\) fixed in its source fiber. At \(m=n,p=\mathsf{refl}_n\), the cast computes to \(i\), so reflexivity of \(\operatorname{val}(i)\) supplies the starting term. The induction operator constructs the required witness for all endpoints and paths.</p><p>The <a href="dependent-function-types#finite-index-family">underlying number of an index</a> is retained; its target type has the bound selected by \(m\). This is different from the bound-enlarging map in <a href="dependent-pair-types#changing-the-bound"></a>, whose input is not an identification of the two bounds. Transport also gives <a href="inductive-families-and-length-indexed-vectors#length-transport">vector length casts</a>, with a supplied identification of the length indices.</p></div>
+</section>
+
+<section id="inverse-and-concatenation" data-formal="ttid-path-inverse ttid-path-concatenation" data-kind="definition">
+  <h2>Reverse a path or follow it by another</h2>
+  <p>For \(p:a=_A b\), its <strong>inverse</strong> \(p^{-1}:b=_A a\) is obtained from the motive \(C(b,p):=(b=_A a)\), with starting term \(\mathsf{refl}_a\). Thus \((\mathsf{refl}_a)^{-1}\equiv\mathsf{refl}_a\).</p>
+  <p>For \(p:a=_A b\) and \(q:b=_A c\), their <strong>concatenation</strong> \(p\cdot q:a=_A c\) follows \(p\) first and \(q\) second. Define it by path induction on \(q\), fixing \(a,b,p\), with motive \(C(c,q):=(a=_A c)\) and starting term \(p\). This convention gives</p>
+  <div class="math-display">\[p\cdot\mathsf{refl}_b\equiv p,\qquad \mathsf{refl}_a\cdot\mathsf{refl}_a\equiv\mathsf{refl}_a.\]</div>
+  <p>The shared middle endpoint is required. For example, \(q\cdot p\) is not generally an expression with a permitted type: the target of \(q\) need not be the source of \(p\). The order is the same left-to-right order in which the values will be transported.</p>
+</section>
+
+<section id="unit-and-inverse-laws" data-formal="ttid-left-unit ttid-right-unit ttid-right-inverse ttid-left-inverse" data-kind="theorem">
+  <h2>The elementary path laws have witnesses of their own</h2>
+  <p>For every \(p:a=_A b\), there are specified witnesses of the following identity types:</p>
+  <div class="math-display">\[\mathsf{refl}_a\cdot p=_{a=_A b}p,\qquad p\cdot\mathsf{refl}_b=_{a=_A b}p,\]</div>
+  <div class="math-display">\[p\cdot p^{-1}=_{a=_A a}\mathsf{refl}_a,\qquad p^{-1}\cdot p=_{b=_A b}\mathsf{refl}_b.\]</div>
+  <div class="proof"><p>For each assertion, take its displayed identity type as a motive depending on \(b,p\), and use path induction on \(p\). At \(b=a,p=\mathsf{refl}_a\), inverse and concatenation compute to reflexivity. Both sides in each comparison are therefore the same witness \(\mathsf{refl}_a\); reflexivity in the type \(a=_A a\) supplies the starting term. These four applications of \(J\) construct all four witnesses.</p><p>The second law also follows directly by reflexivity after the defining computation of concatenation. The other laws are stated as identities between witnesses; we do not claim that each of them is a definitional reduction at an arbitrary path variable.</p></div>
+</section>
+
+<section id="associativity-and-double-inverse" data-formal="ttid-associativity ttid-double-inverse" data-kind="lemma">
+  <h2>Longer paths can be regrouped</h2>
+  <p>For \(p:a=_A b\), \(q:b=_A c\), and \(r:c=_A d\), there is a specified witness</p>
+  <div class="math-display">\[(p\cdot q)\cdot r=_{a=_A d}p\cdot(q\cdot r).\]</div>
+  <p>There is also a specified witness \((p^{-1})^{-1}=_{a=_A b}p\).</p>
+  <div class="proof"><p>For associativity, fix \(p,q\) and induct on \(r\), with \(d\) varying. At \(r=\mathsf{refl}_c\), the left side computes to \(p\cdot q\); the inner concatenation on the right computes to \(q\), so its whole expression also becomes \(p\cdot q\). Reflexivity is the required starting term. Path induction then supplies the witness for every \(d,r\).</p><p>For the inverse law, induct on \(p\), allowing \(b\) to vary. At reflexivity, both inversions compute to reflexivity again. Reflexivity in the resulting identity type gives the starting term, completing the second construction.</p></div>
+</section>
+
+<section id="application-to-paths" data-formal="ttid-path-application" data-kind="definition">
+  <h2>A function acts on identifications of its inputs</h2>
+  <p>For \(f:A\to D\), its <strong>action on paths</strong> is the specified program \(\operatorname{ap}_f(p):f(a)=_D f(b)\) for \(p:a=_A b\). Fix \(a\), choose the motive \(C(b,p):=(f(a)=_D f(b))\), and use starting term \(\mathsf{refl}_{f(a)}\). Path induction defines the action and gives</p>
+  <div class="math-display">\[\operatorname{ap}_f(\mathsf{refl}_a)\equiv\mathsf{refl}_{f(a)}.\]</div>
+  <p>This construction uses one ordinary function with a fixed codomain \(D\). Its result compares two values in that same type. A dependent section requires an additional transport before its values can be compared.</p>
+</section>
+
+<section id="application-laws" data-formal="ttid-application-identity ttid-application-composition ttid-application-concatenation" data-kind="theorem">
+  <h2>Path application respects the specified programs</h2>
+  <p>For \(f:A\to D\), \(g:D\to E\), \(p:a=_A b\), and \(q:b=_A c\), there are specified witnesses</p>
+  <div class="math-display">\[\operatorname{ap}_{\mathsf{id}_A}(p)=_{a=_A b}p,\]</div>
+  <div class="math-display">\[\operatorname{ap}_{g\circ f}(p)=_{g(f(a))=_E g(f(b))}\operatorname{ap}_g(\operatorname{ap}_f(p)),\]</div>
+  <div class="math-display">\[\operatorname{ap}_f(p\cdot q)=_{f(a)=_D f(c)}\operatorname{ap}_f(p)\cdot\operatorname{ap}_f(q).\]</div>
+  <div class="proof"><p>For the first two assertions, path induction on \(p\) reduces the respective motives to reflexivity compared with itself, since every displayed function action at a reflexive input computes to reflexivity. That reflexive comparison supplies each starting term.</p><p>For concatenation, fix \(p\) and induct on \(q\), with \(c\) varying. At reflexivity the left side becomes \(\operatorname{ap}_f(p)\). On the right, \(\operatorname{ap}_f(\mathsf{refl}_b)\) becomes reflexivity, and concatenation with that second argument computes to \(\operatorname{ap}_f(p)\). Thus reflexivity supplies the base comparison. The result concerns these particular functions on paths, not a principle equating arbitrary pointwise equal functions.</p></div>
+</section>
+
+<section id="constant-family-transport" data-formal="ttid-constant-transport" data-kind="lemma">
+  <h2>A constant family transports back to the same value</h2>
+  <p>For a type \(D\), the constant family \(B(x)\equiv D\), \(p:a=_A b\), and \(u:D\), there is a specified witness</p>
+  <div class="math-display">\[\operatorname{tr}_{x\mapsto D}(p)(u)=_D u.\]</div>
+  <div class="proof"><p>Use this identity type as the motive in path induction on \(p\). At a reflexive input, transport computes to the identity function, so the starting witness is \(\mathsf{refl}_u\). This gives the stated witness for every path. It records an identity after transport; the computation rule alone only prescribed the reflexive-input calculation.</p></div>
+</section>
+
+<section id="transport-composition" data-formal="ttid-transport-composition" data-kind="theorem">
+  <h2>Following two paths transports in the same order</h2>
+  <div class="statement-box"><p>For a family \(B\) over \(A\), \(p:a=_A b\), \(q:b=_A c\), and \(u:B(a)\), there is a specified witness</p>
+    <div class="math-display">\[\operatorname{tr}_B(p\cdot q)(u)=_{B(c)}\operatorname{tr}_B(q)(\operatorname{tr}_B(p)(u)).\]</div>
+  </div>
+  <div class="proof"><p>Fix \(a,b,p,u\), and let \(c,q\) vary. The displayed identity type is a valid motive for path induction based at \(b\). At \(c=b,q=\mathsf{refl}_b\), concatenation computes to \(p\), while transport along \(q\) computes to the identity on \(B(b)\). Both expressions become \(\operatorname{tr}_B(p)(u)\), so its reflexivity is the base witness. Applying \(J\) constructs the result for every \(c,q\).</p><p>Reversing the order on the right would generally be ill typed: the first transported value must lie in the source fiber of the second transport. The endpoint information controls the formula before any path law is proved.</p></div>
+</section>
+
+<section id="inverse-transport" data-formal="ttid-transport-inverse-left ttid-transport-inverse-right tthom-inverse-laws tthom-inverse-data ttsigma-pair" data-kind="lemma">
+  <h2>Reverse transport supplies both pointwise inverse laws</h2>
+  <p>For \(p:a=_A b\), \(u:B(a)\), and \(v:B(b)\), there are specified witnesses</p>
+  <div class="math-display">\[\operatorname{tr}_B(p^{-1})(\operatorname{tr}_B(p)(u))=_{B(a)}u,\]</div>
+  <div class="math-display">\[\operatorname{tr}_B(p)(\operatorname{tr}_B(p^{-1})(v))=_{B(b)}v.\]</div>
+  <div class="proof"><p>Induct on \(p\) with its endpoint varying. For the first law retain \(u:B(a)\) as a parameter. For the second, the motive must ask for the displayed witness for every \(v:B(b)\), since that type varies with the endpoint. At reflexivity, both transports and the inverse reduce to identity operations. The starting terms are respectively \(\mathsf{refl}_u\) and \(\lambda v.\mathsf{refl}_v\). Thus \(J\) gives both laws for the same pair of transport programs. These specified witnesses form the <a href="pointwise-homotopies-and-inverse-programs#transport-inverse-program">unit and counit of one reverse-transport program</a>.</p></div>
+</section>
+
+<section id="reindexing-transport" data-formal="ttid-reindexed-transport" data-kind="lemma">
+  <h2>Changing labels commutes with transport</h2>
+  <p>For \(f:A\to D\), \(B:D\to\mathcal U_v\), \(p:a=_A b\), and \(u:B(f(a))\), there is a specified witness</p>
+  <div class="math-display">\[\operatorname{tr}_{B\circ f}(p)(u)=_{B(f(b))}\operatorname{tr}_B(\operatorname{ap}_f(p))(u).\]</div>
+  <div class="proof"><p>The <a href="dependent-function-types#reindexing">reindexed family</a> has fiber \(B(f(x))\). Both transports therefore land in \(B(f(b))\), so the comparison is well formed. Induct on \(p\). At reflexivity, \(\operatorname{ap}_f\) computes to reflexivity at \(f(a)\), and both transports compute to \(u\). The base witness is \(\mathsf{refl}_u\), which path induction extends to the displayed family of comparisons.</p></div>
+</section>
+
+<section id="dependent-application" data-formal="ttid-dependent-path-application dft-largest-index-section" data-kind="theorem">
+  <h2>A section compares its values after transport</h2>
+  <p>For a section \(s:\prod_{x:A}B(x)\), there is a specified <strong>dependent action on paths</strong></p>
+  <div class="math-display">\[\operatorname{apd}_s(p):\operatorname{tr}_B(p)(s(a))=_{B(b)}s(b)\qquad(p:a=_A b).\]</div>
+  <div class="proof"><p>Fix \(a\) and use the displayed result type as the motive depending on \(b,p\). At \(b=a,p=\mathsf{refl}_a\), its left endpoint computes to \(s(a)\), while its right endpoint is \(s(a)\). Thus \(\mathsf{refl}_{s(a)}\) is the required starting term. Path induction constructs \(\operatorname{apd}_s\), with \(\operatorname{apd}_s(\mathsf{refl}_a)\equiv\mathsf{refl}_{s(a)}\).</p><p>For example, the <a href="dependent-function-types#largest-section">largest-index section</a> has values \(\ell(n):\mathrm{Fin}(n+1)\). Given \(p:n=_{\mathbb N}m\), the rule compares \(\operatorname{tr}_{k\mapsto\mathrm{Fin}(k+1)}(p)(\ell(n))\) with \(\ell(m)\), in \(\mathrm{Fin}(m+1)\). The transport is necessary to put the two displayed values in the same type.</p></div>
+</section>
+
+<section id="fiberwise-transport" data-formal="ttid-fiberwise-transport" data-kind="lemma">
+  <h2>Fiberwise maps respect transport</h2>
+  <p>For families \(B,C\) over \(A\), a fiberwise map \(h:\prod_{x:A}(B(x)\to C(x))\), \(p:a=_A b\), and \(u:B(a)\), there is a specified witness</p>
+  <div class="math-display">\[\operatorname{tr}_C(p)(h(a)(u))=_{C(b)}h(b)(\operatorname{tr}_B(p)(u)).\]</div>
+  <div class="proof"><p>Both sides lie in \(C(b)\), since transport first adjusts the relevant fiber. Fix \(a,u\) and take the displayed identity type as a motive in \(b,p\). At reflexivity, both sides compute to \(h(a)(u)\). Its reflexivity supplies the base witness, so path induction proves the statement. No assumption of pointwise invertibility of \(h\) is needed.</p></div>
+</section>
+
+<section id="dependent-pair-paths" data-formal="ttid-dependent-pair-path ttid-pair-path-first-projection" data-kind="theorem">
+  <h2>Compare dependent packages using a supplied base path</h2>
+  <p>Let \(u:B(a)\), \(v:B(b)\), and suppose that two witnesses are supplied:</p>
+  <div class="math-display">\[p:a=_A b,\qquad q:\operatorname{tr}_B(p)(u)=_{B(b)}v.\]</div>
+  <p>There is a specified <strong>dependent-pair path</strong> \(\operatorname{pairPath}(p,q):\langle a,u\rangle=_{\sum_xB(x)}\langle b,v\rangle\). Applying the first projection to it gives a path identified with the supplied \(p\).</p>
+  <div class="proof"><p>Induct first on \(p\), keeping the second field \(v:B(b)\) and its witness \(q\) quantified in the motive. At \(b=a,p=\mathsf{refl}_a\), transport reduces to \(u\), so \(q\) has type \(u=_{B(a)}v\). Apply \(\operatorname{ap}_{w\mapsto\langle a,w\rangle}(q)\) to construct the path between packages. This supplies the starting program for the first induction.</p><p>For the first-projection calculation, use the same induction on \(p\), then path induction on \(q\) with its endpoint \(v\) varying. At two reflexive inputs, the constructed package path is reflexivity, its image under the first projection is \(\mathsf{refl}_a\), and the supplied base path is also \(\mathsf{refl}_a\). Reflexivity between these paths gives the claimed comparison. This proves a construction from the two supplied witnesses; no classification of every possible package path is asserted.</p></div>
+</section>
+
+<section id="ambient-equality-bridge" data-formal="ttid-to-ordinary-equality ttid-from-ordinary-equality ttid-identity-roundtrip ttid-ordinary-roundtrip ttid-ordinary-cast ttid-transport-ordinary-cast" data-kind="theorem">
+  <h2>Relate the witness family to ordinary equality explicitly</h2>
+  <p>Write \(a=b\) for the ordinary equality used in the earlier native entries. Define <strong>conversion to ordinary equality</strong> \(\epsilon(p):a=b\) by identity elimination, sending \(\mathsf{refl}_a\) to ordinary reflexivity. Define <strong>conversion to an identity witness</strong> \(\iota(e):a=_A b\) by ordinary equality elimination, sending ordinary reflexivity to \(\mathsf{refl}_a\). These particular programs satisfy</p>
+  <div class="math-display">\[\iota(\epsilon(p))=_{a=_A b}p,\qquad \epsilon(\iota(e))=e.\]</div>
+  <p>The last comparison is ordinary equality between ordinary equality witnesses. For a family \(B\), let the <strong>ordinary equality cast</strong> \(\operatorname{cast}^{=}_B(e)(u):B(b)\) be defined by ordinary equality elimination, with reflexive case \(u\). Then</p>
+  <div class="math-display">\[\operatorname{tr}_B(\iota(e))(u)=\operatorname{cast}^{=}_B(e)(u).\]</div>
+  <div class="proof"><p>For the first round trip, induct on \(p\). Both conversions at reflexivity compute to their reflexive outputs, so reflexivity in \(a=_A a\) supplies the base witness. For the second, ordinary equality elimination on \(e\) reduces both compared terms to ordinary reflexivity. The cast comparison follows by that same elimination: at ordinary reflexivity both expressions compute to \(u\), so ordinary reflexivity proves their equality.</p><p>This bridge specifies how the Type-valued witness family is interpreted alongside the ambient equality. Its positive construction and path-induction laws do not establish a general metatheory, an independence result, or the existence of nontrivial higher paths in an unspecified intensional calculus.</p></div>
+</section>
+
+<section id="finite-cast-question" data-formal="ttid-finite-index-cast ttid-finite-index-value ttid-reflexivity ttid-type" data-kind="question">
+  <h2>Which fibers are compared after a change of bound?</h2>
+  <p>Given \(p:n=_{\mathbb N}m\), \(i:\mathrm{Fin}(n)\), and \(j:\mathrm{Fin}(m)\), write a well-typed identity expressing that the cast of \(i\) is \(j\). What does the cast do when \(m=n\) and \(p=\mathsf{refl}_n\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The requested type is \(\operatorname{castFin}(p)(i)=_{\mathrm{Fin}(m)}j\). Both endpoints now belong to \(\mathrm{Fin}(m)\); writing a homogeneous identity directly between the originally supplied \(i\) and \(j\) would leave different displayed types. The <a href="#finite-index-transport">value-preservation witness</a> also identifies the cast's underlying number with that of \(i\).</p><p>At the reflexive input, transport computes to identity, so \(\operatorname{castFin}(\mathsf{refl}_n)(i)\equiv i\). The comparison type becomes \(i=_{\mathrm{Fin}(n)}j\). In particular, choosing \(j=i\) supplies its reflexivity witness. The input \(p\) permits changing how the bound is displayed; it does not increment the selected index.</p></div></details>
+</section>
+
+<section id="constant-path-question" data-formal="ttid-constant-application ttid-reflexivity ttid-path-application" data-kind="question">
+  <h2>Does a constant output require a path between its inputs?</h2>
+  <p>Fix \(c:D\) and let \(f:A\to D\) be constantly \(c\). Construct an identification between \(f(a)\) and \(f(b)\) for arbitrary \(a,b:A\). If \(p:a=_A b\) is also supplied, compare your witness with \(\operatorname{ap}_f(p)\).</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Both outputs compute to \(c\), so \(\mathsf{refl}_c:f(a)=_D f(b)\) is available without any path between the inputs. If \(p\) is supplied, \(\operatorname{ap}_f(p)\) has that same result type. There is a specified witness \(\operatorname{ap}_f(p)=_{c=_D c}\mathsf{refl}_c\): path induction on \(p\) reduces the action to reflexivity at \(c\), after which reflexivity between witnesses supplies the base term.</p><p>This calculation concerns the specified constant function and its action on the supplied path. It does not say that every endomorphism path of every type is reflexivity.</p></div></details>
+</section>

@@ -1,0 +1,203 @@
+<section id="literal-embedding" data-kind="definition" data-formal="sysf-stlc-type-embedding sysf-stlc-term-embedding sysf-stlc-context-embedding ttlist-map">
+  <h2>Keep the old tree and translate its written types</h2>
+  <p>Use the established <a href="simply-typed-lambda-terms-and-typing#arrow-types">simple types</a> \(p_i\) and \(A\to B\), and the <a href="simply-typed-lambda-terms-and-typing#raw-terms">annotated simple terms</a> \(\#i,\lambda A.t,f\,a\). Their System F counterparts use type positions \(\mathsf v_i\), term positions \(\mathsf x_i\), arrows and the two additional type constructs. The <strong>type embedding</strong> \(E_T\) and <strong>term embedding</strong> \(E\) are the structural maps</p>
+  <div class="math-display">\[E_T(p_i)=\mathsf v_i,\qquad E_T(A\to B)=E_T(A)\to E_T(B).\]</div>
+  <div class="math-display">\[\begin{aligned}E(\#i)&amp;=\mathsf x_i,\\E(\lambda A.t)&amp;=\lambda E_T(A).E(t),\\E(f\,a)&amp;=E(f)\,E(a).\end{aligned}\]</div>
+  <p>The <strong>context embedding</strong> applies the type map at every position: \(E_C(\Gamma):=\operatorname{map}(E_T,\Gamma)\). Contexts remain newest first; in particular \(E_C(A::\Gamma)=E_T(A)::E_C(\Gamma)\). These maps are defined on all finite raw trees, including untypable and unscoped ones. Each recursive call uses a proper child, so the defining recursions terminate.</p>
+  <p>A source atom becomes a free type-variable position. It does not become a new closed System F constant. No type abstraction or type application is inserted, and a term binder continues to bind only term positions. For example, \(E(\lambda p_3.\#0)=\lambda\mathsf v_3.\mathsf x_0\). This equation preserves the root constructor and its written annotation.</p>
+</section>
+
+<section id="fragment-readback" data-kind="definition" data-formal="sysf-stlc-type-readback sysf-stlc-term-readback sysf-stlc-type-image sysf-stlc-term-image">
+  <h2>A partial readback recognizes exactly the permitted constructors</h2>
+  <p>The <strong>type readback</strong> \(q_T\) sends a System F type to an optional simple type. Its successful clauses are</p>
+  <div class="math-display">\[q_T(\mathsf v_i)=\operatorname{some}(p_i),\qquad q_T(U\to V)=\operatorname{some}(A\to B)\]</div>
+  <p>in the second clause exactly when \(q_T(U)=\operatorname{some}(A)\) and \(q_T(V)=\operatorname{some}(B)\). If either child fails, return \(\operatorname{none}\); always set \(q_T(\forall.U)=\operatorname{none}\). Thus successful readback requires the absence of a universal anywhere in the type tree.</p>
+  <p>The <strong>term readback</strong> \(q\) is similarly an optional simple term. It sends \(\mathsf x_i\) to \(\operatorname{some}(\#i)\). It sends \(\lambda U.v\) to \(\operatorname{some}(\lambda A.t)\) exactly when both \(q_T(U)=\operatorname{some}(A)\) and \(q(v)=\operatorname{some}(t)\); otherwise it fails. It sends \(v\,w\) to \(\operatorname{some}(t\,u)\) exactly when its child readbacks are \(\operatorname{some}(t)\) and \(\operatorname{some}(u)\); otherwise it fails. Finally,</p>
+  <div class="math-display">\[q(\Lambda.v)=\operatorname{none},\qquad q(v\langle U\rangle)=\operatorname{none}.\]</div>
+  <p>These are structural recursions, with no search for a typing derivation. They specify the <strong>embedded fragment</strong>: terms formed only from term variables, term abstractions and applications, whose annotations contain only type variables and arrows. An abstraction with a universal annotation lies outside this fragment even if its term constructors otherwise look simple.</p>
+</section>
+
+<section id="readback-and-injectivity" data-kind="lemma" data-formal="sysf-stlc-type-readback-roundtrip sysf-stlc-term-readback-roundtrip sysf-stlc-type-image sysf-stlc-term-image sysf-stlc-type-injective sysf-stlc-term-injective sysf-stlc-context-embedding ttlist-length-map list-optional-lookup-map">
+  <h2>Readback recovers the exact source tree</h2>
+  <p>For every simple type \(A\), simple term \(t\), System F type \(U\) and System F term \(v\),</p>
+  <div class="math-display">\[q_T(E_T(A))=\operatorname{some}(A),\qquad q(E(t))=\operatorname{some}(t).\]</div>
+  <div class="math-display">\[q_T(U)=\operatorname{some}(A)\quad\Longleftrightarrow\quad U=E_T(A).\]</div>
+  <div class="math-display">\[q(v)=\operatorname{some}(t)\quad\Longleftrightarrow\quad v=E(t).\]</div>
+  <p>Consequently both \(E_T\) and \(E\) are injective. Moreover, \(|E_C(\Gamma)|=|\Gamma|\), and optional lookup satisfies</p>
+  <div class="math-display">\[E_C(\Gamma)[i]?=\operatorname{map}(E_T,\Gamma[i]?).\]</div>
+  <div class="proof">
+    <p>For the type round trip, induct on the simple type. An atom is read back at once. At an arrow, the two child hypotheses make both reads succeed with the original children, hence recover their original arrow. Induct on the simple term for the term round trip. A variable is immediate; an abstraction uses the type round trip for its annotation and the term hypothesis for its body; an application uses its two term hypotheses.</p>
+    <p>For the converse type assertion, induct on the System F type, keeping the proposed source \(A\) arbitrary. A variable can read back only to its corresponding atom. At an arrow, success supplies two successful child reads and a source arrow with precisely their results; the induction hypotheses identify the children as their embeddings. At a universal the read is none, so success is impossible. The reverse direction is the round trip after substituting \(U=E_T(A)\).</p>
+    <p>The term converse follows by the same induction with its five actual constructors. A variable identifies the source variable. Successful abstraction readback identifies both its source annotation and source body, so the type and term results identify the whole embedded abstraction. Successful application readback identifies its two source children. Type abstraction and type application always fail. The reverse direction again uses the round trip.</p>
+    <p>If two embeddings are equal, apply their readback and use injectivity of \(\operatorname{some}\) to recover equality of their sources. Context length is unchanged by mapping. For lookup, induct on the context and inspect the index: an empty list returns none; zero reads the mapped head; a successor reads the mapped tail and uses the induction hypothesis. This establishes the stated lookup equation at every index, including absent positions.</p>
+  </div>
+</section>
+
+<section id="annotation-type-scope" data-kind="definition" data-formal="sysf-stlc-annotation-scope sysf-stlc-annotation-bound sysf-stlc-context-bound sysf-type-scope-bound sysf-stlc-type-embedding sysf-context-well-formed">
+  <h2>Bound every atom appearing in an annotation or context</h2>
+  <p>The System F predicate <a href="system-f-types-and-type-variable-scope#type-scope">\(\operatorname{Scoped}(n,U)\)</a> counts available type positions. The <strong>annotation scope condition</strong> \(\operatorname{Ann}(n,t)\) on a simple raw term checks its translated annotations:</p>
+  <div class="math-display">\[\begin{aligned}\operatorname{Ann}(n,\#i)&amp;\Longleftrightarrow\mathrm{True},\\\operatorname{Ann}(n,\lambda A.t)&amp;\Longleftrightarrow\operatorname{Scoped}(n,E_T(A))\land\operatorname{Ann}(n,t),\\\operatorname{Ann}(n,f\,a)&amp;\Longleftrightarrow\operatorname{Ann}(n,f)\land\operatorname{Ann}(n,a).\end{aligned}\]</div>
+  <p>The arity \(n\) stays fixed under a simple term binder. There is no source type binder to enlarge it. For the context, require <a href="explicitly-typed-system-f-terms-and-typing#term-contexts">\(\operatorname{WF}(n,E_C(\Gamma))\)</a>, including every unused stored assumption.</p>
+  <p>Use the established exact type bound \(\operatorname{need}(U)\), and define the <strong>translated type bound</strong> \(a(A):=\operatorname{need}(E_T(A))\). Its equations are \(a(p_i)=i+1\) and \(a(A\to B)=\max(a(A),a(B))\). Define the <strong>annotation bound</strong> \(b\) and <strong>context bound</strong> \(c\) by</p>
+  <div class="math-display">\[\begin{aligned}b(\#i)&amp;=0,&amp;b(\lambda A.t)&amp;=\max(a(A),b(t)),\\b(f\,a)&amp;=\max(b(f),b(a)),&amp;c([])&amp;=0,\\c(A::\Gamma)&amp;=\max(a(A),c(\Gamma)).\end{aligned}\]</div>
+  <p>All these bounds are finite natural numbers computed from the supplied trees. They concern type positions alone: a large out-of-range term index has annotation bound zero.</p>
+</section>
+
+<section id="exact-arity-bounds" data-kind="lemma" data-formal="sysf-type-scope-bound-exact sysf-stlc-type-embedding sysf-stlc-annotation-bound-exact sysf-stlc-context-bound-exact sysf-stlc-raw-scope-exact">
+  <h2>The bounds characterize precisely the additional scope requirements</h2>
+  <p>For all simple \(A,t,\Gamma\) and natural numbers \(n,k\),</p>
+  <div class="math-display">\[\operatorname{Scoped}(n,E_T(A))\quad\Longleftrightarrow\quad a(A)\le n.\]</div>
+  <div class="math-display">\[\operatorname{Ann}(n,t)\quad\Longleftrightarrow\quad b(t)\le n.\]</div>
+  <div class="math-display">\[\operatorname{WF}(n,E_C(\Gamma))\quad\Longleftrightarrow\quad c(\Gamma)\le n.\]</div>
+  <p>In terms of the old <a href="simply-typed-lambda-terms-and-typing#scope">term scope predicate</a> \(\operatorname{Scoped}_{\mathrm s}\), the two-sort System F condition is exactly</p>
+  <div class="math-display">\[\operatorname{RawScoped}(n,k,E(t))\quad\Longleftrightarrow\quad\operatorname{Scoped}_{\mathrm s}(k,t)\land\operatorname{Ann}(n,t).\]</div>
+  <div class="proof">
+    <p>The first equivalence is the <a href="system-f-types-and-type-variable-scope#exact-scope-bound">exact type-bound theorem</a> applied to \(E_T(A)\). At an atom it says \(i&lt;n\) exactly when \(i+1\le n\); at an arrow it requires both children. In particular it tests every source atom index.</p>
+    <p>Induct on \(t\) for the annotation bound. At a variable both sides hold, since \(0\le n\). At an abstraction the first equivalence and the body hypothesis turn its two requirements into \(a(A)\le n\) and \(b(t)\le n\). Their conjunction is \(\max(a(A),b(t))\le n\). At an application the two hypotheses give the same maximum calculation for its two child bounds. Context induction is identical: the empty context is well formed and has bound zero; a cons requires scope of its head and well-formedness of its tail, giving the maximum in \(c\).</p>
+    <p>For the last equivalence induct on \(t\), retaining both arities as parameters. At a variable, both sides reduce to \(i&lt;k\), together with a vacuous annotation condition. At \(\lambda A.u\), raw scope requires scope of \(E_T(A)\) and raw scope of \(E(u)\) at \((n,k+1)\). The body hypothesis separates the latter into old term scope at \(k+1\) and annotation scope at \(n\). Regrouping the three requirements gives exactly the displayed right side for the abstraction. At an application, apply both child equivalences and regroup their four conjuncts. These are all source constructors.</p>
+  </div>
+</section>
+
+<section id="sufficient-finite-arity" data-kind="theorem" data-formal="sysf-stlc-sufficient-arity sysf-stlc-raw-scope-exact sysf-type-scope-bound-exact sysf-stlc-type-embedding">
+  <h2>Every finite input has a sufficient type arity</h2>
+  <p>For every simple context \(\Gamma\) and raw term \(t\), set \(N:=\max(c(\Gamma),b(t))\). Then for every \(n\ge N\),</p>
+  <div class="math-display">\[\operatorname{WF}(n,E_C(\Gamma))\land\operatorname{Ann}(n,t).\]</div>
+  <p>If \(t\) is old-scoped at term arity \(k\), then also \(\operatorname{RawScoped}(n,k,E(t))\). If a separately supplied expected type \(A\) must be in scope, the bound \(\max(N,a(A))\) supplies that requirement as well. These assertions do not require typability.</p>
+  <div class="proof">
+    <p>Both \(c(\Gamma)\) and \(b(t)\) are at most their maximum \(N\), hence at most \(n\). Apply the two corresponding equivalences in <a href="#exact-arity-bounds"></a>. Its raw-scope equivalence then supplies the assertion at \((n,k)\). Enlarging the maximum once more makes \(a(A)\le n\), so the type equivalence supplies scope of \(E_T(A)\). The specified bounds are natural numbers, proving the finite existence assertion.</p>
+  </div>
+</section>
+
+<section id="checker-commutation" data-kind="theorem" data-formal="sysf-stlc-infer-commutation option-map sysf-stlc-type-embedding sysf-infer stlc-infer option-map-injective-equality">
+  <h2>Synthesis commutes with the embedding, including failure</h2>
+  <p>Write \(S_{\mathrm s}\) for the <a href="type-checking-annotated-simply-typed-lambda-terms#synthesis-algorithm">simple synthesis function</a> and \(S_{\mathrm F}\) for the <a href="type-checking-explicitly-typed-system-f#synthesis-algorithm">System F synthesis function</a>. Lift \(E_T\) to optional results by \(\widehat E(\operatorname{none})=\operatorname{none}\) and \(\widehat E(\operatorname{some}(A))=\operatorname{some}(E_T(A))\). This is ordinary option mapping.</p>
+  <div class="statement-box"><p>For every type arity \(n\), simple context \(\Gamma\) and simple raw \(t\), assume \(\operatorname{WF}(n,E_C(\Gamma))\) and \(\operatorname{Ann}(n,t)\). Then</p><div class="math-display">\[S_{\mathrm F}(n,E_C(\Gamma),E(t))=\widehat E(S_{\mathrm s}(\Gamma,t)).\]</div></div>
+  <div class="proof">
+    <p>Induct on the source tree \(t\), with \(n\) and \(\Gamma\) arbitrary. At every call, the supplied context hypothesis makes the System F context test pass. At a variable, both functions perform optional lookup; <a href="#readback-and-injectivity"></a> identifies the mapped lookup even when the index is absent.</p>
+    <p>At \(\lambda A.u\), annotation scope makes its System F annotation test pass. The body context is \(E_T(A)::E_C(\Gamma)=E_C(A::\Gamma)\), and it is well formed because its new head is scoped and its old tail is well formed. The body annotation condition is part of \(\operatorname{Ann}(n,\lambda A.u)\), so the induction hypothesis applies in this extended context. If simple body synthesis is none, both abstraction computations return none. If it is \(\operatorname{some}(B)\), the hypothesis makes System F body synthesis return \(\operatorname{some}(E_T(B))\). The two abstraction outputs therefore agree because \(E_T(A\to B)=E_T(A)\to E_T(B)\).</p>
+    <p>At \(f\,a\), the annotation hypothesis supplies both child conditions in the unchanged context. Inspect the simple function result. If it is none, the function hypothesis gives none on the System F side, and both applications fail. If it is \(\operatorname{some}(p_i)\), that hypothesis gives the type variable \(\mathsf v_i\), so both applications again fail their arrow test. The remaining case is \(\operatorname{some}(D\to B)\); its System F counterpart is exactly \(\operatorname{some}(E_T(D)\to E_T(B))\).</p>
+    <p>In this arrow case the argument hypothesis gives the mapped optional argument result. It equals \(\operatorname{some}(E_T(D))\) exactly when the simple argument result is \(\operatorname{some}(D)\): inspect that result; none cannot be present, while \(\operatorname{some}(C)\) matches precisely when \(E_T(C)=E_T(D)\), hence when \(C=D\) by injectivity. Thus the two domain tests either both pass, returning corresponding codomains, or both fail, returning none. This covers every application branch.</p>
+    <p>The source has no remaining constructors. In particular this proof establishes that every successful intermediate result in this computation is a translated simple type; it never assumes that fact for arbitrary System F typings.</p>
+  </div>
+</section>
+
+<section id="typing-correspondence" data-kind="theorem" data-formal="sysf-stlc-typing-correspondence sysf-stlc-type-injective sysf-stlc-check-commutation sysf-stlc-sufficient-arity sysf-infer-exact stlc-infer-exact sysf-check-true stlc-check-true">
+  <h2>Typing is preserved and reflected at the literal embedded inputs</h2>
+  <p>Let \(n,\Gamma,t\) satisfy \(\operatorname{WF}(n,E_C(\Gamma))\) and \(\operatorname{Ann}(n,t)\). For every System F type \(U\),</p>
+  <div class="math-display">\[n;E_C(\Gamma)\vdash_{\mathrm F}E(t):U\quad\Longleftrightarrow\quad\exists A\;(U=E_T(A)\land\Gamma\vdash_{\mathrm s}t:A).\]</div>
+  <p>In particular, for every simple type \(A\),</p>
+  <div class="statement-box"><p>For every type arity \(n\), simple context \(\Gamma\), simple raw \(t\) and simple type \(A\), assume \(\operatorname{WF}(n,E_C(\Gamma))\) and \(\operatorname{Ann}(n,t)\). Then</p><div class="math-display">\[\Gamma\vdash_{\mathrm s}t:A\quad\Longleftrightarrow\quad n;E_C(\Gamma)\vdash_{\mathrm F}E(t):E_T(A).\]</div></div>
+  <p>The two expected-type checkers also agree on these inputs:</p>
+  <div class="math-display">\[C_{\mathrm F}(n,E_C(\Gamma),E(t),E_T(A))=C_{\mathrm s}(\Gamma,t,A).\]</div>
+  <p>Every old typing therefore has such an embedded typing at some finite type arity.</p>
+  <div class="proof">
+    <p>For a System F typing at arbitrary \(U\), <a href="type-checking-explicitly-typed-system-f#exact-success-and-failure">exact synthesis</a> gives output \(\operatorname{some}(U)\). By <a href="#checker-commutation"></a> it is the mapped simple output. That simple output cannot be none. Write it as \(\operatorname{some}(A)\); equality of present outputs gives \(U=E_T(A)\), and <a href="type-checking-annotated-simply-typed-lambda-terms#exact-correctness">simple synthesis exactness</a> gives \(\Gamma\vdash_{\mathrm s}t:A\). Conversely, a witness \(A\) gives the simple successful output, its mapped System F output by commutation, and the System F typing by exactness.</p>
+    <p>Specialize \(U\) to \(E_T(A)\). The witness in the first equivalence has the same translated type, so injectivity identifies it with \(A\). This proves both preservation and reflection, without postulating an image condition for the intermediate domain in an application derivation.</p>
+    <p>Each checker is true exactly when its corresponding supplied-type judgment holds, by <a href="type-checking-annotated-simply-typed-lambda-terms#decidable-typing">simple checking correctness</a> and <a href="type-checking-explicitly-typed-system-f#decidable-checking">System F checking correctness</a>. The typing equivalence makes those truth conditions identical; two Booleans with identical truth conditions are equal. No extra expected-type scope assumption is needed here: a successful System F typing itself supplies scope of its result type. Finally choose the finite bound from <a href="#sufficient-finite-arity"></a> for an old typing's context and annotations, and apply preservation at that arity.</p>
+  </div>
+</section>
+
+<section id="renaming-commutation" data-kind="lemma" data-formal="sysf-stlc-renaming-commutation stlc-weakened-term sysf-term-weakening">
+  <h2>Term renaming traverses the same binders in both trees</h2>
+  <p>Let \(\rho:\mathbb N\to\mathbb N\) be any term-index map. Use old <a href="renaming-and-weakening-for-simply-typed-lambda-terms#raw-renaming">renaming</a> \(R_\rho\), System F <a href="term-renaming-and-weakening-in-system-f#term-index-renaming">term renaming</a> \(r_\rho\), and their term weakenings \(W_{\mathrm s}=R_s\), \(w=r_s\), where \(s(i)=i+1\). For every simple raw \(t\),</p>
+  <div class="math-display">\[E(R_\rho t)=r_\rho E(t),\qquad E(W_{\mathrm s}t)=wE(t).\]</div>
+  <div class="proof">
+    <p>Induct on \(t\), retaining every map \(\rho\). A variable becomes \(\mathsf x_{\rho(i)}\) on each side. At an abstraction both renamings preserve the written annotation and use the same numerical lift \(\rho^+(0)=0\), \(\rho^+(i+1)=\rho(i)+1\) on its body. Apply the body hypothesis to \(\rho^+\), then put back the common annotation \(E_T(A)\). At an application, use the two child hypotheses and reconstruct the application. The weakening equation is the first equation with \(\rho=s\).</p>
+    <p>No typing or boundedness hypothesis was used: this is equality of the total raw operations on the actual trees. The System F type-abstraction clause is never encountered in this induction.</p>
+  </div>
+</section>
+
+<section id="substitution-commutation" data-kind="theorem" data-formal="sysf-stlc-substitution-commutation map-composition sysf-stlc-term-embedding stlc-substitution-lift sysf-term-substitution-lift stlc-substitution-newest-map sysf-term-substitution-newest-map stlc-substitution-newest-action sysf-term-substitution-opening sysf-stlc-renaming-commutation">
+  <h2>Embedding also preserves every simultaneous replacement</h2>
+  <p>For any old term substitution \(\sigma:\mathbb N\to\operatorname{Raw}_{\mathrm s}\), define its <strong>embedded image map</strong> \(E\sigma\) pointwise by \((E\sigma)(i):=E(\sigma(i))\). Write \(S^{\mathrm s}_\sigma\) for <a href="simultaneous-substitution-for-simply-typed-lambda-terms#raw-substitution">old term substitution</a> and \(S^{\mathrm F}_\tau\) for <a href="simultaneous-term-substitution-in-system-f#one-pass-term-substitution">System F term substitution</a>. For every simple raw \(t\),</p>
+  <div class="math-display">\[E(S^{\mathrm s}_\sigma t)=S^{\mathrm F}_{E\sigma}E(t).\]</div>
+  <p>In particular, for the body-first newest-position openings,</p>
+  <div class="math-display">\[E(t[a])=E(t)[E(a)].\]</div>
+  <p>Both identities hold without scope or typing assumptions.</p>
+  <div class="proof">
+    <p>First compare the lifted images at a term binder. At zero, both lifts supply the new variable \(\mathsf x_0\). At a successor, old lifting supplies \(W_{\mathrm s}(\sigma(i))\), whose embedding is \(wE(\sigma(i))\) by <a href="#renaming-commutation"></a>; this is exactly the System F lift's successor image. Thus \(E(\sigma^+(i))=(E\sigma)^+(i)\) for every index, so the two total maps agree.</p>
+    <p>Now induct on \(t\), with \(\sigma\) arbitrary. At a variable both sides are the specified image \(E(\sigma(i))\). At \(\lambda A.u\), both actions leave its annotation unchanged. The body induction hypothesis applied to \(\sigma^+\), together with the lifted-image equality, identifies their body results; their outer annotations are both \(E_T(A)\). At an application the two child hypotheses identify its function and argument. These three cases prove the simultaneous equation.</p>
+    <p>For newest-position opening, the old image map sends zero to \(a\) and \(i+1\) to \(\#i\). Its pointwise embedding therefore sends zero to \(E(a)\) and \(i+1\) to \(\mathsf x_i\), exactly the System F newest-position map. Substitute it into the simultaneous equation to obtain the opening equation, with body first on both sides.</p>
+    <p>The extra System F lift at a type binder has not been discarded from its definition. This induction simply never reaches a source type binder, so that clause is unnecessary for this particular equality.</p>
+  </div>
+</section>
+
+<section id="one-step-beta-correspondence" data-kind="theorem" data-formal="sysf-stlc-beta-correspondence sysf-stlc-term-injective sysf-stlc-substitution-commutation stlc-beta-root sysf-beta-term-root sysf-beta-type-root">
+  <h2>Every full beta step from the fragment stays in the fragment</h2>
+  <p>Write \(\to_{\mathrm s}\) for the <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#compatible-beta-reduction">four-rule simple full beta relation</a> and \(\to_{\mathrm F}\) for the <a href="beta-reduction-and-type-preservation-in-system-f#compatible-beta-reduction">seven-rule System F full beta relation</a>. For all simple raw \(s,t\), an old step implies its embedded step. More strongly, for every System F raw \(v\),</p>
+  <div class="statement-box"><div class="math-display">\[E(s)\to_{\mathrm F}v\quad\Longleftrightarrow\quad\exists t\;(v=E(t)\land s\to_{\mathrm s}t).\]</div></div>
+  <p>In particular, \(s\to_{\mathrm s}t\) if and only if \(E(s)\to_{\mathrm F}E(t)\). These are raw syntactic claims and require no typing or scope hypotheses.</p>
+  <div class="proof">
+    <p>For preservation, induct on the old step derivation. Its root contraction is \((\lambda A.b)\,a\to_{\mathrm s}b[a]\). The embedded source has the System F term-beta root step to \(E(b)[E(a)]\), which is \(E(b[a])\) by <a href="#substitution-commutation"></a>. An old step under a term abstraction lifts its induction hypothesis by the System F term-abstraction rule with annotation \(E_T(A)\). The old function-child and argument-child rules similarly lift their hypotheses by the corresponding two application rules. This covers all four old rules.</p>
+    <p>For reflection with image closure, induct on the simple source \(s\), with \(v\) arbitrary, and inspect the last System F step rule. If \(s=\#i\), no rule has source \(\mathsf x_i\). If \(s=\lambda A.b\), its embedded source is a term abstraction; only the System F term-abstraction compatibility rule can have that outer constructor. Its body step starts at \(E(b)\). The induction hypothesis supplies a simple \(b'\) and \(b\to_{\mathrm s}b'\) with the new body \(E(b')\). Reconstruct the old abstraction step; its embedded target is exactly \(v\).</p>
+    <p>If \(s=f\,a\), the last rule is either term beta, function compatibility, or argument compatibility. In the root case \(E(f)\) must be a term abstraction. Inspecting the three constructors of \(f\) forces \(f=\lambda A.b\), with the very same translated annotation and body. The target is therefore \(E(b)[E(a)]=E(b[a])\), giving the old root step. In the function-child case the hypothesis for \(f\) supplies its old reduct; put it back beside the unchanged \(a\). In the argument-child case use the hypothesis for \(a\) and put it back beside the unchanged \(f\).</p>
+    <p>The other three System F rules have sources with outer type application or type abstraction: type beta, compatibility under type abstraction, and compatibility in a type-application head. Such a source cannot equal an embedded source variable, term abstraction or application. Thus every possible rule has been handled. Preservation proves the reverse implication in the boxed assertion. Finally at a target \(E(t)\), injectivity identifies the recovered old target with \(t\), giving the fixed-endpoint equivalence.</p>
+  </div>
+</section>
+
+<section id="finite-beta-correspondence" data-kind="theorem" data-formal="sysf-stlc-finite-beta-correspondence sysf-stlc-term-injective relation-reflexive-transitive-closure stlc-beta-finite-reduction stlc-beta-finite-type-preservation sysf-beta-finite-type-preservation sysf-stlc-typing-correspondence">
+  <h2>A finite directed chain has a unique old readback at every stage</h2>
+  <p>Use \(\to^*\) for the reflexive-transitive closure of each indicated full beta relation, as in the <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#finite-reductions">simple</a> and <a href="beta-reduction-and-type-preservation-in-system-f#finite-beta-reduction">System F</a> definitions. For every simple raw \(s\) and System F raw \(v\),</p>
+  <div class="statement-box"><div class="math-display">\[E(s)\to^*_{\mathrm F}v\quad\Longleftrightarrow\quad\exists t\;(v=E(t)\land s\to^*_{\mathrm s}t).\]</div></div>
+  <p>The source \(t\) of a given endpoint \(v\) is unique. Consequently, for simple \(s,t\),</p>
+  <div class="math-display">\[s\to^*_{\mathrm s}t\quad\Longleftrightarrow\quad E(s)\to^*_{\mathrm F}E(t).\]</div>
+  <p>If additionally \(\Gamma\vdash_{\mathrm s}s:A\), \(\operatorname{WF}(n,E_C(\Gamma))\), and \(\operatorname{Ann}(n,s)\), every recovered endpoint has its old type \(A\), and its embedded endpoint has type \(E_T(A)\) at \(n,E_C(\Gamma)\).</p>
+  <div class="proof">
+    <p>To reflect a System F chain, induct on its finite construction while retaining an old endpoint witness. For the reflexive chain at \(E(s)\), choose \(t=s\) and the old reflexive chain. For a chain extended by one last step, the induction hypothesis identifies its current endpoint as \(E(u)\) with an old chain \(s\to^*_{\mathrm s}u\). Apply <a href="#one-step-beta-correspondence"></a> to that last step. It supplies \(u\to_{\mathrm s}t\) and new endpoint \(E(t)\). Append this step to the old chain, obtaining the required witness. This argument also applies at each intermediate endpoint of the supplied chain.</p>
+    <p>Conversely, map every link of a finite old chain using one-step preservation, leaving a zero-link chain reflexive. Induction on the old chain proves the reverse implication. Two witnesses for the same System F endpoint have equal embeddings, so injectivity makes them equal; it also gives the fixed-endpoint equivalence.</p>
+    <p>For the typed assertion, <a href="beta-reduction-and-type-preservation-for-simply-typed-lambda-terms#finite-preservation">old finite type preservation</a> retains \(A\) along the recovered chain. The initial System F typing is supplied by <a href="#typing-correspondence"></a>; <a href="beta-reduction-and-type-preservation-in-system-f#finite-preservation">System F finite type preservation</a> retains its exact context, type arity and translated result type along the given System F chain. These are forward chains throughout.</p>
+  </div>
+</section>
+
+<section id="identity-and-free-type-positions" data-kind="lemma" data-formal="stlc-identity-term stlc-identity-typing stlc-identity-closed sysf-stlc-term-embedding sysf-stlc-identity-scope sysf-stlc-identity-typing sysf-stlc-identity-result-open sysf-typing-raw-scoped">
+  <h2>A closed simple identity can still have a free type position</h2>
+  <p>For each \(i\in\mathbb N\), the old identity \(I_{p_i}:=\lambda p_i.\#0\) is old-closed and has type \(p_i\to p_i\) in the empty context. Its embedding is \(\lambda\mathsf v_i.\mathsf x_0\), and for all \(n\),</p>
+  <div class="math-display">\[\operatorname{RawScoped}(n,0,E(I_{p_i}))\quad\Longleftrightarrow\quad i&lt;n.\]</div>
+  <div class="math-display">\[n;[]\vdash_{\mathrm F}E(I_{p_i}):\mathsf v_i\to\mathsf v_i\quad\Longleftrightarrow\quad i&lt;n.\]</div>
+  <p>Its translated result type is not closed at type arity zero. In particular the old-closed identity has no System F typing at \(0,[]\), at any result type.</p>
+  <div class="proof">
+    <p>The <a href="simply-typed-lambda-terms-and-typing#identity-and-constant">old identity derivation</a> looks up zero in \([p_i]\), then abstracts; its bound zero also proves old closedness. In the embedded term, the body zero is supplied by its term binder, but annotation scope requires \(\operatorname{Scoped}(n,\mathsf v_i)\), namely \(i&lt;n\). This proves the raw-scope equivalence. If \(i&lt;n\), the annotation is scoped, the empty context is well formed, and typing correspondence transfers the old derivation. Conversely any displayed System F typing gives raw scope by <a href="explicitly-typed-system-f-terms-and-typing#typing-well-formedness">typing well-formedness</a>, hence \(i&lt;n\).</p>
+    <p>The type \(\mathsf v_i\to\mathsf v_i\) is scoped exactly when \(i&lt;n\), so it is not closed at zero. More generally any System F typing of this same raw term at \(0,[]\) would give its raw scope at \((0,0)\), forcing the impossible inequality \(i&lt;0\). Thus old term closedness alone cannot justify choosing type arity zero.</p>
+  </div>
+</section>
+
+<section id="polymorphic-identity-outside-image" data-kind="question" data-formal="sysf-polymorphic-identity-term sysf-polymorphic-identity-typing sysf-example-i sysf-example-i-closed sysf-stlc-type-readback sysf-stlc-term-readback sysf-stlc-type-image sysf-stlc-term-image sysf-beta-type-root sysf-term-type-opening stlc-identity-term sysf-stlc-term-embedding sysf-church-old-numeral-type-beta sysf-church-numeral-typing sysf-typing sysf-beta-finite-type-preservation">
+  <h2>Does the polymorphic identity come from one old raw term?</h2>
+  <p>Let \(P:=\Lambda.(\lambda\mathsf v_0.\mathsf x_0)\) and \(J:=\forall.(\mathsf v_0\to\mathsf v_0)\), the established <a href="explicitly-typed-system-f-terms-and-typing#polymorphic-identity">polymorphic identity and its type</a>. Can \(P=E(t)\) or \(J=E_T(A)\) hold for an old term or type? For a simple type \(A\), how can \(P\langle E_T(A)\rangle\) nevertheless reduce to an embedded old term?</p>
+  <details class="question-answer">
+    <summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary>
+    <div class="answer-body">
+      <p>No old root constructor embeds to a type abstraction, so \(P\ne E(t)\) for every \(t\). Similarly the outer universal of \(J\) is neither a translated atom nor a translated arrow, so \(J\ne E_T(A)\) for every \(A\). Equivalently their readbacks are none. The known typing \(0;[]\vdash P:J\) supplies a genuinely type-closed identity with its type abstraction written in the tree.</p>
+      <p>On the other hand the <a href="beta-reduction-and-type-preservation-in-system-f#identity-type-contraction">identity's type-beta calculation</a> gives</p>
+      <div class="math-display">\[P\langle E_T(A)\rangle\to_{\mathrm F}\lambda E_T(A).\mathsf x_0=E(I_A).\]</div>
+      <p>Type opening replaces the annotation's bound type zero by the supplied type and leaves the term variable zero unchanged. The source of this step is outside the image because its root is type application. This causes no conflict with forward image closure, whose hypothesis starts inside the image. It also shows why that closure does not say that arbitrary backward steps, or arbitrary conversion zigzags, remain in the fragment. The <a href="polymorphic-church-numerals-in-system-f#fixed-carrier-bridge">numeral instantiation bridge</a> similarly reaches the actual embedded simply typed numeral in one type-beta step, with a carrier-scope premise for its typed use.</p>
+    </div>
+  </details>
+</section>
+
+<section id="least-arity-question" data-kind="question" data-formal="sysf-stlc-bound-context sysf-stlc-bound-term sysf-stlc-bad-index-term sysf-stlc-bound-values sysf-stlc-context-bound-exact sysf-stlc-annotation-bound-exact sysf-stlc-bound-term-typing sysf-stlc-bound-term-scope sysf-stlc-bad-index-scope stlc-typing-scoped sysf-stlc-typing-correspondence">
+  <h2>Which datum determines the required type arity?</h2>
+  <p>Take \(\Gamma=[p_2]\) and \(t=\lambda p_5.\#1\). Compute the least type arity satisfying both the embedded context and annotation conditions. Is \(t\) old-closed? Does the same bound still suffice if the body \(\#1\) is replaced by \(\#100\)?</p>
+  <details class="question-answer">
+    <summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary>
+    <div class="answer-body">
+      <p>The context bound is \(c([p_2])=3\), while the annotation bound is \(b(t)=\max(6,0)=6\). Their maximum is six. Thus the two type conditions hold exactly for \(n\ge6\); at five the annotation \(\mathsf v_5\) is unavailable. In the original body context \([p_5,p_2]\), index one has type \(p_2\). Hence \(\Gamma\vdash_{\mathrm s}t:p_5\to p_2\), and its embedding has type \(\mathsf v_5\to\mathsf v_2\) at type arity six.</p>
+      <p>The term is scoped at old outer term arity one, since its body has index \(1&lt;2\), but it is not old-closed: at outer term arity zero that same body would require \(1&lt;1\). Replacing the body by \(\#100\) leaves the type and annotation bounds unchanged, so six still supplies those conditions. It fails term scope at outer term arity one, because \(100\not&lt;2\), and lookup gives no typing there. The finite type bound does exactly its stated job.</p>
+    </div>
+  </details>
+</section>
+
+<section id="open-contraction-question" data-kind="question" data-formal="sysf-stlc-open-redex sysf-stlc-bound-context sysf-stlc-bound-term sysf-stlc-open-redex-typing sysf-stlc-bound-term-typing sysf-stlc-bound-values sysf-stlc-sufficient-arity sysf-stlc-typing-correspondence stlc-beta-root sysf-beta-term-root stlc-substitution-newest-action sysf-term-substitution-opening sysf-stlc-term-embedding sysf-stlc-substitution-commutation">
+  <h2>Does the embedded contraction protect an open argument?</h2>
+  <p>In old context \([p_2]\), reduce \(r:=(\lambda p_2.\lambda p_5.\#1)\,\#0\) once at the root. Compute the corresponding embedded step and its type at type arity six.</p>
+  <details class="question-answer">
+    <summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary>
+    <div class="answer-body">
+      <p>The root step opens the body \(\lambda p_5.\#1\) with the outer argument \(\#0\). Passing its inner term binder lifts the opening images. At its body index one the lifted map returns the weakening of \(\#0\), namely \(\#1\). Therefore</p>
+      <div class="math-display">\[r\to_{\mathrm s}\lambda p_5.\#1.\]</div>
+      <p>The occurrence in the reduct still refers to the outer assumption; changing it to zero would select the new inner input. Embedding and opening commutation give precisely</p>
+      <div class="math-display">\[(\lambda\mathsf v_2.\lambda\mathsf v_5.\mathsf x_1)\,\mathsf x_0\to_{\mathrm F}\lambda\mathsf v_5.\mathsf x_1.\]</div>
+      <p>In the old innermost body context \([p_5,p_2,p_2]\), index one has type \(p_2\). Two abstractions give the function type \(p_2\to(p_5\to p_2)\); its argument zero has type \(p_2\) in \([p_2]\). Thus \(r\) has type \(p_5\to p_2\). Its reduct has the same type by the direct lookup in \([p_5,p_2]\). Type arity six covers all context and annotation atoms, so typing correspondence gives result type \(\mathsf v_5\to\mathsf v_2\) for both embedded endpoints in \([\mathsf v_2]\). This is the same open contraction, with the same protected outer occurrence.</p>
+    </div>
+  </details>
+</section>

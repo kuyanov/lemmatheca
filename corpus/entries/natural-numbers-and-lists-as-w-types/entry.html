@@ -1,0 +1,118 @@
+<section id="natural-signature" data-formal="ttwd-natural-arities ttwd-natural-zero ttwd-natural-successor ttw-type ttw-sup" data-kind="definition">
+  <h2>Two labels with different arities give the natural-number signature</h2>
+  <p>Let \(D:\mathbf2\to\mathcal U_0\) satisfy \(D(\mathsf{false})=\mathbf0\) and \(D(\mathsf{true})=\mathbf1\). Define the <strong>natural-number W-type</strong> \(N_W:=W(\mathbf2,D)\), with the actual native <a href="well-founded-tree-types#w-signature">W-constructor</a>. Its <strong>zero tree</strong> and <strong>successor tree</strong> are</p>
+  <div class="math-display">\[0_W:=\mathsf{sup}(\mathsf{false},\mathsf{elim}_{\mathbf0}),\qquad S_W(t):=\mathsf{sup}(\mathsf{true},\lambda\_.t).\]</div>
+  <p>A false label has no children. A true label has one child, indexed by the unit value \(\star\). Labels identify which constructor is being used, while the child supplies the predecessor. In particular, the true label does not itself record a natural number. The displayed arities are type families, and \(N_W\) is a native W-type rather than a predicate on codes or a function representation.</p>
+</section>
+
+<section id="natural-conversions" data-formal="ttwd-natural-encoding ttwd-natural-decoding ttwd-encode-natural-zero ttwd-encode-natural-successor ttwd-decode-natural-false ttwd-decode-natural-true ttwd-decode-encode-natural" data-kind="definition">
+  <h2>The conversions count and construct successor nodes</h2>
+  <p>Define the <strong>natural encoding</strong> \(e_N:\mathbb N\to N_W\) by native natural-number recursion and the <strong>natural decoding</strong> \(d_N:N_W\to\mathbb N\) by W-recursion:</p>
+  <div class="math-display">\[e_N(0)=0_W,\qquad e_N(n+1)=S_W(e_N(n)).\]</div>
+  <div class="math-display">\[d_N(\mathsf{sup}(\mathsf{false},f))=0,\qquad d_N(\mathsf{sup}(\mathsf{true},f))=d_N(f(\star))+1.\]</div>
+  <p>The false clause ignores its empty-domain function. The true clause decodes the child at the only position. Consequently \(d_N(0_W)=0\), \(d_N(S_W(t))=d_N(t)+1\), and \(d_N(e_N(3))=3\) by unfolding the specified functions. These are computations of the actual maps, not merely a correspondence between constructor names.</p>
+</section>
+
+<section id="natural-round-trips" data-formal="ttwd-decode-encode-natural ttwd-encode-decode-natural native-function-extensionality function-application-preserves-equality" data-kind="theorem">
+  <h2>Both natural-number round trips are identities</h2>
+  <div class="statement-box"><p>For every \(n:\mathbb N\) and \(t:N_W\),</p>
+    <div class="math-display">\[d_N(e_N(n))=n,\qquad e_N(d_N(t))=t.\]</div>
+    <p>Thus the specified encoding and decoding are mutually inverse.</p>
+  </div>
+  <div class="proof"><p>For the first equation, induct on \(n\). At zero, both computations return zero. At \(n+1\), the left side computes to \(d_N(e_N(n))+1\); the induction hypothesis changes this to \(n+1\).</p>
+    <p>For the second equation, use W-induction, keeping the root label and all child hypotheses. At \(\mathsf{sup}(\mathsf{false},f)\), decoding and then encoding gives \(0_W\). Its child function and \(f\) have empty domain; to prove their equality, apply native function extensionality and eliminate the impossible position. Applying the constructor to this function equality recovers the given node.</p>
+    <p>At \(\mathsf{sup}(\mathsf{true},f)\), decoding and encoding gives a true-root node with constant child \(e_N(d_N(f(\star)))\). The induction hypothesis at \(\star\) identifies that child with \(f(\star)\). For an arbitrary unit position \(b\), unit elimination identifies \(b\) with \(\star\). Hence the constant child function agrees with \(f\) at every position. Native function extensionality and constructor congruence identify the two nodes, completing all cases.</p></div>
+  <p>The conclusion concerns two actual inverse functions. It does not identify the type expressions \(\mathbb N\) and \(N_W\) by definitional equality.</p>
+</section>
+
+<section id="recursion-on-natural-trees" data-formal="ttwd-natural-tree-recursion ttwd-natural-recursion-false ttwd-natural-recursion-true ttw-dependent-eliminator" data-kind="definition">
+  <h2>A natural-tree recursor can retain the numerical predecessor</h2>
+  <p>For \(z:C\) and \(s:\mathbb N\to C\to C\), define the <strong>natural-tree recursion program</strong> \(R_{z,s}:N_W\to C\) by</p>
+  <div class="math-display">\[R_{z,s}(\mathsf{sup}(\mathsf{false},f))=z,\]</div>
+  <div class="math-display">\[R_{z,s}(\mathsf{sup}(\mathsf{true},f))=s(d_N(f(\star)))(R_{z,s}(f(\star))).\]</div>
+  <p>W-elimination supplies the actual child \(f(\star)\) and its recursive result. Decoding the child supplies the numerical predecessor required by the native <a href="natural-number-types-and-primitive-recursion#ordinary-recursion">primitive recursor</a>. This step uses the child itself as well as the recursively obtained value, unlike a fold whose algebra receives only recursive results.</p>
+</section>
+
+<section id="natural-recursion-transfer" data-formal="ttwd-natural-recursion-encode ttwd-natural-recursion-decode natural-recursion" data-kind="theorem">
+  <h2>The specified conversions transfer primitive recursion</h2>
+  <p>For \(z:C\), \(s:\mathbb N\to C\to C\), \(n:\mathbb N\), and \(t:N_W\),</p>
+  <div class="math-display">\[R_{z,s}(e_N(n))=\mathsf{rec}_{\mathbb N}(z,s,n).\]</div>
+  <div class="math-display">\[R_{z,s}(t)=\mathsf{rec}_{\mathbb N}(z,s,d_N(t)).\]</div>
+  <div class="proof"><p>Prove the first equation by natural-number induction. At zero, both sides are \(z\). At a successor, the left side computes to \(s(d_N(e_N(n)))(R_{z,s}(e_N(n)))\). The numerical round trip changes the first input to \(n\), and the induction hypothesis changes the second input to the native recursion value at \(n\). This is exactly the native successor clause. For the second equation, replace \(t\) by \(e_N(d_N(t))\) using the other round trip, and apply the first equation at \(d_N(t)\). Thus the transfer holds at every actual W-tree.</p></div>
+</section>
+
+<section id="list-signature" data-formal="ttwd-list-arities ttwd-list-nil ttwd-list-cons ttw-type ttw-sup" data-kind="definition">
+  <h2>A list label stores its head and has one tail position</h2>
+  <p>For an alphabet \(X:\mathcal U_u\), let \(A_X=\mathbf1+X\) and define \(B_X(\mathsf{inl}(\star))=\mathbf0\), \(B_X(\mathsf{inr}(x))=\mathbf1\). The <strong>list W-type</strong> is \(L_W(X):=W(A_X,B_X):\mathcal U_u\). Its <strong>empty-list tree</strong> and <strong>cons tree</strong> are</p>
+  <div class="math-display">\[\mathsf{nil}_W:=\mathsf{sup}(\mathsf{inl}(\star),\mathsf{elim}_{\mathbf0}),\]</div>
+  <div class="math-display">\[\mathsf{cons}_W(x,t):=\mathsf{sup}(\mathsf{inr}(x),\lambda\_.t).\]</div>
+  <p>The alphabet value \(x\) belongs to the label, while the tail \(t\) belongs to the child function. The tail has one position for each possible head label. This gives a separate unary operation for every \(x:X\), together with one nullary operation. These constructors model the same supplied-head and recursive-tail distinction as <a href="list-types-and-structural-recursion#list-constructors">native lists</a>.</p>
+</section>
+
+<section id="list-conversions" data-formal="ttwd-list-encoding ttwd-list-decoding ttwd-encode-list-nil ttwd-encode-list-cons ttwd-decode-list-nil ttwd-decode-list-cons ttwd-decode-encode-list" data-kind="definition">
+  <h2>The list conversions retain the exact head order</h2>
+  <p>The <strong>list encoding</strong> \(e_X:\operatorname{List}(X)\to L_W(X)\) and <strong>list decoding</strong> \(d_X:L_W(X)\to\operatorname{List}(X)\) are given by native list and W-recursion:</p>
+  <div class="math-display">\[e_X([])=\mathsf{nil}_W,\qquad e_X(x::xs)=\mathsf{cons}_W(x,e_X(xs)).\]</div>
+  <div class="math-display">\[d_X(\mathsf{sup}(\mathsf{inl}(\star),f))=[],\]</div>
+  <div class="math-display">\[d_X(\mathsf{sup}(\mathsf{inr}(x),f))=x::d_X(f(\star)).\]</div>
+  <p>Each clause copies the head label before decoding its one tail. In particular, \(d_X(\mathsf{nil}_W)=[]\) and \(d_X(\mathsf{cons}_W(x,t))=x::d_X(t)\). For any \(x,y:X\), unfolding gives \(d_X(e_X([x,y]))=[x,y]\), with the same order.</p>
+</section>
+
+<section id="list-round-trips" data-formal="ttwd-decode-encode-list ttwd-encode-decode-list native-function-extensionality function-application-preserves-equality" data-kind="theorem">
+  <h2>The list conversions are inverse in both directions</h2>
+  <div class="statement-box"><p>For every \(xs:\operatorname{List}(X)\) and \(t:L_W(X)\),</p>
+    <div class="math-display">\[d_X(e_X(xs))=xs,\qquad e_X(d_X(t))=t.\]</div>
+  </div>
+  <div class="proof"><p>For the first equality, induct on the native list. The empty case computes to the empty list. In the cons case, both conversion rules retain the same head \(x\), and the induction hypothesis identifies the tail with \(xs\). Applying the cons constructor proves the required equality.</p>
+    <p>For the reverse equality, induct on the actual W-tree \(\mathsf{sup}(a,f)\), then split \(a:\mathbf1+X\). An \(\mathsf{inl}\) label contains a unit value, which unit elimination reduces to \(\star\). Decoding and encoding returns \(\mathsf{nil}_W\); its empty child function equals \(f\) by native function extensionality and empty elimination. An \(\mathsf{inr}(x)\) label returns a cons tree whose only child is \(e_X(d_X(f(\star)))\). The induction hypothesis identifies it with \(f(\star)\). Unit elimination and function extensionality identify the whole child functions, and constructor congruence preserves the unchanged head label \(x\). These are all shapes, so the W-induction proves the round trip.</p></div>
+</section>
+
+<section id="list-tree-fold" data-formal="ttwd-list-fold-algebra ttwd-list-fold ttwd-list-fold-nil ttwd-list-fold-cons ttw-fold ttw-fold-computation" data-kind="definition">
+  <h2>A list-tree fold uses a base value and a head handler</h2>
+  <p>For \(z:C\) and \(c:X\to C\to C\), the <strong>list-tree fold</strong> \(G_{c,z}:L_W(X)\to C\) is the native W-fold of the algebra</p>
+  <div class="math-display">\[\alpha\langle\mathsf{inl}(\star),r\rangle=z,\qquad\alpha\langle\mathsf{inr}(x),r\rangle=c(x)(r(\star)).\]</div>
+  <p>Consequently \(G_{c,z}(\mathsf{nil}_W)=z\) and \(G_{c,z}(\mathsf{cons}_W(x,t))=c(x)(G_{c,z}(t))\), by the <a href="well-founded-tree-types#fold-algebra">actual fold computation</a>. The algebra has no tail result at the nullary shape and one result at a head shape. It accepts the same base and handler as the <a href="list-types-and-structural-recursion#right-fold">native right fold</a>.</p>
+</section>
+
+<section id="list-fold-transfer" data-formal="ttwd-list-fold-encode ttwd-list-fold-decode ttlist-foldr" data-kind="theorem">
+  <h2>Folding either representation returns the same result</h2>
+  <p>For every \(c:X\to C\to C\), \(z:C\), list \(xs\), and tree \(t:L_W(X)\),</p>
+  <div class="math-display">\[G_{c,z}(e_X(xs))=\operatorname{foldr}(c,z,xs).\]</div>
+  <div class="math-display">\[G_{c,z}(t)=\operatorname{foldr}(c,z,d_X(t)).\]</div>
+  <div class="proof"><p>Induct on \(xs\) for the first equation. Both empty computations return \(z\). At \(x::xs\), both sides apply \(c(x)\) to their recursive values for the same tail; the induction hypothesis identifies those values. For the second equation, use \(e_X(d_X(t))=t\), then specialize the first equation to \(d_X(t)\). The equality concerns the defined W-fold and the existing native list fold with the same supplied data.</p></div>
+</section>
+
+<section id="tree-length" data-formal="ttwd-list-tree-length ttwd-list-length-decode ttwd-list-length-encode fdesc-word-length ttlist-length-foldr" data-kind="definition">
+  <h2>Length is the transferred fold with unit increments</h2>
+  <p>Define the <strong>list-tree length</strong> by \(\ell_W:=G_{c,0}\), where \(c(x)(n)=n+1\). For every \(t:L_W(X)\),</p>
+  <div class="math-display">\[\ell_W(t)=\operatorname{length}(d_X(t)).\]</div>
+  <p>In particular, \(\ell_W(e_X(xs))=\operatorname{length}(xs)\), and \(\ell_W(e_X([x,y]))=2\) for any \(x,y:X\).</p>
+  <div class="proof"><p>The list-fold transfer identifies \(\ell_W(t)\) with \(\operatorname{foldr}((\lambda x.\lambda n.n+1),0,d_X(t))\). The <a href="list-types-and-structural-recursion#list-length">native length-as-fold identity</a> identifies this with the displayed length. The list round trip gives the encoded-input formula. At a two-element list, native length computes to two, regardless of whether its entries are distinct.</p></div>
+</section>
+
+<section id="list-tree-map" data-formal="ttwd-list-tree-map ttwd-list-map-nil ttwd-list-map-cons ttpoly-map" data-kind="definition">
+  <h2>Mapping changes each head label and retains the unary shape</h2>
+  <p>For \(f:X\to Y\), define the <strong>list-tree map</strong> \(M_f:L_W(X)\to L_W(Y)\) as the W-fold with base \(\mathsf{nil}_W\) and handler \((x,r)\mapsto\mathsf{cons}_W(f(x),r)\). Its constructor computations are</p>
+  <div class="math-display">\[M_f(\mathsf{nil}_W)=\mathsf{nil}_W,\qquad M_f(\mathsf{cons}_W(x,t))=\mathsf{cons}_W(f(x),M_f(t)).\]</div>
+  <p>The source and target signatures have different head-label types. Thus this is a recursively defined map between their actual W-types. The <a href="polynomial-type-operators-and-w-tree-algebras#action-on-maps">polynomial action</a> for one fixed signature instead changes position values while retaining its labels.</p>
+</section>
+
+<section id="map-transfer" data-formal="ttwd-list-map-encode ttwd-list-map-decode ttlist-map" data-kind="theorem">
+  <h2>The exact encodings commute with mapping</h2>
+  <p>For every \(f:X\to Y\), \(xs:\operatorname{List}(X)\), and \(t:L_W(X)\),</p>
+  <div class="math-display">\[M_f(e_X(xs))=e_Y(\operatorname{map}(f,xs)).\]</div>
+  <div class="math-display">\[d_Y(M_f(t))=\operatorname{map}(f,d_X(t)).\]</div>
+  <div class="proof"><p>For the first equation, induct on the native list. At empty both sides are \(\mathsf{nil}_W\). At cons, both sides have head \(f(x)\); their tails agree by the induction hypothesis, so constructor congruence proves the equality. For the second equation, replace \(t\) by \(e_X(d_X(t))\). The first equation makes its mapped value \(e_Y(\operatorname{map}(f,d_X(t)))\). Decoding cancels \(e_Y\) by the target alphabet's list round trip. This proves the equality for every actual source tree and every supplied map, including maps between different universe levels.</p></div>
+</section>
+
+<section id="empty-alphabet" data-formal="ttwd-list-nil ttwd-empty-alphabet-only-nil" data-kind="question">
+  <h2>What remains when the alphabet has no elements?</h2>
+  <p>Take \(X=\mathbf0\). Is \(L_W(X)\) empty, or can it contain a tree? Determine all its trees.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>It contains exactly \(\mathsf{nil}_W\). This tree is available because its label is \(\mathsf{inl}(\star)\) and its arity is empty. For an arbitrary tree \(\mathsf{sup}(a,f)\), split its root label. An \(\mathsf{inr}(x)\) label would give \(x:\mathbf0\), impossible. An \(\mathsf{inl}\) label reduces to \(\mathsf{inl}(\star)\), and its branch function equals the nil branch function by empty-domain function extensionality. Thus the tree equals \(\mathsf{nil}_W\). No nonempty list can arise without an actual head value.</p></div></details>
+</section>
+
+<section id="labels-do-not-decide-inhabitance" data-formal="ttw-inhabited-arities-empty ttwd-natural-zero ttwd-natural-arities" data-kind="question">
+  <h2>Do two labels always give an inhabited W-type?</h2>
+  <p>Keep the two labels \(\mathbf2\), but assign unit arity to both. Compare this W-type with \(N_W\). Does the number of labels alone decide whether a W-type has elements?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The modified W-type is empty. At every label a unit position is supplied, so the <a href="well-founded-tree-types#inhabited-arities">supplied-position theorem</a> applies with \(c(a)=\star\). Equivalently, W-induction with assertion false would at either label receive a false hypothesis at its unit child, completing the impossibility step. In contrast, \(N_W\) has the explicit term \(0_W\), because its false label has empty arity. Thus the same two-label type supports an inhabited W-type or an empty one depending on its arity family. An available nullary shape, not merely a label count, makes a base constructor possible in these examples.</p></div></details>
+</section>

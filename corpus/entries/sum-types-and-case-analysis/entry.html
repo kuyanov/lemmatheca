@@ -1,0 +1,100 @@
+<section id="sum-rules" data-formal="ttdata-judgmental-conventions ttsum-type ttsum-left ttsum-right ttsum-case-analysis ttsum-recursor ttsum-case-left ttsum-case-right sat-ext-name-disjointness" data-kind="definition">
+  <h2>A value from one of two alternatives</h2>
+  <p>For types \(A,B\), their <strong>sum type</strong> \(A+B\) has two <strong>injection constructors</strong></p>
+  <div class="math-display">\[\operatorname{inl}:A\to A+B,\qquad \operatorname{inr}:B\to A+B.\]</div>
+  <p>A value \(\operatorname{inl}(a)\) carries a left tag and a field \(a:A\); a value \(\operatorname{inr}(b)\) carries a right tag and a field \(b:B\). The field types may coincide. In \(\mathbb N+\mathbb N\), the values \(\operatorname{inl}(3)\) and \(\operatorname{inr}(3)\) still carry different tags. A sum stores one of the fields, whereas a <a href="products-unit-and-empty-types#product-rules">product</a> stores both. The notation does not identify a sum with an ordinary set union, which would forget which side supplied an element shared by the two sets.</p>
+  <p>The <strong>sum recursor</strong>, or <strong>case program</strong>, takes branch programs \(f:A\to C\) and \(g:B\to C\) and produces \([f,g]:A+B\to C\), with computation equations</p>
+  <div class="math-display">\[[f,g](\operatorname{inl}(a))\equiv f(a),\qquad [f,g](\operatorname{inr}(b))\equiv g(b).\]</div>
+  <p>The branches have the same output type \(C\), but each receives only its own field. They need not agree on any values even when \(A=B\): the tag selects the branch. Both branches are required to define the total case program.</p>
+  <p>The <strong>sum case-analysis principle</strong> for proofs says that, to prove a property \(R(s)\) for every \(s:A+B\), it suffices to prove \(R(\operatorname{inl}(a))\) for every \(a:A\) and \(R(\operatorname{inr}(b))\) for every \(b:B\). The property may mention the input itself. This is the input-dependent proof principle needed here, rather than a general theory of dependent functions. We use the <a href="products-unit-and-empty-types#typed-data">native typed-data and computation conventions</a>: the constructors and recursor are operations on types, with no claim about extending a separate raw-term calculus.</p>
+</section>
+
+<section id="two-branch-example" data-formal="ttsum-observe ttsum-observe-left-four ttsum-observe-right-true" data-kind="lemma">
+  <h2>Different fields, one result type</h2>
+  <p>Define \(e:\mathbb N+\mathsf{Bool}\to\mathbb N\) by \(e=[f,g]\), where \(f(n)=n+1\), \(g(\mathsf{false})=0\) and \(g(\mathsf{true})=1\). Then \(e(\operatorname{inl}(4))=5\) and \(e(\operatorname{inr}(\mathsf{true}))=1\).</p>
+  <div class="proof"><p>The left computation equation gives \(e(\operatorname{inl}(4))\equiv f(4)\equiv4+1\equiv5\). The right equation gives \(e(\operatorname{inr}(\mathsf{true}))\equiv g(\mathsf{true})\equiv1\). These use different branch programs but have the common result type \(\mathbb N\). Applying the left branch directly to \(\mathsf{true}\) would be ill-typed; the tag makes that application unnecessary.</p></div>
+</section>
+
+<section id="constructor-separation" data-formal="sat-ext-name-disjointness ttsum-left-injective ttsum-right-injective" data-kind="theorem">
+  <h2>Tags and fields can be distinguished</h2>
+  <p>For every \(a,a':A\) and \(b,b':B\), the constructors satisfy</p>
+  <div class="math-display">\[\operatorname{inl}(a)\ne\operatorname{inr}(b),\]</div>
+  <div class="math-display">\[\operatorname{inl}(a)=\operatorname{inl}(a')\Longleftrightarrow a=a',\qquad \operatorname{inr}(b)=\operatorname{inr}(b')\Longleftrightarrow b=b'.\]</div>
+  <div class="proof"><p>For separation, use the case program \(t:A+B\to\mathsf{Bool}\) with \(t(\operatorname{inl}(x))=\mathsf{false}\) and \(t(\operatorname{inr}(y))=\mathsf{true}\). Equality of a left and right value would, after applying \(t\), imply \(\mathsf{false}=\mathsf{true}\), contradicting the distinct Boolean constructors.</p><p>For left injectivity, fix the displayed \(a:A\), and define \(r:A+B\to A\) by \(r(\operatorname{inl}(x))=x\) and \(r(\operatorname{inr}(y))=a\). Applying \(r\) to an equality of left values gives \(a=a'\). This uses a supplied value \(a\), not a choice of a default value from an arbitrary type. The right argument fixes \(b\) and uses \(q(\operatorname{inl}(x))=b\), \(q(\operatorname{inr}(y))=y\). Conversely, substituting equal fields into either constructor gives equal tagged values. Thus equality remembers both the tag and the corresponding field.</p></div>
+</section>
+
+<section id="case-uniqueness" data-formal="ttsum-case-reconstruct ttsum-case-unique ttsum-case-left ttsum-case-right" data-kind="theorem">
+  <h2>The branches determine every output</h2>
+  <div class="statement-box"><p>For \(h:A+B\to C\), define its restrictions \(h_L(a)=h(\operatorname{inl}(a))\) and \(h_R(b)=h(\operatorname{inr}(b))\). Then</p><div class="math-display">\[[h_L,h_R](s)=h(s)\qquad(s:A+B).\]</div><p>More generally, if \(f:A\to C\) and \(g:B\to C\) satisfy \(h(\operatorname{inl}(a))=f(a)\) for every \(a\) and \(h(\operatorname{inr}(b))=g(b)\) for every \(b\), then \(h(s)=[f,g](s)\) for every \(s\).</p></div>
+  <div class="proof"><p>Case-analyze \(s\). At \(s=\operatorname{inl}(a)\), the reconstructed output computes to \(h_L(a)=h(\operatorname{inl}(a))\). At \(s=\operatorname{inr}(b)\), it computes to \(h_R(b)=h(\operatorname{inr}(b))\). These are all input cases, proving the first law. For the general assertion, the left case reduces to its assumed left-branch equality and the right case to its assumed right-branch equality. Thus specifying both branches specifies every observed output.</p><p>The conclusion is pointwise: it has an arbitrary input \(s\). It does not assert equality between whole functions or invoke function extensionality. In particular, the two reconstruction equations \([f,g](\operatorname{inl}(a))=f(a)\) and \([f,g](\operatorname{inr}(b))=g(b)\) retain their actual input variables.</p></div>
+</section>
+
+<section id="sum-map" data-formal="iphd-tag-map ttsum-map-left ttsum-map-right ttsum-map-left-four ttsum-map-right-true" data-kind="definition">
+  <h2>Change a field without changing its tag</h2>
+  <p>For \(f:A\to A'\) and \(g:B\to B'\), the <strong>map on sums</strong> is the program \(\operatorname{map}(f,g):A+B\to A'+B'\) defined by</p>
+  <div class="math-display">\[\operatorname{map}(f,g)=[\operatorname{inl}\circ f,\operatorname{inr}\circ g].\]</div>
+  <p>Here \((k\circ h)(x)=k(h(x))\). The branch computation equations are</p>
+  <div class="math-display">\[\operatorname{map}(f,g)(\operatorname{inl}(a))\equiv\operatorname{inl}(f(a)),\]</div>
+  <div class="math-display">\[\operatorname{map}(f,g)(\operatorname{inr}(b))\equiv\operatorname{inr}(g(b)).\]</div>
+  <p>Thus no branch is converted into the other. For instance, with \(f(n)=n+1\) and \(g(b)=\mathsf{not}(b)\), the inputs \(\operatorname{inl}(4)\) and \(\operatorname{inr}(\mathsf{true})\) become \(\operatorname{inl}(5)\) and \(\operatorname{inr}(\mathsf{false})\), respectively. Unlike the earlier program \(e\), this program preserves a tag in its output.</p>
+</section>
+
+<section id="map-laws" data-formal="ttsum-map-identity ttsum-map-compose ttsum-case-map" data-kind="theorem">
+  <h2>Identity, composition and a final observation</h2>
+  <p>Let \(f:A\to A'\), \(g:B\to B'\), \(f':A'\to A''\), \(g':B'\to B''\). For every \(s:A+B\),</p>
+  <div class="math-display">\[\operatorname{map}(\operatorname{id},\operatorname{id})(s)=s,\]</div>
+  <div class="math-display">\[\operatorname{map}(f',g')(\operatorname{map}(f,g)(s))=\operatorname{map}(f'\circ f,g'\circ g)(s).\]</div>
+  <p>Also, if \(p:A'\to C\) and \(q:B'\to C\), then</p>
+  <div class="math-display">\[[p,q](\operatorname{map}(f,g)(s))=[p\circ f,q\circ g](s).\]</div>
+  <div class="proof"><p>At a left input \(s=\operatorname{inl}(a)\), the identity law becomes \(\operatorname{inl}(a)=\operatorname{inl}(a)\). Both sides of the composition law compute to \(\operatorname{inl}(f'(f(a)))\), and both sides of the final law compute to \(p(f(a))\). At a right input \(\operatorname{inr}(b)\), the corresponding expressions are \(\operatorname{inr}(b)\), \(\operatorname{inr}(g'(g(b)))\), and \(q(g(b))\). Sum case analysis proves all three laws for every input. The final equation explains how a tag-preserving transformation combines with a tag-consuming observation: compose the observation into each branch separately.</p></div>
+</section>
+
+<section id="swap-sums" data-formal="disjoint-union-commutativity ttsum-swap-map ttdata-pointwise-inverse" data-kind="theorem">
+  <h2>Swap the alternatives</h2>
+  <p>The <strong>swap program</strong> \(S_{A,B}:A+B\to B+A\) is defined by</p>
+  <div class="math-display">\[S_{A,B}(\operatorname{inl}(a))=\operatorname{inr}(a),\qquad S_{A,B}(\operatorname{inr}(b))=\operatorname{inl}(b).\]</div>
+  <p>Its specified reverse is \(S_{B,A}\). They satisfy both <a href="products-unit-and-empty-types#typed-data">pointwise inverse laws</a>. Furthermore, for \(f:A\to A'\), \(g:B\to B'\),</p>
+  <div class="math-display">\[S_{A',B'}(\operatorname{map}(f,g)(s))=\operatorname{map}(g,f)(S_{A,B}(s))\qquad(s:A+B).\]</div>
+  <div class="proof"><p>At \(\operatorname{inl}(a)\), two swaps give \(\operatorname{inl}(a)\); at \(\operatorname{inr}(b)\), they give \(\operatorname{inr}(b)\). These cases prove the composite on \(A+B\) is pointwise the identity. Interchanging the names \(A,B\) proves the other composite. For compatibility with maps, the left input makes both sides \(\operatorname{inr}(f(a))\), while the right input makes both sides \(\operatorname{inl}(g(b))\). Thus changing a field and swapping a tag can be performed in either order with exactly the displayed branch maps.</p></div>
+</section>
+
+<section id="reassociate-sums" data-formal="disjoint-union-associativity ttdata-pointwise-inverse" data-kind="theorem">
+  <h2>Three alternatives have three cases</h2>
+  <p>Define \(T:(A+B)+C\to A+(B+C)\) and \(U:A+(B+C)\to(A+B)+C\) by the following complete branch table. Each row specifies both \(T(x)=y\) and \(U(y)=x\).</p>
+  <table id="reassociation-branches"><caption>Regrouping keeps the selected field and changes its nested tags.</caption><thead><tr><th scope="col">\(x:(A+B)+C\)</th><th scope="col">\(y:A+(B+C)\)</th></tr></thead><tbody><tr><td>\(\operatorname{inl}(\operatorname{inl}(a))\)</td><td>\(\operatorname{inl}(a)\)</td></tr><tr><td>\(\operatorname{inl}(\operatorname{inr}(b))\)</td><td>\(\operatorname{inr}(\operatorname{inl}(b))\)</td></tr><tr><td>\(\operatorname{inr}(c)\)</td><td>\(\operatorname{inr}(\operatorname{inr}(c))\)</td></tr></tbody></table>
+  <p>Then \(T,U\) satisfy both pointwise inverse laws.</p>
+  <div class="proof"><p>For \(x:(A+B)+C\), first inspect the outer tag. The left case supplies a value of \(A+B\), so inspect that value's tag as well; the right case already supplies \(c:C\). These are exactly the three rows in the first column. In each row, \(T\) produces the second-column value and \(U\) returns the original first-column value, so \(U(T(x))=x\). For \(y:A+(B+C)\), outer case analysis followed by inner case analysis on its right branch gives exactly the three rows in the second column. Reading each row backwards gives \(T(U(y))=y\), proving the other law.</p><p>A nested sum does not store all three fields. It stores one field and enough tags to identify its type. This is why there are three cases here, in contrast to the pair fields rearranged by <a href="products-unit-and-empty-types#reassociation">product reassociation</a>.</p></div>
+</section>
+
+<section id="product-distribution" data-formal="ttsum-product-distribution ttdata-pointwise-inverse" data-kind="theorem">
+  <h2>A shared field travels with either alternative</h2>
+  <div class="statement-box"><p>For types \(A,B,C\), define \(D:A\times(B+C)\to(A\times B)+(A\times C)\) and \(E:(A\times B)+(A\times C)\to A\times(B+C)\) by</p><div class="math-display">\[D(a,\operatorname{inl}(b))=\operatorname{inl}(a,b),\qquad D(a,\operatorname{inr}(c))=\operatorname{inr}(a,c),\]</div><div class="math-display">\[E(\operatorname{inl}(a,b))=(a,\operatorname{inl}(b)),\qquad E(\operatorname{inr}(a,c))=(a,\operatorname{inr}(c)).\]</div><p>These specified programs satisfy \(E(D(p))=p\) for every \(p:A\times(B+C)\) and \(D(E(s))=s\) for every \(s:(A\times B)+(A\times C)\).</p></div>
+  <div class="proof"><p>To prove the first law, write \(p=(a,t)\) by product case analysis and inspect \(t\). For \(t=\operatorname{inl}(b)\), the composite computes as \(E(\operatorname{inl}(a,b))=(a,\operatorname{inl}(b))=p\). For \(t=\operatorname{inr}(c)\), it computes as \(E(\operatorname{inr}(a,c))=(a,\operatorname{inr}(c))=p\). These exhaust the possible inputs.</p><p>For the second law, inspect \(s\). In the left case, inspect its pair field \((a,b)\); the composite is \(D(a,\operatorname{inl}(b))=\operatorname{inl}(a,b)\). In the right case with field \((a,c)\), it is \(D(a,\operatorname{inr}(c))=\operatorname{inr}(a,c)\). Hence both laws hold. The \(A\)-field is transferred to whichever branch actually occurs; no value of the unused field type is needed or constructed.</p></div>
+</section>
+
+<section id="empty-sum" data-formal="ttsum-empty-neutral ttdata-pointwise-inverse" data-kind="theorem">
+  <h2>An impossible alternative contributes no case</h2>
+  <p>Using the <a href="products-unit-and-empty-types#empty-rules">empty type</a> \(\mathbf0\), define \(V:A+\mathbf0\to A\) by \(V(\operatorname{inl}(a))=a\) and \(V(\operatorname{inr}(z))=\operatorname{abort}_A(z)\). Its reverse \(W:A\to A+\mathbf0\) is \(W(a)=\operatorname{inl}(a)\). Then \(V,W\) satisfy both pointwise inverse laws.</p>
+  <div class="proof"><p>The composite \(V(W(a))\) computes to \(a\). For \(W(V(s))=s\), sum case analysis gives a left case that computes to \(\operatorname{inl}(a)=\operatorname{inl}(a)\), and a right case with an input \(z:\mathbf0\). Empty case analysis proves this latter case with no branches. The right branch of \(V\) is required by the sum recursor, but its impossible input lets empty elimination supply the output.</p></div>
+</section>
+
+<section id="erase-tag" data-formal="ttsum-erase-tag ttsum-erasure-no-left-inverse ttsum-empty-tag-insert ttsum-empty-erasure-inverse" data-kind="question">
+  <h2>Can erasing a tag be reversible?</h2>
+  <p>For a type \(A\), define \(F:A+A\to A\) by \(F=[\operatorname{id},\operatorname{id}]\). If a value \(a_0:A\) is supplied, can any \(G:A\to A+A\) satisfy \(G(F(s))=s\) for every \(s:A+A\)? What changes when \(A=\mathbf0\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>With \(a_0\), it is impossible. The law at \(\operatorname{inl}(a_0)\) gives \(G(a_0)=\operatorname{inl}(a_0)\), and the law at \(\operatorname{inr}(a_0)\) gives \(G(a_0)=\operatorname{inr}(a_0)\). Combining these equalities contradicts <a href="#constructor-separation"></a>. Thus the loss is already visible at a single supplied field value; a reverse cannot determine which tag was erased.</p><p>For \(A=\mathbf0\), define \(G:\mathbf0\to\mathbf0+\mathbf0\) by empty elimination. Both inverse laws hold: an input of \(\mathbf0\) has no cases, and an input of \(\mathbf0+\mathbf0\) gives an impossible field in either sum branch. There are no constructed inputs on which a tag could be lost. The inhabitation hypothesis in the first argument is therefore essential.</p></div></details>
+</section>
+
+<section id="two-units" data-formal="ttsum-two-unit-choice" data-kind="question">
+  <h2>Two tags can carry a Boolean choice</h2>
+  <p>Construct programs between \(\mathbf1+\mathbf1\) and \(\mathsf{Bool}\), where \(\mathbf1\) is the <a href="products-unit-and-empty-types#unit-rules">unit type</a>, and prove both pointwise inverse laws. Is the tag redundant because both fields have the same type?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Define \(B(\operatorname{inl}(u))=\mathsf{false}\), \(B(\operatorname{inr}(v))=\mathsf{true}\), and define \(K(\mathsf{false})=\operatorname{inl}(\star)\), \(K(\mathsf{true})=\operatorname{inr}(\star)\). Boolean case analysis proves \(B(K(b))=b\). For a left input, \(K(B(\operatorname{inl}(u)))=\operatorname{inl}(\star)=\operatorname{inl}(u)\), since every unit value equals \(\star\). For a right input the same reasoning gives \(\operatorname{inr}(\star)=\operatorname{inr}(v)\). Sum and unit case analysis therefore prove the other law.</p><p>The tag is precisely the Boolean choice. Unit fields contain no further choice, so erasing the tag would erase all the information distinguishing these two alternatives.</p></div></details>
+</section>
+
+<section id="independent-tags" data-formal="ttsum-independent-tags ttsum-mixed-tag-no-preimage ttsum-independent-tags-no-right-inverse" data-kind="question">
+  <h2>Why the reverse distribution needs more information</h2>
+  <p>Define \(H:A+(B\times C)\to(A+B)\times(A+C)\) by</p>
+  <div class="math-display">\[H(\operatorname{inl}(a))=(\operatorname{inl}(a),\operatorname{inl}(a)),\]</div>
+  <div class="math-display">\[H(\operatorname{inr}(b,c))=(\operatorname{inr}(b),\operatorname{inr}(c)).\]</div>
+  <p>If \(a_0:A\) and \(c_0:C\) are supplied, can \(H\) have a reverse \(J\) satisfying \(H(J(q))=q\) for every \(q:(A+B)\times(A+C)\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>No. Take \(q=(\operatorname{inl}(a_0),\operatorname{inr}(c_0))\), which uses different tags in its two coordinates. For any proposed preimage \(s:A+(B\times C)\), inspect its tag. If \(s=\operatorname{inl}(a)\), the second coordinate of \(H(s)\) has a left tag and cannot equal the right-tagged second coordinate of \(q\). If \(s=\operatorname{inr}(b,c)\), the first coordinate has a right tag and cannot equal the left-tagged first coordinate of \(q\). Projection of a supposed equality \(H(s)=q\) gives one of these contradictions. Thus this particular \(q\) has no preimage.</p><p>If \(J\) satisfied the proposed law, \(J(q)\) would be such a preimage, a contradiction. The product of sums permits independent branch choices; the sum in the domain of \(H\) chooses one branch for both coordinates. This explains precisely why the displayed program fails the reverse law. It does not claim a general impossibility theorem for all other types or all conceivable conversions.</p></div></details>
+</section>

@@ -1,0 +1,128 @@
+<section id="pointwise-homotopy" data-formal="tthom-type ttid-type" data-kind="definition">
+  <h2>A homotopy supplies one path at every input</h2>
+  <p>Let \(A:\mathcal U_u\), \(B:A\to\mathcal U_v\), and let \(f,g:\prod_{x:A}B(x)\) be sections. A <strong>pointwise homotopy</strong> from \(f\) to \(g\) is a term of the type</p>
+  <div class="math-display">\[f\sim g\;:=\;\prod_{x:A}\mathrm{Id}_{B(x)}(f(x),g(x)).\]</div>
+  <p>Thus a supplied \(H:f\sim g\) returns an identification \(H(x)\) in the fiber \(B(x)\), at each input \(x\). It compares the two sections at the same input. The notation \(\mathrm{Id}\), or \(a=_D b\), denotes the existing <a href="identity-types-and-transport#identity-rules">Type-valued identity family</a>; the path is data supplied to a program. We use the established inverse \(p^{-1}\), left-to-right concatenation \(p\cdot q\), and action \(\operatorname{ap}_k(p)\) on paths.</p>
+  <p>The definition also applies to ordinary functions \(f,g:A\to D\), by taking a constant fiber \(B(x)=D\). A homotopy and an identification \(\mathrm{Id}_{\prod_x B(x)}(f,g)\) are different types: the former takes an input \(x\) before returning a path, while the latter is a path in the function type itself. No topological space is part of this definition.</p>
+</section>
+
+<section id="homotopy-operations" data-formal="tthom-reflexive tthom-reflexive-computation tthom-inverse tthom-inverse-computation tthom-concatenation tthom-concatenation-computation ttid-right-inverse" data-kind="definition">
+  <h2>Construct homotopies point by point</h2>
+  <p>For sections \(f,g,h:\prod_x B(x)\), define the <strong>reflexive homotopy</strong>, <strong>inverse homotopy</strong>, and <strong>concatenated homotopy</strong> by</p>
+  <div class="math-display">\[\mathbf r_f(x):=\mathsf{refl}_{f(x)},\qquad H^{-1}(x):=H(x)^{-1},\qquad (H\mathbin{\bullet}K)(x):=H(x)\cdot K(x).\]</div>
+  <p>Their types are \(f\sim f\), \(g\sim f\) when \(H:f\sim g\), and \(f\sim h\) when also \(K:g\sim h\). Each rule is a dependent function: at the chosen input, apply the corresponding <a href="identity-types-and-transport#inverse-and-concatenation">path construction</a> in the one fiber \(B(x)\). The target of \(H(x)\) is \(g(x)\), exactly the source of \(K(x)\), so their concatenation has the required endpoints.</p>
+  <p>These constructions give reflexivity, symmetry and transitivity as operations on supplied witnesses. For example, the <a href="identity-types-and-transport#unit-and-inverse-laws">path inverse laws</a> compare \(H(x)\cdot H(x)^{-1}\) with reflexivity at every \(x\). Such pointwise comparison does not itself assert a definitional equality between arbitrary homotopy programs.</p>
+</section>
+
+<section id="composition-with-homotopies" data-formal="tthom-precomposition tthom-precomposition-computation tthom-postcomposition tthom-postcomposition-computation" data-kind="definition">
+  <h2>Precomposition selects paths and postcomposition maps them</h2>
+  <p>Let \(f,g:A\to D\), \(H:f\sim g\), \(r:C\to A\), and \(k:D\to E\). Define the <strong>precomposed homotopy</strong> and <strong>postcomposed homotopy</strong> by</p>
+  <div class="math-display">\[(H\circ r)(c):=H(r(c)),\qquad (k_*H)(a):=\operatorname{ap}_k(H(a)).\]</div>
+  <p>The first has type \(f\circ r\sim g\circ r\), since both compared values are selected at \(r(c)\). The second has type \(k\circ f\sim k\circ g\), by the <a href="identity-types-and-transport#application-to-paths">action of a function on paths</a>. It maps the path, rather than applying \(k\) to a path as though that path were a value of \(D\).</p>
+  <p>For dependent sections, precomposition is likewise defined at \(c\) in the reindexed fiber \(B(r(c))\), as in <a href="dependent-function-types#reindexing">reindexing sections</a>. The postcomposition formula above has fixed codomain \(E\); moving values between different dependent fibers requires transport.</p>
+</section>
+
+<section id="function-path-application" data-formal="tthom-function-path-application tthom-function-path-application-computation tthom-function-path-reflexivity" data-kind="definition">
+  <h2>A path between sections gives paths after application</h2>
+  <p>For \(f,g:\prod_xB(x)\), define <strong>application of a function path</strong> by</p>
+  <div class="math-display">\[\operatorname{happly}(p)(x):=\operatorname{ap}_{s\mapsto s(x)}(p)\qquad\bigl(p:\mathrm{Id}_{\prod_xB(x)}(f,g)\bigr).\]</div>
+  <p>At a fixed \(x\), evaluation \(s\mapsto s(x)\) is an ordinary function from the section type into \(B(x)\). Hence the displayed path has type \(f(x)=_{B(x)}g(x)\), and \(\operatorname{happly}(p):f\sim g\). At reflexivity the action computes to reflexivity, so</p>
+  <div class="math-display">\[\operatorname{happly}(\mathsf{refl}_f)(x)\equiv\mathsf{refl}_{f(x)}.\]</div>
+  <p>This direction uses the specified path action and needs no function-extensionality principle. It is the identity-family version of obtaining <a href="dependent-function-types#pointwise-equality-question">pointwise equalities by applying a function equality</a>.</p>
+</section>
+
+<section id="native-extensionality-bridge" data-formal="tthom-native-function-path tthom-native-function-path-specification ttid-to-ordinary-equality ttid-from-ordinary-equality native-function-extensionality" data-kind="theorem">
+  <h2>The native interpretation can turn pointwise paths into a function path</h2>
+  <p>For native sections \(f,g:\prod_xB(x)\) and \(H:f\sim g\), there is a specified function path obtained by the following construction. Let \(\epsilon\) and \(\iota\) be the <a href="identity-types-and-transport#ambient-equality-bridge">conversions between identity witnesses and ordinary equality</a>. First form ordinary pointwise equalities \(e_x:=\epsilon(H(x))\). Native dependent function extensionality gives an ordinary equality \(e:f=g\), and define</p>
+  <div class="math-display">\[\operatorname{funPath}(H):=\iota(e):\mathrm{Id}_{\prod_xB(x)}(f,g).\]</div>
+  <div class="proof"><p>At each \(x\), conversion to ordinary equality has exactly the conclusion \(f(x)=g(x)\) in \(B(x)\). Applying native function extensionality to that entire family produces an equality in the section type. Conversion back therefore has the displayed identity type between the original sections. All domains and endpoints are preserved by these two specified conversions.</p><p>The use of ambient function extensionality is explicit. The preceding construction of \(\operatorname{happly}\) did not need it. These positive native programs do not show that extensionality follows from path induction in a separately encoded intensional theory, and no computation or round-trip law for these two function-level constructions is being assumed.</p></div>
+</section>
+
+<section id="naturality-square" data-formal="tthom-naturality ttid-left-unit ttid-path-concatenation ttid-path-application" data-kind="theorem">
+  <h2>A homotopy respects every supplied input path</h2>
+  <div class="statement-box"><p>For \(f,g:A\to D\), \(H:f\sim g\), and \(p:x=_A y\), there is a specified identification between paths from \(f(x)\) to \(g(y)\):</p>
+    <div class="math-display">\[H(x)\cdot\operatorname{ap}_g(p)=_{f(x)=_Dg(y)}\operatorname{ap}_f(p)\cdot H(y).\]</div>
+  </div>
+  <figure id="naturality-diagram" class="proof-figure">
+    <div class="figure-image"><img src="assets/naturality-square.svg" alt="A square with f(x), f(y), g(x), g(y) at its corners; horizontal paths are the images of p, and vertical paths are supplied by H." width="550" height="280"></div>
+    <figcaption>The two routes have the same endpoints; the theorem supplies an identification between their path witnesses.</figcaption>
+  </figure>
+  <div class="proof"><p>Fix \(x\) and use the displayed identity type as a motive in the varying endpoint \(y\) and path \(p:x=_A y\). In the reflexive case, both path actions compute to reflexivity, and the target becomes</p>
+    <div class="math-display">\[H(x)\cdot\mathsf{refl}_{g(x)}=_{f(x)=_Dg(x)}\mathsf{refl}_{f(x)}\cdot H(x).\]</div>
+    <p>By the chosen concatenation convention, its left side computes to \(H(x)\). The <a href="identity-types-and-transport#unit-and-inverse-laws">left-unit witness</a> identifies the right side with \(H(x)\); invert that witness to obtain the required base identification. Based path induction now gives the result for all \(y,p\). Thus the proof does not treat \(H(x)\) and \(H(y)\) as paths in unrelated endpoint types.</p>
+  </div>
+</section>
+
+<section id="two-sided-inverse-data" data-formal="tthom-inverse-laws tthom-inverse-data ttsigma-pair tthom-ordinary-inverse-to-paths tthom-ordinary-inverse-conversion-specification tthom-paths-to-ordinary-inverse ttdata-pointwise-inverse ttcontr-fiber-contraction-family ttcontr-selected-inverse ttcontr-selected-inverse-laws ttcontr-selected-inverse-laws-specification" data-kind="definition">
+  <h2>An inverse program comes with two matching homotopies</h2>
+  <p>For \(f:A\to D\), its <strong>two-sided inverse data</strong> consist of a specified map \(g:D\to A\), a <strong>counit homotopy</strong> \(\alpha:f\circ g\sim\mathsf{id}_D\), and a <strong>unit homotopy</strong> \(\beta:g\circ f\sim\mathsf{id}_A\). Write the type of such data as</p>
+  <div class="math-display">\[\operatorname{Inv}(f):=\sum_{g:D\to A}\left(\prod_{d:D}f(g(d))=_D d\right)\times\left(\prod_{a:A}g(f(a))=_A a\right).\]</div>
+  <p>The type is a <a href="dependent-pair-types#sigma-rules">dependent package</a>: the two homotopies mention the same chosen first field \(g\). This is also called <strong>quasi-inverse data</strong>. It retains the witness functions themselves, rather than only the assertion that some inverse exists. We develop constructions of these data without claiming that arbitrary inhabitants of \(\operatorname{Inv}(f)\) are identical, or adopting a general higher-path interpretation.</p>
+  <p>For fixed \(f,g\), the earlier <a href="products-unit-and-empty-types#typed-data">ordinary pointwise inverse laws</a> give these path families by applying \(\iota\) to each supplied equality. Conversely, applying \(\epsilon\) to the two path families in inverse data gives the ordinary inverse laws for those same maps. These two pointwise conversions relate the native programs explicitly; they do not replace their first fields by merely existentially chosen maps. Supplied <a href="contractible-types-and-contractible-fibers#inverse-selected-by-fiber-centers">contractions of every path fiber</a> construct inverse data whose reverse map is exactly the one selected by the fiber centers.</p>
+</section>
+
+<section id="identity-and-reversal" data-formal="tthom-inverse-laws tthom-inverse-data tthom-reflexive tthom-reflexive-computation ttsigma-pair ttdata-swap" data-kind="lemma">
+  <h2>Identity has inverse data, and inverse data can be reversed</h2>
+  <p>For every \(A\), the identity map has specified inverse data with reverse map \(\mathsf{id}_A\) and both homotopies \(a\mapsto\mathsf{refl}_a\). If \((g,\alpha,\beta):\operatorname{Inv}(f)\), then \((f,\beta,\alpha):\operatorname{Inv}(g)\).</p>
+  <div class="proof"><p>For identity, both composites compute at every input to that input, so reflexivity provides the required paths. For reversal, the counit required for \(g\) is \(g\circ f\sim\mathsf{id}_A\), exactly the supplied \(\beta\). Its unit is \(f\circ g\sim\mathsf{id}_D\), exactly \(\alpha\). Swapping these fields therefore gives data for the specified reverse program, with no new path comparison to prove.</p></div>
+</section>
+
+<section id="inverse-composition" data-formal="tthom-composition-laws tthom-composition-laws-specification tthom-inverse-data ttsigma-pair" data-kind="theorem">
+  <h2>Compose reverse programs in the reverse order</h2>
+  <div class="statement-box"><p>Let \(f:A\to D\) have data \((g,\alpha,\beta)\), and let \(u:D\to E\) have data \((v,\gamma,\delta)\). Then \(u\circ f\) has specified reverse program \(g\circ v\), with counit and unit</p>
+    <div class="math-display">\[\alpha_{\mathrm{comp}}(e):=\operatorname{ap}_u(\alpha(v(e)))\cdot\gamma(e),\]</div>
+    <div class="math-display">\[\beta_{\mathrm{comp}}(a):=\operatorname{ap}_g(\delta(f(a)))\cdot\beta(a).\]</div>
+  </div>
+  <div class="proof"><p>The first path starts at \(u(f(g(v(e))))\). Acting by \(u\) on \(\alpha(v(e)):f(g(v(e)))=_D v(e)\) reaches \(u(v(e))\). The supplied \(\gamma(e)\) then reaches \(e\). This is exactly the counit for the composite and the specified reverse map.</p><p>The second path starts at \(g(v(u(f(a))))\). Acting by \(g\) on \(\delta(f(a)):v(u(f(a)))=_D f(a)\) reaches \(g(f(a))\), and \(\beta(a)\) reaches \(a\). These are the endpoints of the required unit. Concatenation therefore constructs both homotopies as functions of their respective inputs.</p></div>
+</section>
+
+<section id="transport-inverse-program" data-formal="tthom-inverse-laws tthom-inverse-data ttsigma-pair ttid-transport ttid-path-inverse ttid-transport-inverse-right ttid-transport-inverse-left ttid-finite-index-cast" data-kind="lemma">
+  <h2>Transport and reverse transport form one inverse package</h2>
+  <p>For \(B:A\to\mathcal U_v\) and \(p:a=_A b\), the specified function \(\operatorname{tr}_B(p):B(a)\to B(b)\) has inverse data with reverse program \(\operatorname{tr}_B(p^{-1})\). Its counit and unit at \(v:B(b)\) and \(u:B(a)\) are the previously constructed witnesses</p>
+  <div class="math-display">\[\operatorname{tr}_B(p)(\operatorname{tr}_B(p^{-1})(v))=_{B(b)}v,\]</div>
+  <div class="math-display">\[\operatorname{tr}_B(p^{-1})(\operatorname{tr}_B(p)(u))=_{B(a)}u.\]</div>
+  <div class="proof"><p>Use the two <a href="identity-types-and-transport#inverse-transport">inverse-transport programs</a>, in the order displayed. They refer to the same path, family and reverse map. The first is a homotopy on the target fiber and hence the counit; the second is a homotopy on the source fiber and hence the unit. Packaging these functions with reverse transport gives the stated data. In particular this applies to <a href="identity-types-and-transport#finite-index-transport">finite-index casts</a>; it does not assert that the two fibers are definitionally the same type.</p></div>
+</section>
+
+<section id="separate-one-sided-inverses" data-formal="tthom-compare-one-sided tthom-compare-one-sided-specification tthom-assembled-laws tthom-assembled-laws-specification tthom-inverse-data ttsigma-pair" data-kind="theorem">
+  <h2>Two separately chosen one-sided inverses can be assembled</h2>
+  <p>Suppose \(f:A\to D\), \(g,h:D\to A\), \(\alpha:f\circ g\sim\mathsf{id}_D\), and \(\beta:h\circ f\sim\mathsf{id}_A\) are supplied. Define</p>
+  <div class="math-display">\[\theta(d):=\beta(g(d))^{-1}\cdot\operatorname{ap}_h(\alpha(d)):g(d)=_A h(d).\]</div>
+  <p>Then \(f\) has inverse data whose reverse map is the specified \(g\), whose counit is \(\alpha\), and whose unit is</p>
+  <div class="math-display">\[\beta'(a):=\theta(f(a))\cdot\beta(a):g(f(a))=_A a.\]</div>
+  <div class="proof"><p>The inverse of \(\beta(g(d)):h(f(g(d)))=_A g(d)\) goes from \(g(d)\) to \(h(f(g(d)))\). The image under \(h\) of \(\alpha(d)\) continues to \(h(d)\). Thus \(\theta:g\sim h\) has the stated endpoints. At \(d=f(a)\), concatenate its path with \(\beta(a)\), obtaining a path from \(g(f(a))\) to \(a\). This supplies the missing unit for \(g\), while \(\alpha\) already supplies its counit. All three fields now refer to one reverse map.</p><p>Keeping \(\alpha\) and \(\beta\) unchanged while simply declaring either \(g\) or \(h\) the inverse would miss this comparison. The construction explicitly changes the unit to match \(g\). It proves existence of a specified package, not uniqueness of its path fields.</p></div>
+</section>
+
+<section id="changing-the-forward-program" data-formal="tthom-changed-forward-laws tthom-changed-forward-laws-specification tthom-inverse-data ttsigma-pair" data-kind="lemma">
+  <h2>A pointwise change of the forward map preserves inverse data</h2>
+  <p>Let \(H:f\sim f'\), where \(f,f':A\to D\), and suppose \((g,\alpha,\beta):\operatorname{Inv}(f)\). The same \(g\) is a reverse map for \(f'\), using</p>
+  <div class="math-display">\[\alpha'(d):=H(g(d))^{-1}\cdot\alpha(d),\qquad \beta'(a):=\operatorname{ap}_g(H(a)^{-1})\cdot\beta(a).\]</div>
+  <div class="proof"><p>The first concatenation goes from \(f'(g(d))\) back to \(f(g(d))\) and then to \(d\). For the second, the inverse path \(H(a)^{-1}\) goes from \(f'(a)\) to \(f(a)\); acting by \(g\) and then following \(\beta(a)\) reaches \(a\). These construct the counit and unit for \(f'\), respectively, with the unchanged specified \(g\). No function equality between \(f\) and \(f'\) is needed for this construction.</p></div>
+</section>
+
+<section id="boolean-involution" data-formal="tthom-boolean-negation tthom-not-homotopy tthom-not-false-computation tthom-not-true-computation tthom-inverse-data ttsigma-pair" data-kind="lemma">
+  <h2>Boolean negation supplies an explicit inverse program</h2>
+  <p>Define <strong>Boolean negation</strong> \(n:\mathbf2\to\mathbf2\) by \(n(\mathsf{false})=\mathsf{true}\) and \(n(\mathsf{true})=\mathsf{false}\). It has inverse data whose reverse map is \(n\) itself and whose unit and counit are both the specified family \(b\mapsto q_b\), where</p>
+  <div class="math-display">\[q_b:n(n(b))=_{\mathbf2}b.\]</div>
+  <div class="proof"><p>Eliminate the Boolean input. At false, the double application computes to false, so choose \(\mathsf{refl}_{\mathsf{false}}\). At true, it computes to true, so choose \(\mathsf{refl}_{\mathsf{true}}\). This defines \(q_b\) for every input. Since both composites in the inverse-data type are \(n\circ n\), the same family has exactly the type of each required field.</p></div>
+</section>
+
+<section id="swapping-pair-program" data-formal="ttdata-swap tthom-swap-homotopy tthom-swap-pair-computation tthom-inverse-data ttsigma-pair" data-kind="lemma">
+  <h2>Swapping a pair and swapping it back gives specified paths</h2>
+  <p>For types \(A,D\), use the <a href="products-unit-and-empty-types#swap">pair-swap program</a> \(s_{A,D}:A\times D\to D\times A\), with \(s_{A,D}(a,d):=(d,a)\). Its reverse program is \(s_{D,A}\), and there is specified inverse data for this pair of maps.</p>
+  <div class="proof"><p>For a source pair \((a,d)\), applying the two swaps in order computes to \((a,d)\), so reflexivity gives the unit. For a target pair \((d,a)\), swapping in the opposite order computes to \((d,a)\), so reflexivity gives the counit. <a href="products-unit-and-empty-types#product-rules">Pair elimination</a> defines these families on arbitrary supplied pairs, not just pairs already displayed in constructor form. These are pointwise identity witnesses in the two respective product types; they require neither commutativity as definitional equality of the types nor a choice of elements of either factor.</p></div>
+</section>
+
+<section id="one-sided-question" data-formal="tthom-unit-to-bool tthom-bool-to-unit tthom-unit-left-homotopy tthom-unit-left-computation tthom-unit-to-bool-no-inverse" data-kind="question">
+  <h2>Does a single one-sided inverse suffice?</h2>
+  <p>Let \(f:\mathbf1\to\mathbf2\) be constantly false and let \(h:\mathbf2\to\mathbf1\) return the unit value. Construct \(h\circ f\sim\mathsf{id}_{\mathbf1}\). Can \(f\) have two-sided inverse data?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>Eliminate the unit input. At its sole constructor \(\star\), the composite \(h(f(\star))\) computes to \(\star\), so reflexivity constructs the required homotopy. Thus the supplied \(h\) is a left inverse with specified witness.</p><p>If \((g,\alpha,\beta):\operatorname{Inv}(f)\) existed, its counit at true would have type \(f(g(\mathsf{true}))=_{\mathbf2}\mathsf{true}\). The left endpoint computes to false, regardless of the unit value returned by \(g\). Converting this path to ordinary equality would identify false and true, contradicting the distinct Boolean constructors. Thus no such inverse data exist. The assembly theorem required both one-sided homotopies; it could not manufacture the missing counit from this one alone.</p></div></details>
+</section>
+
+<section id="dependent-endpoint-question" data-formal="tthom-dependent-left-route tthom-dependent-left-route-specification tthom-dependent-right-route tthom-dependent-right-route-specification ttid-dependent-path-application ttid-transport" data-kind="question">
+  <h2>How can pointwise paths be used at a different input?</h2>
+  <p>Let \(f,g:\prod_{x:A}B(x)\), \(H:f\sim g\), and \(p:x=_A y\). Why is \(H(x)\) not already a path from \(f(x)\) to \(g(y)\)? Construct a path from \(\operatorname{tr}_B(p)(f(x))\) to \(g(y)\) in the fiber \(B(y)\).</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body"><p>The supplied \(H(x)\) ends at \(g(x)\) and lies in \(B(x)\). A homogeneous identity with an endpoint \(g(y):B(y)\) must first put both values in that fiber. One specified construction is</p>
+    <div class="math-display">\[\operatorname{ap}_{\operatorname{tr}_B(p)}(H(x))\cdot\operatorname{apd}_g(p).\]</div>
+    <p>The first path goes from \(\operatorname{tr}_B(p)(f(x))\) to \(\operatorname{tr}_B(p)(g(x))\); the <a href="identity-types-and-transport#dependent-application">dependent action of \(g\)</a> then goes to \(g(y)\). Their shared middle endpoint makes the concatenation well typed in \(B(y)\). Alternatively, \(\operatorname{apd}_f(p)\cdot H(y)\) has those same endpoints. This answer constructs paths with the required types; it does not add a general dependent naturality comparison between these two constructions.</p></div></details>
+</section>

@@ -1,0 +1,205 @@
+<section id="application-spines" data-formal="sysf-raw-terms native-finite-iteration native-finite-iteration-zero native-finite-iteration-successor" data-kind="definition">
+  <h2>A native count constructs a finite application tree</h2>
+  <p>Use the established <a href="explicitly-typed-system-f-terms-and-typing#raw-system-f-terms">System F raw syntax</a>, with term variables \(\mathsf x_i\), type variables \(\mathsf v_i\), annotated term abstraction \(\lambda U.t\), type abstraction \(\Lambda.t\), ordinary application \(f\,x\), and type application \(t\langle U\rangle\). An ordinary application has precisely the two displayed children; juxtaposition associates to the left, while arrows associate to the right. The two sorts of indices count their own binders independently.</p>
+  <p>For raw terms \(f,x\) and a native count \(r\in\mathbb N\), the <strong>application spine</strong> is the finite tree \(J_r(f,x):=(\operatorname{app}(f,-))^{[r]}(x)\), using ordinary finite iteration of the constructor map \(t\mapsto f\,t\). Thus</p>
+  <div class="math-display">\[J_0(f,x)=x,\qquad J_{r+1}(f,x)=f\,J_r(f,x).\]</div>
+  <p>For example, \(J_2(f,x)=f\,(f\,x)\), with two application nodes. Here \(r\) is the mathematical index used to construct a tree. It is not a new numeral constructor in the raw language. This uses the same application pattern as the <a href="church-numerals-in-simply-typed-lambda-calculus#raw-iteration">old simply typed iteration</a>, but its children now belong to the five-constructor System F syntax.</p>
+</section>
+
+<section id="spine-algebra-and-typing" data-formal="native-finite-iteration-map native-finite-iteration-addition sysf-church-iteration-typing sysf-term-renaming sysf-term-substitution-action sysf-term-type-renaming sysf-term-type-substitution" data-kind="lemma">
+  <h2>Application spines respect maps, concatenation and typing</h2>
+  <p>Let \(Q\) be any one fixed term renaming, term substitution, type renaming, or type substitution on raw terms. For all raw \(f,x\) and native \(r,m,n\),</p>
+  <div class="math-display">\[Q(J_r(f,x))=J_r(Q(f),Q(x)),\qquad J_m(f,J_n(f,x))=J_{m+n}(f,x).\]</div>
+  <p>If \(a;\Gamma\vdash f:U\to U\) and \(a;\Gamma\vdash x:U\), then \(a;\Gamma\vdash J_r(f,x):U\) for every \(r\).</p>
+  <div class="proof">
+    <p>Each of the four raw operations has the application clause \(Q(f\,t)=Q(f)\,Q(t)\). Fix the operation and its image map, and induct on \(r\). At zero both sides are \(Q(x)\). At \(r+1\), traverse the outer application to get \(Q(f)\,Q(J_r(f,x))\); the induction hypothesis changes the argument to \(J_r(Q(f),Q(x))\), which is exactly the desired successor spine. The spine construction itself adds no binder, so this induction needs no lift of the fixed image map. Lifts inside a supplied child remain part of the operation acting on that entire child.</p>
+    <p>For concatenation, induct on \(m\), keeping \(n,f,x\) arbitrary. At zero both sides are \(J_n(f,x)\), since \(0+n=n\). At \(m+1\), the left side is \(f\,J_m(f,J_n(f,x))\). The induction hypothesis makes it \(f\,J_{m+n}(f,x)=J_{(m+n)+1}(f,x)\). The count identity \((m+1)+n=(m+n)+1\) proves the successor case.</p>
+    <p>For typing, fix the two supplied derivations and induct on \(r\). At zero use the derivation of \(x:U\). At a successor the induction hypothesis gives \(J_r(f,x):U\); the ordinary application rule with the given \(f:U\to U\) yields \(f\,J_r(f,x):U\). This covers both cases without any assumption that either child is closed.</p>
+  </div>
+</section>
+
+<section id="polymorphic-numeral-family" data-formal="sysf-church-numeral-type sysf-church-numeral native-finite-iteration-zero native-finite-iteration-successor" data-kind="definition">
+  <h2>One universal type contains the entire specified numeral family</h2>
+  <p>The <strong>polymorphic Church numeral type</strong> is the exact type tree</p>
+  <div class="math-display">\[N:=\forall.\bigl((\mathsf v_0\to\mathsf v_0)\to\mathsf v_0\to\mathsf v_0\bigr).\]</div>
+  <p>For each native \(r\), define its <strong>polymorphic numeral</strong> to be the raw tree</p>
+  <div class="math-display">\[\nu_r:=\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.J_r(\mathsf x_1,\mathsf x_0).\]</div>
+  <p>Its named reading is \(\Lambda\alpha.\lambda f:\alpha\to\alpha.\lambda x:\alpha.f^{[r]}x\). The written index zero in both annotations refers to the one type binder. At the body, term position one is the step and position zero is the starting input. The type binder adds no term position. In particular,</p>
+  <div class="math-display">\[\nu_0=\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\mathsf x_0,\]</div>
+  <div class="math-display">\[\nu_2=\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\mathsf x_1(\mathsf x_1\mathsf x_0).\]</div>
+  <p>These equations define specified finite programs, following the constructor order of Selinger's numeral encoding. Unlike the externally indexed <a href="church-numerals-in-simply-typed-lambda-calculus#numerals-and-types">fixed-carrier family</a>, the new program first receives its carrier through an actual type application. The symbol \(N\) names the displayed universal expression in the existing grammar.</p>
+</section>
+
+<section id="numeral-typing" data-formal="sysf-church-numeral-type-closed sysf-church-numeral-typing sysf-church-iteration-typing sysf-typing-raw-scoped" data-kind="theorem">
+  <h2>Every specified numeral has the same closed universal type</h2>
+  <p>The type \(N\) is closed. For every type arity \(a\), context \(\Gamma\) with \(\operatorname{WF}(a,\Gamma)\), and native \(r\),</p>
+  <div class="math-display">\[a;\Gamma\vdash\nu_r:N.\]</div>
+  <p>Each \(\nu_r\) is raw-scoped at \((0,0)\): it has no free type position and no free term position.</p>
+  <div class="proof">
+    <p>To check \(\operatorname{Scoped}(0,N)\), pass its universal binder. Every leaf in its body is \(\mathsf v_0\), available at arity one. The arrow clauses combine those scoped leaves, proving closedness. Scope monotonicity consequently makes \(N\) available at every ambient arity.</p>
+    <p>For the term typing use the <a href="explicitly-typed-system-f-terms-and-typing#five-typing-rules">five primitive rules</a>. Put \(\Gamma^{\uparrow}:=\operatorname{map}(\operatorname{weaken},\Gamma)\), where weakening here acts on types. The <a href="explicitly-typed-system-f-terms-and-typing#weakening-a-context">context weakening equivalence</a> gives \(\operatorname{WF}(a+1,\Gamma^{\uparrow})\). Both \(\mathsf v_0\) and \(\mathsf v_0\to\mathsf v_0\) are scoped at \(a+1\), so extending by them gives the well-formed body context</p>
+    <div class="math-display">\[\Delta=[\mathsf v_0,\mathsf v_0\to\mathsf v_0]\mathbin{+\!+}\Gamma^{\uparrow}.\]</div>
+    <p>Lookups at zero and one in this actual context give \(a+1;\Delta\vdash\mathsf x_0:\mathsf v_0\) and \(a+1;\Delta\vdash\mathsf x_1:\mathsf v_0\to\mathsf v_0\). The spine-typing lemma gives body type \(\mathsf v_0\) for every \(r\), including zero. Term abstraction first discharges the newest assumption to obtain type \(\mathsf v_0\to\mathsf v_0\); the second term abstraction discharges the step assumption, obtaining \((\mathsf v_0\to\mathsf v_0)\to\mathsf v_0\to\mathsf v_0\) in \(\Gamma^{\uparrow}\). Type abstraction then closes the new type position and yields exactly \(N\) in \(\Gamma\).</p>
+    <p>Finally take \(a=0\) and \(\Gamma=[]\). This context is well formed, so the typing just constructed applies. <a href="explicitly-typed-system-f-terms-and-typing#typing-well-formedness">Typing well-formedness</a> gives raw scope \((0,0)\) for the same literal tree. Thus no separate closedness assumption about the numeral was used.</p>
+  </div>
+</section>
+
+<section id="carrier-application" data-formal="sysf-church-numeral-application sysf-church-numeral-type-opening sysf-church-numeral-step-opening sysf-beta-type-root sysf-beta-term-root sysf-beta-application-left sysf-term-substitution-weakening-cancellation native-finite-iteration-map sysf-church-numeral-typing sysf-typing sysf-beta-finite-type-preservation relation-reflexive-transitive-closure-contains relation-reflexive-transitive-closure-transitivity" data-kind="theorem">
+  <h2>Three root openings expose iteration at any supplied carrier</h2>
+  <div class="statement-box">
+    <p>For every type expression \(U\), native \(r\), and arbitrary raw terms \(f,x\),</p>
+    <div class="math-display">\[(\nu_r\langle U\rangle\,f)\,x\longrightarrow_\beta^*J_r(f,x).\]</div>
+    <p>If additionally \(\operatorname{Scoped}(a,U)\), \(a;\Gamma\vdash f:U\to U\), and \(a;\Gamma\vdash x:U\), the source and every term in the displayed finite computation have type \(U\) at \(a;\Gamma\).</p>
+  </div>
+  <div class="proof">
+    <p>Write \(w\) for term weakening. Use the established <a href="beta-reduction-and-type-preservation-in-system-f#beta-root-contractions">two beta roots</a> and their compatible placement in enclosing applications. The first edge opens the type abstraction. <a href="type-substitution-in-system-f-terms#newest-type-opening">Type opening</a> replaces each annotation's \(\mathsf v_0\) by \(U\), fixes term indices, and traverses applications. The spine-map identity therefore gives</p>
+    <div class="math-display">\[\nu_r\langle U\rangle\longrightarrow_\beta\lambda(U\to U).\lambda U.J_r(\mathsf x_1,\mathsf x_0).\]</div>
+    <p>Lift that edge through the two applications to \(f,x\). Next open the first term binder with \(f\). Beneath the remaining \(U\)-binder, the lifted newest-position substitution fixes zero and sends one to \(wf\). Thus the second edge, placed in the function child of the final application, gives \((\lambda U.J_r(wf,\mathsf x_0))\,x\). Opening this last binder yields \(J_r((wf)[x],x)\), where brackets denote body-first term opening.</p>
+    <p>The <a href="simultaneous-term-substitution-in-system-f#newest-term-opening-laws">weakening-cancellation law</a> gives \((wf)[x]=f\) for arbitrary raw \(f,x\). The last contractum is therefore exactly \(J_r(f,x)\). These are three root contractions in their enclosing positions, even when \(r=0\). The argument did not assume that \(f\) or \(x\) is closed or typable.</p>
+    <p>For the typed assertion, the supplied typing of \(f\) makes \(\Gamma\) well formed. The numeral-typing theorem gives \(\nu_r:N\) there. The type-application rule with the given scoped \(U\) opens the body of \(N\) to \((U\to U)\to U\to U\). The two supplied term typings consequently give the source type \(U\). <a href="beta-reduction-and-type-preservation-in-system-f#finite-preservation">Finite type preservation</a> retains that same type at each prefix of our three-edge chain. This also agrees with the direct spine typing at the endpoint.</p>
+  </div>
+</section>
+
+<section id="open-input-question" data-formal="sysf-church-numeral-application sysf-church-numeral-type-opening sysf-church-numeral-step-opening sysf-beta-type-root sysf-beta-term-root sysf-beta-application-left sysf-term-substitution-weakening-cancellation native-finite-iteration-map sysf-church-numeral-typing sysf-typing sysf-beta-finite-type-preservation relation-reflexive-transitive-closure-contains relation-reflexive-transitive-closure-transitivity sysf-church-unshifted-step-untypable sysf-term-weakening sysf-variable-inversion" data-kind="question">
+  <h2>What happens when a supplied step contains an outside variable?</h2>
+  <p>At arity one take \(U=\mathsf v_0\), \(\Gamma=[U,U\to U]\), \(f=\mathsf x_1\), and \(x=\mathsf x_0\). Compute \((\nu_2\langle U\rangle f)x\), showing the intermediate abstraction after the step has been supplied. Justify its type and explain why the weakening of \(f\) cannot be omitted.</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The context is well formed at arity one. Its lookups type \(f:U\to U\) and \(x:U\). The three-opening calculation specializes to</p>
+    <div class="math-display">\[\begin{aligned}
+      (\nu_2\langle U\rangle\mathsf x_1)\mathsf x_0
+      &amp;\longrightarrow_\beta((\lambda(U\to U).\lambda U.\mathsf x_1(\mathsf x_1\mathsf x_0))\mathsf x_1)\mathsf x_0\\
+      &amp;\longrightarrow_\beta(\lambda U.\mathsf x_2(\mathsf x_2\mathsf x_0))\mathsf x_0\\
+      &amp;\longrightarrow_\beta\mathsf x_1(\mathsf x_1\mathsf x_0).
+    \end{aligned}\]</div>
+    <p>Inside the middle abstraction the new bound input is zero; the original context positions have moved outward by one. In particular the original step position one is now two, because \(w\mathsf x_1=\mathsf x_2\). The last opening returns those outside positions to their original indices and inserts \(\mathsf x_0\) for the bound input. Every displayed term has type \(U\) in the original context, by carrier typing and preservation.</p>
+    <p>Omitting weakening would instead produce \(\lambda U.\mathsf x_1(\mathsf x_1\mathsf x_0)\). In its context \([U,U,U\to U]\), position one has type \(U=\mathsf v_0\), so it cannot head an ordinary application. Typing inversion would require that variable type to be an arrow, contrary to its literal variable constructor. The omitted shift changes the program and destroys the intended typing.</p>
+  </div></details>
+</section>
+
+<section id="arithmetic-trees" data-formal="sysf-church-successor sysf-church-addition sysf-church-numeral-type" data-kind="definition">
+  <h2>Successor and addition explicitly instantiate their numeral inputs</h2>
+  <p>Define the <strong>polymorphic successor program</strong> and the <strong>polymorphic addition program</strong> by the exact indexed trees</p>
+  <div class="math-display">\[\mathsf{Succ}:=\lambda N.\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\mathsf x_1\bigl((\mathsf x_2\langle\mathsf v_0\rangle\mathsf x_1)\mathsf x_0\bigr).\]</div>
+  <div class="math-display">\[\begin{aligned}
+    \mathsf{Add}:={}&amp;\lambda N.\lambda N.\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\\
+    &amp;(\mathsf x_3\langle\mathsf v_0\rangle\mathsf x_1)\bigl((\mathsf x_2\langle\mathsf v_0\rangle\mathsf x_1)\mathsf x_0\bigr).
+  \end{aligned}\]</div>
+  <p>The two lines for addition are one abstraction body, with the second line supplying that body's application tree. Each parenthesized \((t\langle U\rangle f)x\) is an application whose function child is the application of a type-application node to \(f\). Thus every input numeral really is instantiated at the currently bound type.</p>
+  <p>In named notation these read \(\lambda m:N.\Lambda\alpha.\lambda f:\alpha\to\alpha.\lambda x:\alpha.f(m\langle\alpha\rangle f x)\) and \(\lambda m:N.\lambda n:N.\Lambda\alpha.\lambda f:\alpha\to\alpha.\lambda x:\alpha.m\langle\alpha\rangle f(n\langle\alpha\rangle f x)\). Addition places its first numeral on the outside of its second numeral's iteration. The displayed indices specify this order even though native numerical addition is commutative.</p>
+</section>
+
+<section id="arithmetic-typing-and-closure" data-formal="sysf-church-successor-typing sysf-church-addition-typing sysf-church-numeral-typing sysf-church-numeral-type-closed sysf-type-renaming-closed sysf-type-substitution-closed sysf-typing-raw-scoped sysf-term-renaming-term-closed sysf-term-substitution-term-closed sysf-term-type-renaming-type-closed sysf-term-type-substitution-type-closed" data-kind="lemma">
+  <h2>The arithmetic programs are closed functions on the universal code</h2>
+  <p>For every \(a,\Gamma\) with \(\operatorname{WF}(a,\Gamma)\),</p>
+  <div class="math-display">\[a;\Gamma\vdash\mathsf{Succ}:N\to N,\qquad a;\Gamma\vdash\mathsf{Add}:N\to N\to N.\]</div>
+  <p>These two programs and every \(\nu_r\) are raw-scoped at \((0,0)\). Any term renaming, term substitution, type renaming, or type substitution fixes each of these closed program trees. Type weakening and type substitution likewise fix the closed type \(N\).</p>
+  <div class="proof">
+    <p>Since \(N\) is closed, it is scoped at arity \(a\), and type weakening leaves it literally unchanged by the established closed-type renaming theorem. For successor, first extend \(\Gamma\) by \(N\), then pass the type abstraction. The resulting context is \(N::\Gamma^{\uparrow}\), because the weakened assumption is still \(N\). After the two further term binders the well-formed body context is</p>
+    <div class="math-display">\[[\mathsf v_0,\mathsf v_0\to\mathsf v_0,N]\mathbin{+\!+}\Gamma^{\uparrow}.\]</div>
+    <p>Its position two has type \(N\). Instantiate that variable at the scoped type \(\mathsf v_0\); the result has type \((\mathsf v_0\to\mathsf v_0)\to\mathsf v_0\to\mathsf v_0\). Applying it to position one and then position zero gives type \(\mathsf v_0\). Position one itself has type \(\mathsf v_0\to\mathsf v_0\), so its outer application also has type \(\mathsf v_0\). Abstract over the base and step using their scoped annotations, over the type using the mapped context, and over the \(N\)-input using scoped \(N\). The output is precisely \(N\to N\).</p>
+    <p>For addition extend by \(N\) twice before the type abstraction. The mapped context still has those two \(N\) assumptions. Its final well-formed body context is</p>
+    <div class="math-display">\[[\mathsf v_0,\mathsf v_0\to\mathsf v_0,N,N]\mathbin{+\!+}\Gamma^{\uparrow}.\]</div>
+    <p>Positions three and two both have type \(N\); position three is the first input and position two the second. Instantiate each at \(\mathsf v_0\). The two applications of the second input to positions one and zero give type \(\mathsf v_0\). The first input, applied to position one, has type \(\mathsf v_0\to\mathsf v_0\), so applying it to that inner result types the whole body at \(\mathsf v_0\). Discharge the base, step, type, second input, and first input in that order. This gives \(N\to N\to N\).</p>
+    <p>Take the empty context at arity zero in both typings and use typing well-formedness. Together with numeral closure this proves the claimed raw scope. The established <a href="term-renaming-and-weakening-in-system-f#term-closed-fixed">term-closed renaming law</a> and <a href="simultaneous-term-substitution-in-system-f#substitution-identity">term-closed substitution law</a> fix the term-closed programs; their <a href="type-renaming-in-system-f-terms#type-closed-terms-fixed">type-closed renaming law</a> and <a href="type-substitution-in-system-f-terms#type-substitution-identity-composition">type-closed substitution law</a> fix them in the other sort. Each outside map acts on no available free source position. The corresponding closed-type laws fix \(N\), including below any additional outer type context.</p>
+  </div>
+</section>
+
+<section id="successor-computation" data-formal="sysf-church-successor-computation sysf-church-numeral-application sysf-church-successor-typing sysf-church-numeral-typing sysf-beta-under-lambda sysf-beta-under-type-lambda sysf-beta-application-right sysf-beta-finite-type-preservation" data-kind="theorem">
+  <h2>Successor produces the next specified numeral</h2>
+  <p>For every native count \(r\),</p>
+  <div class="math-display">\[\mathsf{Succ}\,\nu_r\longrightarrow_\beta^*\nu_{r+1}.\]</div>
+  <p>In every well-formed ambient \(a;\Gamma\), this is a finite computation at type \(N\).</p>
+  <div class="proof">
+    <p>Contract the outer term-beta root. Its opening passes first beneath the type binder, so the inserted \(\nu_r\) is type weakened; passing the step and base binders then term weakens it twice. Closure from the previous lemma makes each of those complete-image weakenings the same literal \(\nu_r\). The opened source is therefore exactly</p>
+    <div class="math-display">\[\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\mathsf x_1\bigl((\nu_r\langle\mathsf v_0\rangle\mathsf x_1)\mathsf x_0\bigr).\]</div>
+    <p>Apply the three-opening computation with carrier \(\mathsf v_0\), step \(\mathsf x_1\), and base \(\mathsf x_0\). <a href="beta-reduction-and-type-preservation-in-system-f#compatible-beta-reduction">Compatible full beta</a> lifts its edges into the argument of \(\mathsf x_1\), then beneath both term abstractions and the type abstraction. Its resulting body is \(\mathsf x_1J_r(\mathsf x_1,\mathsf x_0)=J_{r+1}(\mathsf x_1,\mathsf x_0)\). The enclosing three binders make the endpoint literally \(\nu_{r+1}\). This proof includes \(r=0\), where the inner application returns \(\mathsf x_0\) and the outer step gives \(\mathsf x_1\mathsf x_0\).</p>
+    <p>Numeral and successor typing give the source type \(N\) in any of the stated ambient contexts. Finite preservation retains it throughout this explicitly constructed path.</p>
+  </div>
+</section>
+
+<section id="addition-computation" data-formal="sysf-church-addition-computation sysf-church-addition-typing sysf-church-numeral-typing native-finite-iteration-addition sysf-beta-under-lambda sysf-beta-under-type-lambda sysf-beta-application-right sysf-beta-finite-type-preservation" data-kind="theorem">
+  <h2>Addition concatenates the two specified iteration spines</h2>
+  <div class="statement-box">
+    <p>For every native \(m,n\),</p>
+    <div class="math-display">\[(\mathsf{Add}\,\nu_m)\nu_n\longrightarrow_\beta^*\nu_{m+n}.\]</div>
+    <p>The source and this entire finite path have type \(N\) in every well-formed ambient context.</p>
+  </div>
+  <div class="proof">
+    <p>Open the first input binder with \(\nu_m\). Passing the remaining \(N\)-binder, the type binder, and the step/base binders weakens the inserted image in the appropriate sort at each crossing. All these maps fix \(\nu_m\). The remaining term abstraction is consequently</p>
+    <div class="math-display">\[\begin{aligned}
+      \lambda N.\Lambda.\lambda(\mathsf v_0\to\mathsf v_0).\lambda\mathsf v_0.\qquad\\
+      (\nu_m\langle\mathsf v_0\rangle\mathsf x_1)\bigl((\mathsf x_2\langle\mathsf v_0\rangle\mathsf x_1)\mathsf x_0\bigr).
+    \end{aligned}\]</div>
+    <p>The outer application to \(\nu_n\) then opens this remaining input. Its image passes the type binder and the two term binders and remains \(\nu_n\); the already inserted closed \(\nu_m\) also stays fixed. Hence the two input contractions yield the three inner binders with body</p>
+    <div class="math-display">\[(\nu_m\langle\mathsf v_0\rangle\mathsf x_1)\bigl((\nu_n\langle\mathsf v_0\rangle\mathsf x_1)\mathsf x_0\bigr).\]</div>
+    <p>First contract the inner numeral application by the carrier theorem, lifting its three edges into the argument of the outer application. The body becomes \((\nu_m\langle\mathsf v_0\rangle\mathsf x_1)J_n(\mathsf x_1,\mathsf x_0)\). Apply that theorem again, now with the arbitrary raw base \(J_n(\mathsf x_1,\mathsf x_0)\). The result is \(J_m(\mathsf x_1,J_n(\mathsf x_1,\mathsf x_0))\). The spine concatenation equality identifies it with \(J_{m+n}(\mathsf x_1,\mathsf x_0)\). Lift both finite paths beneath the surrounding term and type binders; the endpoint is exactly \(\nu_{m+n}\).</p>
+    <p>There was no positivity condition on either count. If \(m=0\), the outer iteration returns its supplied inner spine. If \(n=0\), the inner iteration returns \(\mathsf x_0\), leaving the first spine. These are the same proof's two boundary cases. Finally arithmetic typing and two applications type the source at \(N\), and finite preservation proves the typed assertion.</p>
+  </div>
+</section>
+
+<section id="boolean-carrier-question" data-formal="sysf-church-numeral-application sysf-example-b-closed sysf-church-not-typing sysf-church-true-typing sysf-church-not-true-beta sysf-church-not-false-beta sysf-typing sysf-beta-application-right relation-reflexive-transitive-closure-lifting relation-reflexive-transitive-closure-transitivity sysf-beta-finite-type-preservation" data-kind="question">
+  <h2>Can the carrier itself be a closed universal Boolean type?</h2>
+  <p>Use the established <a href="church-booleans-in-system-f#boolean-literals">type \(B\) and literals \(\mathsf T,\mathsf F\)</a>, and the <a href="church-booleans-in-system-f#boolean-operations">negation program \(\mathsf{not}\)</a>. Type and compute \((\nu_2\langle B\rangle\mathsf{not})\mathsf T\) at \(0;[]\). Also compute \((\nu_0\langle B\rangle\mathsf{not})\mathsf T\). Must a carrier supplied to a numeral be a type variable or an arrow without universals?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The actual carrier is \(B=\forall.(\mathsf v_0\to\mathsf v_0\to\mathsf v_0)\), which is closed at arity zero. The existing typings give \(\mathsf{not}:B\to B\) and \(\mathsf T:B\); carrier application therefore types both expressions at \(B\). For two iterations,</p>
+    <div class="math-display">\[(\nu_2\langle B\rangle\mathsf{not})\mathsf T\longrightarrow_\beta^*\mathsf{not}(\mathsf{not}\,\mathsf T)\longrightarrow_\beta^*\mathsf{not}\,\mathsf F\longrightarrow_\beta^*\mathsf T.\]</div>
+    <p>The first path consists of the numeral's three openings. The second lifts the established <a href="church-booleans-in-system-f#finite-truth-tables">true-input negation computation</a> into the outer argument; the third is its false-input negation computation. Finite preservation retains \(B\) throughout. At count zero the three openings simply return \(J_0(\mathsf{not},\mathsf T)=\mathsf T\).</p>
+    <p>The type-application rule requires a scoped type expression. It permits this entire universal code \(B\), just as it permits scoped arrows and available type variables. The displayed calculation uses the two specified Boolean literals and their established paths; it needs no classification of all closed Boolean inputs.</p>
+  </div></details>
+</section>
+
+<section id="old-spine-embedding" data-formal="sysf-church-old-iteration-embedding sysf-stlc-term-embedding sysf-stlc-type-embedding ttchurch-raw-iteration ttchurch-numeral native-finite-iteration-successor" data-kind="lemma">
+  <h2>The actual embedding carries the old spine to the new spine</h2>
+  <p>Let \(E_T,E,E_C\) be the established <a href="embedding-simply-typed-lambda-terms-into-system-f#literal-embedding">literal type, term and context embeddings</a>. Write \(J^{\mathrm s}_r\) for the existing simply typed raw spine. For every old raw \(f,x\) and native \(r\),</p>
+  <div class="math-display">\[E(J^{\mathrm s}_r(f,x))=J_r(E(f),E(x)).\]</div>
+  <p>For every old type \(A\), the existing fixed-carrier numeral \(\overline r_A\) consequently has exactly the embedded tree</p>
+  <div class="math-display">\[E(\overline r_A)=\lambda(E_T(A)\to E_T(A)).\lambda E_T(A).J_r(\mathsf x_1,\mathsf x_0).\]</div>
+  <div class="proof">
+    <p>Induct on \(r\) in the spine equation, keeping the old children arbitrary. At zero both sides are \(E(x)\). At a successor, old unfolding gives \(E(f\,J^{\mathrm s}_r(f,x))\). The embedding's actual application clause makes this \(E(f)\,E(J^{\mathrm s}_r(f,x))\); the induction hypothesis gives \(E(f)J_r(E(f),E(x))\), exactly the new successor spine.</p>
+    <p>The old numeral is literally \(\lambda(A\to A).\lambda A.J^{\mathrm s}_r(\#1,\#0)\). Apply the two annotation-preserving abstraction clauses of \(E\), its arrow clause \(E_T(A\to A)=E_T(A)\to E_T(A)\), the spine equation, and its variable clause \(E(\#i)=\mathsf x_i\). This produces precisely the displayed new tree. No alternative source numeral family or arbitrary witness map has been substituted for the existing ones.</p>
+  </div>
+</section>
+
+<section id="fixed-carrier-bridge" data-formal="sysf-type-scoped sysf-church-old-numeral-type-beta sysf-church-old-iteration-embedding ttchurch-numeral-application ttchurch-numeral-typing sysf-stlc-finite-beta-correspondence sysf-stlc-typing-correspondence sysf-stlc-context-embedding sysf-church-numeral-typing sysf-church-numeral-type sysf-typing sysf-beta-application-left sysf-beta-finite-type-preservation sysf-stlc-type-embedding relation-reflexive-transitive-closure-transitivity" data-kind="theorem">
+  <h2>One type-beta step reaches the old fixed-carrier numeral image</h2>
+  <p>For every old type \(A\) and native \(r\), the following is one actual System F beta step:</p>
+  <div class="math-display">\[\nu_r\langle E_T(A)\rangle\longrightarrow_\beta E(\overline r_A).\]</div>
+  <p>For all old raw \(f,x\), it follows that</p>
+  <div class="math-display">\[(\nu_r\langle E_T(A)\rangle E(f))E(x)\longrightarrow_\beta^*E(J^{\mathrm s}_r(f,x)).\]</div>
+  <p>If \(\operatorname{Scoped}(a,E_T(A))\) and \(\operatorname{WF}(a,E_C(\Gamma))\), both sides of the first step have type \((E_T(A)\to E_T(A))\to E_T(A)\to E_T(A)\) in \(a;E_C(\Gamma)\).</p>
+  <div class="proof">
+    <p>The type-root contraction replaces the numeral body's two annotations by the supplied \(E_T(A)\) and leaves its term-index spine fixed. Its contractum is exactly the tree in <a href="#old-spine-embedding"></a>, so it is the image of the actual old numeral. This proves the one-step assertion before imposing any scope hypotheses.</p>
+    <p>Lift that step through the two supplied applications to reach \(E(\overline r_A)E(f)E(x)=E((\overline r_A f)x)\). The established <a href="church-numerals-in-simply-typed-lambda-calculus#applying-a-numeral">old numeral-application theorem</a> gives \((\overline r_A f)x\to_{\mathrm s}^*J^{\mathrm s}_r(f,x)\). Apply the actual <a href="embedding-simply-typed-lambda-terms-into-system-f#finite-beta-correspondence">finite embedding correspondence</a> in its forward direction to this old path. Its embedded path starts at the endpoint just obtained and finishes at \(E(J^{\mathrm s}_r(f,x))\). Concatenating the paths proves the second assertion.</p>
+    <p>For the typed assertion the numeral theorem types \(\nu_r:N\) in the given embedded context. The supplied scoped carrier opens \(N\) to the asserted arrow tree, and one-step preservation types its embedded reduct at that same tree. This is also the embedded old numeral type: the two arrow clauses of \(E_T\) translate \(C_A=(A\to A)\to A\to A\) to precisely this result. In the <a href="embedding-simply-typed-lambda-terms-into-system-f#typing-correspondence">typing correspondence</a>, the old numeral's annotation condition follows from the scoped \(E_T(A)\): its only annotations are \(A\to A\) and \(A\). Thus the old numeral typing and the new typing concern the same term, context and result code.</p>
+    <p>The scope premise matters. For \(A=p_i\), the actual map gives \(E_T(A)=\mathsf v_i\), available exactly when \(i&lt;a\). An old term-closed numeral does not thereby acquire a type-closed carrier at arity zero. The raw bridge is still valid, while this particular typed use requires the stated arity.</p>
+  </div>
+</section>
+
+<section id="impredicative-iteration" data-formal="sysf-church-numeral-application sysf-church-successor-iteration sysf-church-numeral-type-closed sysf-church-numeral-typing sysf-church-successor-typing sysf-typing relation-reflexive-transitive-closure-transitivity sysf-beta-finite-type-preservation" data-kind="theorem">
+  <h2>A numeral can iterate successor at the entire numeral type</h2>
+  <div class="statement-box">
+    <p>For every native \(r\), the actual program</p>
+    <div class="math-display">\[(\nu_r\langle N\rangle\mathsf{Succ})\nu_0\]</div>
+    <p>has type \(N\) in every well-formed ambient context and reduces finitely to \(\nu_r\).</p>
+  </div>
+  <div class="proof">
+    <p>The supplied carrier is the whole code \(N=\forall.((\mathsf v_0\to\mathsf v_0)\to\mathsf v_0\to\mathsf v_0)\). Its closedness gives \(\operatorname{Scoped}(a,N)\) at every ambient arity. Instantiate \(\nu_r:N\) at that code. The result has type \((N\to N)\to N\to N\). The given arithmetic and numeral typings supply \(\mathsf{Succ}:N\to N\) and \(\nu_0:N\), so two applications give type \(N\).</p>
+    <p>The carrier computation supplies the explicit first path</p>
+    <div class="math-display">\[(\nu_r\langle N\rangle\mathsf{Succ})\nu_0\longrightarrow_\beta^*J_r(\mathsf{Succ},\nu_0).\]</div>
+    <p>Prove \(J_r(\mathsf{Succ},\nu_0)\to_\beta^*\nu_r\) by induction on the native count. At zero both trees are \(\nu_0\), so take the zero-edge path. At \(r+1\), the spine is \(\mathsf{Succ}\,J_r(\mathsf{Succ},\nu_0)\). Lift the induction hypothesis into this application's argument to obtain \(\mathsf{Succ}\,\nu_r\), then append the successor computation to \(\nu_{r+1}\). This supplies a finite path for every count. Compose it with the first path to prove the assertion, and use preservation to retain type \(N\).</p>
+    <p>This is an impredicative instantiation: the type supplied for the bound carrier variable is itself the entire universal numeral type. Its legality follows from the written System F type-application rule and the scoped code, rather than from any interpretation of that code as a native datatype.</p>
+  </div>
+</section>
+
+<section id="two-self-iterations-question" data-formal="sysf-church-numeral-application sysf-church-successor-iteration sysf-church-numeral-type-closed sysf-church-numeral-typing sysf-church-successor-typing sysf-typing relation-reflexive-transitive-closure-transitivity sysf-beta-finite-type-preservation sysf-church-numeral-type-opening sysf-church-numeral-step-opening sysf-beta-type-root sysf-beta-term-root sysf-beta-application-left sysf-term-substitution-weakening-cancellation native-finite-iteration-map relation-reflexive-transitive-closure-contains sysf-church-successor-computation sysf-term-renaming-term-closed sysf-term-substitution-term-closed sysf-beta-application-right relation-reflexive-transitive-closure-lifting" data-kind="question">
+  <h2>Which finite path does self-instantiation give at count two?</h2>
+  <p>Expand the type-opening step for \((\nu_2\langle N\rangle\mathsf{Succ})\nu_0\), and give its complete sequence of the previously proved finite computations to \(\nu_2\). Does this establish that \((b\langle N\rangle\mathsf{Succ})\nu_0\) reduces to \(b\) for every closed \(b:N\)?</p>
+  <details class="question-answer"><summary><span class="answer-show">Show answer</span><span class="answer-hide">Hide answer</span></summary><div class="answer-body">
+    <p>The first type-root contraction, lifted into the two term applications, gives</p>
+    <div class="math-display">\[(\nu_2\langle N\rangle\mathsf{Succ})\nu_0\longrightarrow_\beta((\lambda(N\to N).\lambda N.\mathsf x_1(\mathsf x_1\mathsf x_0))\mathsf{Succ})\nu_0.\]</div>
+    <p>Here each bound carrier occurrence in an annotation was replaced by the same closed universal tree \(N\). The next term opening passes beneath the remaining base binder and gives \((\lambda N.(w\mathsf{Succ})((w\mathsf{Succ})\mathsf x_0))\nu_0\). Successor is term closed, so \(w\mathsf{Succ}=\mathsf{Succ}\). The last opening yields \(\mathsf{Succ}(\mathsf{Succ}\,\nu_0)\), since opening fixes each closed successor copy. The three openings have thus reached exactly the count-two spine.</p>
+    <div class="math-display">\[(\nu_2\langle N\rangle\mathsf{Succ})\nu_0\longrightarrow_\beta^*\mathsf{Succ}(\mathsf{Succ}\,\nu_0)\longrightarrow_\beta^*\mathsf{Succ}\,\nu_1\longrightarrow_\beta^*\nu_2.\]</div>
+    <p>The middle path lifts the \(r=0\) successor computation under the outer successor; the last uses the \(r=1\) computation. All terms have type \(N\) at \(0;[]\), as proved for the general construction.</p>
+    <p>The induction was indexed by a native count and used the literal definition of \(\nu_r\). It proves the statement for every specified \(\nu_r\); it supplies no such induction hypothesis for an arbitrary closed raw \(b:N\). Replacing \(b\) by a specified numeral would require a separate theorem about arbitrary inhabitants, which has not been assumed or proved here.</p>
+  </div></details>
+</section>
